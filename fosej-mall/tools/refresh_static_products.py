@@ -12,6 +12,9 @@ SOURCES = {
     "auction": ("옥션", "https://corners.auction.co.kr/corner/categorybest.aspx"),
     "ssg": ("SSG.COM", "https://m.ssg.com/page/realtimebest.ssg"),
     "gmarket": ("G마켓", "https://www.gmarket.co.kr/n/best"),
+    "coupang": ("쿠팡", "https://www.coupang.com/np/campaigns/82"),
+    "musinsa": ("무신사", "https://www.musinsa.com/main/musinsa/ranking"),
+    "oliveyoung": ("올리브영", "https://www.oliveyoung.co.kr/store/main/getBestList.do"),
 }
 
 state_file, *lists = sys.argv[1:]
