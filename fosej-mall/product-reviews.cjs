@@ -1,0 +1,14 @@
+'use strict';
+const crypto=require('node:crypto');
+const mask=n=>{const t=String(n).trim();return t.slice(0,1)+'*'.repeat(Math.min(2,Math.max(1,t.length-1)));};
+function createProductReviews({getDB,transaction,member,audit,clock,reward}){
+ const fail=(m,s=400)=>{throw Object.assign(Error(m),{status:s});};
+ const product=id=>{const p=getDB().products.find(p=>p.id===id&&p.status==='approved');if(!p)fail('공개 상품을 찾을 수 없습니다.',404);return p;};
+ const active=id=>{const db=getDB(),hidden=new Set((db.productReviewRemovals||[]).map(x=>x.reviewId));return(db.productReviews||[]).filter(r=>r.productId===id&&!hidden.has(r.id));};
+ return {
+ list(id){product(id);const rows=active(id);return {count:rows.length,average:rows.length?rows.reduce((n,r)=>n+r.rating,0)/rows.length:0,items:rows.slice().reverse().map(({requestId,...r})=>({...r,authorName:mask(getDB().users.find(u=>u.id===r.userId)?.name||'회원')}))};},
+ add(user,input){member(user);const target=product(input.productId);if(target.ownerId&&target.ownerId===user.id)fail('본인이 등록한 상품에는 상품평을 쓸 수 없습니다.',403);if(target.testImport)fail('시험 기록 상품에는 새 상품평 보상을 지급하지 않습니다.');if(!Number.isInteger(input.rating)||input.rating<1||input.rating>5)fail('별점은 1~5점으로 선택해 주세요.');if(typeof input.text!=='string'||!input.text.trim()||input.text.trim().length>2000)fail('상품평은 1~2,000자로 입력해 주세요.');if(typeof input.requestId!=='string'||!/^[a-f0-9-]{36}$/.test(input.requestId))fail('등록 요청을 다시 확인해 주세요.');return transaction(()=>{const db=getDB();db.productReviews??=[];const old=db.productReviews.find(r=>r.userId===user.id&&r.requestId===input.requestId);if(old)return {id:old.id,duplicate:true,reward:0,rewardReason:'duplicate'};if(active(input.productId).some(r=>r.userId===user.id))fail('이 상품에 이미 상품평을 작성했습니다. 삭제 후 다시 작성할 수 있습니다.',409);const row={id:crypto.randomUUID(),productId:input.productId,userId:user.id,rating:input.rating,text:input.text.trim(),requestId:input.requestId,date:clock().toISOString()};const previous=db.productReviews.some(r=>r.userId===user.id&&r.productId===input.productId);const paid=previous?{amount:0,reason:'previous-review'}:reward(user.id,product(input.productId),row.id);db.productReviews.push(row);audit(user,'상품평 등록',row.id);return {id:row.id,reward:paid.amount,rewardReason:paid.reason};});},
+ remove(user,input){member(user);return transaction(()=>{const db=getDB(),r=(db.productReviews||[]).find(r=>r.id===input.id);if(!r)fail('상품평을 찾을 수 없습니다.',404);if(r.userId!==user.id&&user.role!=='owner')fail('작성자 또는 최종 관리자만 삭제할 수 있습니다.',403);db.productReviewRemovals??=[];if(db.productReviewRemovals.some(x=>x.reviewId===r.id))return {ok:true};db.productReviewRemovals.push({id:crypto.randomUUID(),reviewId:r.id,actorId:user.id,date:clock().toISOString()});audit(user,'상품평 삭제',r.id);return {ok:true};});}
+ };
+}
+module.exports={createProductReviews};

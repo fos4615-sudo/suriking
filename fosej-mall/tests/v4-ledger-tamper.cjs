@@ -1,0 +1,17 @@
+'use strict';
+const path=require('node:path');process.env.FOSEJ_VAULT_PASSWORD='test-only-password-not-real';
+const {openLedger}=require(path.resolve(process.argv[2],'secure-ledger.cjs'));const dir=process.argv[3];
+const L=openLedger(dir,{version:1,users:[],claims:[],products:[],revenues:[],transfers:[],audit:[]});
+const clone=x=>structuredClone(x);let db=clone(L.db);
+db.users.push({id:'u1',balance:20000});db.transfers.push({id:'t1',userId:'u1',amount:20000,title:'g',date:'d'});L.save(db);
+const tryit=(label,fn,expectOk)=>{let ok=true;try{fn();}catch{ok=false;}console.log((ok===expectOk?'PASS':'FAIL')+' '+label);};
+tryit('요청 없이 FJ 차감 위조 거부',()=>{const d=clone(db);d.users[0].balance=15000;d.transfers.push({id:'x',userId:'u1',amount:-5000,kind:'redeem',relatedId:'none',title:'x',date:'d'});L.save(d);},false);
+tryit('금액이 다른 차감 위조 거부',()=>{const d=clone(db);d.users[0].balance=10000;d.redemptions=[{id:'r1',userId:'u1',amount:5000,item:'mobile-giftcard',month:'2026-11',status:'requested',requestedAt:'a'}];d.transfers.push({id:'x',userId:'u1',amount:-10000,kind:'redeem',relatedId:'r1',title:'x',date:'d'});L.save(d);},false);
+tryit('정상 교환 신청 차감 허용',()=>{const d=clone(db);d.users[0].balance=15000;d.redemptions=[{id:'r1',userId:'u1',amount:5000,item:'mobile-giftcard',month:'2026-11',status:'requested',requestedAt:'a'}];d.transfers.push({id:'x1',userId:'u1',amount:-5000,kind:'redeem',relatedId:'r1',title:'x',date:'d'});L.save(d);db=d;},true);
+tryit('같은 신청으로 두 번째 차감 거부',()=>{const d=clone(db);d.users[0].balance=10000;d.transfers.push({id:'x2',userId:'u1',amount:-5000,kind:'redeem',relatedId:'r1',title:'x',date:'d'});L.save(d);},false);
+tryit('신청 금액 사후 변경 거부',()=>{const d=clone(db);d.redemptions[0].amount=1;L.save(d);},false);
+tryit('반환 기록 없이 반려 처리 거부',()=>{const d=clone(db);d.redemptions[0].status='rejected';L.save(d);},false);
+tryit('반려 + 정확한 반환 허용',()=>{const d=clone(db);d.redemptions[0].status='rejected';d.users[0].balance=20000;d.transfers.push({id:'x3',userId:'u1',amount:5000,kind:'redeem-refund',relatedId:'r1',title:'x',date:'d'});L.save(d);db=d;},true);
+tryit('반려된 신청 재처리 거부',()=>{const d=clone(db);d.redemptions[0].status='fulfilled';L.save(d);},false);
+tryit('환원 기록 사후 수정 거부',()=>{const d=clone(db);d.revenueShares=[{month:'2026-10',paid:1}];L.save(d);db=d;const e=clone(db);e.revenueShares[0].paid=999;L.save(e);},false);
+tryit('후기 판정 삭제 거부',()=>{const d=clone(db);d.storyDecisions=[{postId:'p',approve:true}];L.save(d);db=d;const e=clone(db);e.storyDecisions=[];L.save(e);},false);
