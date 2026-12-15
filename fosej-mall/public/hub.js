@@ -1,9 +1,12 @@
 'use strict';
-const HUB_DOMAINS=[['all','전체 분야'],['goods','제품·생활'],['tour','관광·지역'],['travel','여행·숙박'],['leisure','레저·체험'],['home','홈쇼핑·라이브'],['property','부동산·공간'],['service','서비스·기타']];
+const HUB_DOMAINS=[['all','전체 분야'],['fashion','패션·잡화'],['beauty','뷰티'],['food','식품'],['living','리빙·인테리어'],['digital','디지털·가전'],['books','도서·문구'],['kids','유아동'],['goods','생활·기타'],['tour','관광·지역'],['travel','여행·숙박'],['leisure','레저·체험'],['home','홈쇼핑·라이브'],['property','부동산·공간'],['service','서비스·기타']];
 const HUB_INTENTS=[['all','지금 무엇을 하고 싶나요?'],['refresh','쉬고 떠나기'],['experience','새롭게 경험하기'],['living','일상을 편리하게'],['space','머물 공간 찾기'],['discover','새 소식 발견하기']];
 function hubClassify(p){
  const text=[p.name,p.category,p.description].join(' ').toLowerCase();
- let domain=p.hubDomain||(/부동산|아파트|오피스텔|분양|임대|매매|공유오피스/.test(text)?'property':/홈쇼핑|라이브커머스|라이브 방송/.test(text)?'home':/항공|호텔|리조트|여행|숙박|펜션/.test(text)?'travel':/관광|지역축제|박물관|명소|시티투어/.test(text)?'tour':/입장권|체험권|골프장|스키장|서핑|레저|테마파크/.test(text)?'leisure':/상담|교육|강좌|수리|렌탈|서비스/.test(text)?'service':'goods');
+ const PRODUCT_RULES=[['books',/기출문제|문제집|도서|소설|에세이|매거진|인생수업|트렌드 코리아|산업기사|신화 \d|배교/],['kids',/아동|키즈|유아|아기|태엽북|리코더|장난감/],['beauty',/세럼|크림|앰플|마스크팩|토너|클렌징|쿠션|립스틱|립밤|화장|네일|샴푸|헤어 ?마스크|바디워시|로션|퍼프|아이섀도|속눈썹|선크림|향수/],['food',/김치|삼겹|우삼겹|한우|교자|만두|라면|두유|우유|생수|콜라|과자|초코파이|칸쵸|버터링|햅쌀|쌀 |감귤|귤 |닭|계란|구운란|떡볶이|국밥|곰탕|갈비탕|찌개|설탕|커피|모카|치즈|동그랑땡|밀키트|오징어|샐러드|연어|식빵|브리또|그래놀라|양배추|쌀국수|찜닭|아몬드브리즈|삼다수|헬로엔요|요거트/],['digital',/usb|충전|케이블|sd카드|리더기|건전지|이어폰|노트북|모니터|반죽기|청소기|분전반|스마트폰|태블릿/],['fashion',/패딩|자켓|재킷|코트|니트|스웨터|티셔츠|팬츠|바지|데님|부츠|크록스|클로그|숄더백|비니|모자|브라|팬티|점퍼|조끼|다운 베스트|무스탕|룸슈즈|실내화|귀걸이|캐리어|펌프스|맨투맨|풀오버|바람막이|푸퍼|밴딩|타즈먼|퀼팅/],['living',/이불|매트리스|침대|러그|매트|수건|타월|서랍장|수납|커튼|오너먼트|크리스마스|포토앨범|티슈|화장지|물티슈|젓가락|필터|테이프|배수구|클리너|탈취|제거제|클립|볼펜|매직|슬리브|이어캡|헤어클립|방연 마스크/]];
+ const nameText=String(p.name||'').toLowerCase()+' ';
+ const productDomain=PRODUCT_RULES.find(([,re])=>re.test(nameText))?.[0];
+ let domain=productDomain||(p.hubDomain&&p.hubDomain!=='goods'?p.hubDomain:null)||(/부동산|아파트|오피스텔|분양|임대|매매|공유오피스/.test(text)?'property':/홈쇼핑|라이브커머스|라이브 방송/.test(text)?'home':/항공|호텔|리조트|여행|숙박|펜션/.test(text)?'travel':/관광|지역축제|박물관|명소|시티투어/.test(text)?'tour':/입장권|체험권|골프장|스키장|서핑|레저|테마파크/.test(text)?'leisure':/상담|교육|강좌|수리|렌탈|서비스/.test(text)?'service':'goods');
  let intents=domain==='property'?['space']:['travel','tour'].includes(domain)?['refresh','experience']:domain==='leisure'?['experience','refresh']:domain==='home'?['discover','living']:domain==='service'?['discover','living']:['living'];
  if(/캠핑|운동|스포츠|등산/.test(text)&&!intents.includes('experience'))intents.push('experience');
  return {domain,intents};

@@ -15,7 +15,12 @@ SOURCES = {
     "coupang": ("쿠팡", "https://www.coupang.com/np/campaigns/82"),
     "musinsa": ("무신사", "https://www.musinsa.com/main/musinsa/ranking"),
     "oliveyoung": ("올리브영", "https://www.oliveyoung.co.kr/store/main/getBestList.do"),
+    "ohouse": ("오늘의집", "https://store.ohou.se/ranks?type=best"),
+    "kurly": ("컬리", "https://www.kurly.com/collections/market-best"),
+    "yes24": ("YES24", "https://www.yes24.com/Product/Category/BestSeller?categoryNumber=001"),
 }
+# Specialty malls set the shop's 분야 directly; general malls are sorted by product keywords in hub.js.
+DOMAIN = {"oliveyoung": "beauty", "musinsa": "fashion", "ohouse": "living", "kurly": "food", "yes24": "books"}
 
 state_file, *lists = sys.argv[1:]
 state = json.load(open(state_file, encoding="utf-8"))
@@ -38,7 +43,7 @@ for f in lists:
             "id": hashlib.sha256(p["url"].encode()).hexdigest()[:32],
             "name": p["name"][:100],
             "category": name + " · 인기 목록",
-            "hubDomain": "goods",
+            "hubDomain": DOMAIN.get(src, "goods"),
             "description": f"{day} {name} 공개 베스트 목록 {i}번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
             "url": p["url"],
             "images": [p["image"]],
