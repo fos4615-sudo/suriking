@@ -46,6 +46,9 @@ function marketplaceInfo(url){
  if(within('11st.co.kr'))return {name:'11번가',key:'eleven'};
  if(within('musinsa.com'))return {name:'무신사',key:'musinsa'};
  if(within('oliveyoung.co.kr'))return {name:'올리브영',key:'oliveyoung'};
+ if(within('ohou.se'))return {name:'오늘의집',key:'ohouse'};
+ if(within('kurly.com'))return {name:'컬리',key:'kurly'};
+ if(within('yes24.com'))return {name:'YES24',key:'yes24'};
  return {name:host,key:'other'};
 }
 function marketplaceBadge(p){const market=marketplaceInfo(p.url);return '<span class="marketplace-badge marketplace-'+market.key+'" aria-label="판매처: '+esc(market.name)+'">'+esc(market.name)+'</span>'+(p.autoImport?'<span class="badge">인기 목록 · '+esc(p.autoImport.day)+'</span>':'');}
