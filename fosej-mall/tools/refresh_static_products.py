@@ -17,7 +17,9 @@ SOURCES = {
 state_file, *lists = sys.argv[1:]
 state = json.load(open(state_file, encoding="utf-8"))
 owner = next(m["id"] for m in state["members"] if m.get("role") == "owner")
-day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d")
+now = datetime.datetime.now(datetime.timezone.utc)
+checked = now.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+day = (now + datetime.timedelta(hours=9)).strftime("%Y-%m-%d")
 per_source = []
 for f in lists:
     src = f.rsplit("/", 1)[-1].split(".")[0]
@@ -39,9 +41,9 @@ for f in lists:
             "images": [p["image"]],
             **({"sellingPrice": p["price"]} if isinstance(p.get("price"), int) and p["price"] > 0 else {}),
             "status": "approved", "ownerId": owner,
-            "created": day + "T00:00:00.000Z", "revision": 1, "reviewedAt": "", "reviewNote": "",
+            "created": checked, "revision": 1, "reviewedAt": "", "reviewNote": "",
             "apiVerification": None,
-            "autoImport": {"day": day, "source": src, "sourceUrl": src_url, "rank": i},
+            "autoImport": {"day": day, "source": src, "sourceUrl": src_url, "rank": i, "checkedAt": checked},
         })
     per_source.append(rows)
 # interleave sources so the shop shows a mix
