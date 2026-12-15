@@ -1,0 +1,23 @@
+[Unit]
+Description=FOSEJ Mall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fosej
+Group=fosej
+WorkingDirectory=/opt/fosej/fosej-mall
+EnvironmentFile=/etc/fosej/env
+Environment=NODE_ENV=production TZ=Asia/Seoul
+ExecStart=/usr/bin/node server.cjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/fosej/fosej-mall/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+# FOSEJ Mall — Caddy gets and renews HTTPS certificates for all four addresses automatically.
+suriking.co.kr, www.suriking.co.kr, suriking.kr, www.suriking.kr {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+	request_body {
+		max_size 12MB
+	}
+	log {
+		output file /var/log/caddy/fosej-access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}
