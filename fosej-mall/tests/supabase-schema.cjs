@@ -71,6 +71,27 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  e=await err(()=>as(A,'select fosej_attend()'));ok('정지 회원 이용 불가',e&&/활동 중/.test(e),e);
  st=await as(A,'select fosej_state()');ok('정지 회원 me 없음',st.me===null);
  e=await err(()=>as(O,"select fosej_admin_member_status($1,'suspended')",[O]));ok('관리자 본인 정지 불가',!!e);
+ // board
+ const BA=await signup('ba@t.kr','게시자');
+ const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex').toString('base64');
+ const txt=Buffer.from('안녕하세요 자료입니다').toString('base64');
+ e=await err(()=>as(null,"select fosej_board_add('제목','본문','[]',gen_random_uuid())"));ok('게시판: 비로그인 글쓰기 불가',!!e);
+ const rq='00000000-0000-4000-8000-0000000000b1';
+ r=await as(BA,"select fosej_board_add('공지','본문 내용',$1::jsonb,$2)",[JSON.stringify([{name:'a.png',base64:png},{name:'메모.txt',base64:txt}]),rq]);ok('게시판: 글+첨부 2개 등록',!!r.id,JSON.stringify(r));
+ const pid=r.id;r=await as(BA,"select fosej_board_add('공지','본문 내용','[]',$1)",[rq]);ok('게시판: 같은 요청 중복 방지',r.duplicate===true&&r.id===pid);
+ e=await err(()=>as(BA,"select fosej_board_add('x','y',$1::jsonb,gen_random_uuid())",[JSON.stringify([{name:'a.exe',base64:txt}])]));ok('게시판: 허용 안 된 형식 거부',e&&/PDF/.test(e),e);
+ e=await err(()=>as(BA,"select fosej_board_add('x','y',$1::jsonb,gen_random_uuid())",[JSON.stringify([{name:'fake.png',base64:txt}])]));ok('게시판: 이름만 바꾼 파일 거부',e&&/일치하지/.test(e),e);
+ e=await err(()=>as(BA,"select fosej_board_add('x','y',$1::jsonb,gen_random_uuid())",[JSON.stringify([1,2,3,4].map(i=>({name:i+'.txt',base64:txt})))]));ok('게시판: 첨부 4개 거부',e&&/3개/.test(e));
+ const big=Buffer.alloc(2100000,65).toString('base64');e=await err(()=>as(BA,"select fosej_board_add('x','y',$1::jsonb,gen_random_uuid())",[JSON.stringify([{name:'big.txt',base64:big}])]));ok('게시판: 2MB 초과 거부',e&&/2MB/.test(e),e);
+ const cntPosts=(await db.query('select count(*)::int n from board_posts')).rows[0].n;ok('게시판: 실패한 글은 남지 않음',cntPosts===1,cntPosts);
+ let lst2=await as(null,'select fosej_board_list()');ok('게시판: 비로그인 목록(이름 가림·첨부 정보)',lst2.length===1&&lst2[0].authorName==='게**'&&lst2[0].files.length===2&&!JSON.stringify(lst2).includes('base64'),JSON.stringify(lst2[0]).slice(0,200));
+ const fid=lst2[0].files.find(f=>f.name==='메모.txt').id;let fl=await as(null,"select fosej_board_file($1,$2)",[pid,fid]);ok('게시판: 첨부 내려받기 원본 일치',Buffer.from(fl.base64.replace(/\s/g,''),'base64').toString()==='안녕하세요 자료입니다');
+ let v1=await as(null,"select fosej_board_view($1,'viewer-aaaaaaaaaaaaaaaa')",[pid]);let v2=await as(null,"select fosej_board_view($1,'viewer-aaaaaaaaaaaaaaaa')",[pid]);let v3=await as(null,"select fosej_board_view($1,'viewer-bbbbbbbbbbbbbbbb')",[pid]);
+ ok('게시판: 조회수 30분 중복 제외',v1.views===1&&v1.counted&&v2.counted===false&&v3.views===2,JSON.stringify([v1,v2,v3]));
+ const Bm=await signup('bm@t.kr','다른회원');e=await err(()=>as(Bm,"select fosej_board_remove($1)",[pid]));ok('게시판: 남의 글 삭제 불가',e&&/작성자/.test(e));
+ e=await err(()=>as(BA,"select count(*) from board_posts"));ok('게시판: 표 직접 읽기 불가',!!e);
+ await as(BA,"select fosej_board_remove($1)",[pid]);lst2=await as(null,'select fosej_board_list()');ok('게시판: 작성자 삭제 후 목록에서 사라짐',lst2.length===0);
+ e=await err(()=>as(null,"select fosej_board_file($1,$2)",[pid,fid]));ok('게시판: 삭제된 글 첨부 접근 불가',!!e);
  // ledger chain
  let pf=await as(null,'select fosej_ledger_proof(true)');
  const nT=(await db.query('select count(*)::int n from transfers')).rows[0].n;

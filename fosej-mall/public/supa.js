@@ -33,6 +33,7 @@
  window.FOSEJ_SUPA_API=async function(route,body){
   try{
    if(route==='state'&&body===undefined)return await state();
+   if(route==='board'&&body===undefined)return await rpc('fosej_board_list');
    if(route.startsWith('product-reviews?')&&body===undefined)return await rpc('fosej_reviews',{p_product:new URLSearchParams(route.split('?')[1]).get('product')});
    body=body||{};
    switch(route){
@@ -57,6 +58,10 @@
     case 'redemptions/settings':return await rpc('fosej_admin_configure_redeem',{p_enabled:body.enabled===true,p_budget:body.monthlyBudget,p_confirm:body.confirmFunded===true});
     case 'members/status':return await rpc('fosej_admin_member_status',{p_id:body.id,p_status:body.status});
     case 'ledger-proof':return await rpc('fosej_ledger_proof',{p_full:body.full===true});
+    case 'board/posts':return await rpc('fosej_board_add',{p_title:body.title,p_body:body.body,p_files:body.files||[],p_request:body.requestId});
+    case 'board/delete':return await rpc('fosej_board_remove',{p_id:body.id});
+    case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
+    case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
     case 'visits':return await rpc('fosej_visit',{p_product:body.id});
     default:throw Error('이 기능은 아직 준비 중입니다.');
    }

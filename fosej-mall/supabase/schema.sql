@@ -296,6 +296,98 @@ begin
 end $$;
 
 
+
+-- ---------- 정보공유 게시판 (2026-12-17) ----------
+-- 글·첨부는 공개. 첨부는 최대 3개·합계 2MB, PDF·TXT·CSV·PNG·JPG·WEBP(파일 앞부분으로 형식 확인). 작성자·최종 관리자만 삭제(목록에서 숨김).
+create table if not exists public.board_posts(
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  request_id uuid not null, title text not null, body text not null,
+  views bigint not null default 0, created_at timestamptz not null default now(),
+  removed_at timestamptz, removed_by uuid);
+create unique index if not exists board_posts_request on public.board_posts(author_id, request_id);
+create table if not exists public.board_files(
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.board_posts(id) on delete cascade,
+  name text not null, size int not null, data bytea not null, created_at timestamptz not null default now());
+create table if not exists public.board_view_marks(mark text primary key, seen_at timestamptz not null default now());
+alter table public.board_posts enable row level security;
+alter table public.board_files enable row level security;
+alter table public.board_view_marks enable row level security;
+revoke all on public.board_posts, public.board_files, public.board_view_marks from anon, authenticated;
+
+create or replace function public.fosej_board_list() returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'authorId', b.author_id, 'authorName', fosej_mask(p.name), 'title', b.title, 'body', b.body,
+    'date', b.created_at, 'views', b.views,
+    'files', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'name', f.name, 'size', f.size) order by f.created_at, f.name) from board_files f where f.post_id = b.id), '[]'))
+    order by b.created_at desc), '[]')
+  from board_posts b join profiles p on p.id = b.author_id where b.removed_at is null $$;
+
+create or replace function public.fosej_board_add(p_title text, p_body text, p_files jsonb, p_request uuid) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); t text := trim(coalesce(p_title,'')); b text := trim(coalesce(p_body,'')); old board_posts; post_id uuid;
+  f jsonb; nm text; ext text; bytes bytea; total int := 0; n int;
+begin
+  if char_length(t) not between 1 and 160 or char_length(b) not between 1 and 30000 then perform fosej_fail('제목·본문·파일 이름의 길이를 확인해 주세요.'); end if;
+  if p_request is null then perform fosej_fail('등록 요청을 다시 확인해 주세요.'); end if;
+  select * into old from board_posts where author_id = me.id and request_id = p_request;
+  if found then return jsonb_build_object('id', old.id, 'duplicate', true); end if;
+  if p_files is null then p_files := '[]'; end if;
+  if jsonb_typeof(p_files) <> 'array' then perform fosej_fail('첨부 자료 형식을 확인해 주세요.'); end if;
+  n := jsonb_array_length(p_files);
+  if n > 3 then perform fosej_fail('파일은 최대 3개까지 첨부할 수 있습니다.'); end if;
+  insert into board_posts(author_id, request_id, title, body) values (me.id, p_request, t, b) returning id into post_id;
+  for f in select * from jsonb_array_elements(p_files) loop
+    nm := regexp_replace(trim(coalesce(f->>'name','')), '[\x00-\x1f\\/]', '_', 'g');
+    if char_length(nm) not between 1 and 120 then perform fosej_fail('제목·본문·파일 이름의 길이를 확인해 주세요.'); end if;
+    ext := lower(regexp_replace(nm, '^.*\.', ''));
+    if ext not in ('pdf','txt','csv','png','jpg','jpeg','webp') or char_length(coalesce(f->>'base64','')) > 2800000 then perform fosej_fail('PDF·TXT·CSV·PNG·JPG·WEBP 파일만 첨부할 수 있습니다.'); end if;
+    begin bytes := decode(f->>'base64', 'base64'); exception when others then perform fosej_fail('PDF·TXT·CSV·PNG·JPG·WEBP 파일만 첨부할 수 있습니다.'); end;
+    total := total + octet_length(bytes);
+    if octet_length(bytes) = 0 or total > 2000000 then perform fosej_fail('첨부파일 전체 용량은 2MB 이하로 선택해 주세요.'); end if;
+    if (ext = 'pdf' and substring(bytes from 1 for 5) <> '\x255044462d'::bytea)
+      or (ext = 'png' and substring(bytes from 1 for 8) <> '\x89504e470d0a1a0a'::bytea)
+      or (ext in ('jpg','jpeg') and substring(bytes from 1 for 3) <> '\xffd8ff'::bytea)
+      or (ext = 'webp' and (substring(bytes from 1 for 4) <> '\x52494646'::bytea or substring(bytes from 9 for 4) <> '\x57454250'::bytea)) then
+      perform fosej_fail('파일 형식과 내용이 일치하지 않습니다.'); end if;
+    insert into board_files(post_id, name, size, data) values (post_id, nm, octet_length(bytes), bytes);
+  end loop;
+  insert into audit_log(actor, action, target) values (me.id, '정보공유 게시글 등록', post_id::text);
+  return jsonb_build_object('id', post_id);
+end $$;
+
+create or replace function public.fosej_board_remove(p_id uuid) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); b board_posts;
+begin
+  select * into b from board_posts where id = p_id and removed_at is null for update;
+  if not found then perform fosej_fail('게시글을 찾을 수 없습니다.'); end if;
+  if b.author_id <> me.id and me.role <> 'owner' then perform fosej_fail('작성자 또는 최종 관리자만 삭제할 수 있습니다.'); end if;
+  update board_posts set removed_at = now(), removed_by = me.id where id = p_id;
+  insert into audit_log(actor, action, target) values (me.id, '정보공유 게시글 삭제', p_id::text);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- 조회수: 같은 브라우저(또는 회원)가 30분 안에 다시 열면 세지 않음
+create or replace function public.fosej_board_view(p_id uuid, p_viewer text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare v text := coalesce(auth.uid()::text, left(coalesce(p_viewer,''), 80)); k text; cnt bigint;
+begin
+  if not exists (select 1 from board_posts where id = p_id and removed_at is null) then perform fosej_fail('게시글을 찾을 수 없습니다.'); end if;
+  if char_length(v) < 16 then select views into cnt from board_posts where id = p_id; return jsonb_build_object('views', cnt, 'counted', false); end if;
+  k := encode(sha256(convert_to(p_id::text || '|' || v, 'UTF8')), 'hex');
+  delete from board_view_marks where seen_at < now() - interval '30 minutes';
+  if exists (select 1 from board_view_marks where mark = k) then select views into cnt from board_posts where id = p_id; return jsonb_build_object('views', cnt, 'counted', false); end if;
+  insert into board_view_marks(mark) values (k) on conflict do nothing;
+  update board_posts set views = views + 1 where id = p_id returning views into cnt;
+  return jsonb_build_object('views', cnt, 'counted', true);
+end $$;
+
+create or replace function public.fosej_board_file(p_post uuid, p_file uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare f board_files;
+begin
+  select bf.* into f from board_files bf join board_posts b on b.id = bf.post_id where bf.id = p_file and bf.post_id = p_post and b.removed_at is null;
+  if not found then perform fosej_fail('첨부자료를 찾을 수 없습니다.'); end if;
+  return jsonb_build_object('name', f.name, 'size', f.size, 'base64', encode(f.data, 'base64'));
+end $$;
+
 -- ---------- 장부 해시 연결 (2026-12-17) ----------
 -- 모든 FJ 거래를 별도 표(ledger_chain)에 SHA-256으로 이어 붙입니다. 이 표는 고치거나 지울 수 없고,
 -- 회원이 내려받은 검증 자료(마지막 번호·해시)와 비교하면 과거 기록의 변경·삭제·후퇴를 확인할 수 있습니다.
@@ -359,7 +451,8 @@ end $$;
 
 -- ---------- 실행 권한 ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.fosej_state(), public.fosej_reviews(text), public.fosej_ledger_proof(boolean) to anon, authenticated;
+grant execute on function public.fosej_state(), public.fosej_reviews(text), public.fosej_ledger_proof(boolean), public.fosej_board_list(), public.fosej_board_view(uuid,text), public.fosej_board_file(uuid,uuid) to anon, authenticated;
+grant execute on function public.fosej_board_add(text,text,jsonb,uuid), public.fosej_board_remove(uuid) to authenticated;
 grant execute on function public.fosej_visit(text), public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
   public.fosej_admin_review_redemption(uuid,text,text), public.fosej_admin_configure_redeem(boolean,bigint,boolean), public.fosej_admin_member_status(uuid,text) to authenticated;
 
