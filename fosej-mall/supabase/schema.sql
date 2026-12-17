@@ -2,7 +2,6 @@
 -- Supabase 대시보드 → SQL Editor에 통째로 붙여 넣고 Run 하세요. 여러 번 실행해도 안전합니다.
 -- 회원은 표를 직접 읽거나 고칠 수 없고(RLS, 정책 없음), 아래 함수로만 FJ가 움직입니다.
 
-create extension if not exists pgcrypto;
 
 create table if not exists public.app_settings(key text primary key, value jsonb not null, updated_at timestamptz not null default now());
 create table if not exists public.profiles(
@@ -96,7 +95,7 @@ declare me profiles; total bigint; first bigint; h text;
 begin
   select * into me from profiles where id = p_user for update;
   if not found or me.bonus_granted or me.role = 'owner' then return; end if;
-  h := encode(digest(lower(me.email), 'sha256'), 'hex');
+  h := encode(sha256(convert_to(lower(me.email), 'UTF8')), 'hex');  -- PostgreSQL 기본 함수(확장 불필요)
   update profiles set bonus_granted = true where id = p_user;
   if exists (select 1 from signup_claims where email_hash = h) then return; end if;
   insert into signup_claims(email_hash) values (h);
