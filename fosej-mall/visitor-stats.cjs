@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const day=t=>new Date(t+9*3600000).toISOString().slice(0,10);
-const routes=new Set(['overview','shop','board','cash','revenues','transparency','operations','witness','security','trial','simulation','holders','jf-wallet','members','signup','login','setup','policy','privacy','terms','admin','visitors']);
+const routes=new Set(['overview','shop','board','cash','revenues','transparency','operations','witness','security','trial','simulation','holders','jf-wallet','members','signup','login','setup','policy','privacy','terms','forgot','admin','visitors']);
 function page(v){if(typeof v!=='string')return 'other';if(/^product\/[a-zA-Z0-9-]{1,80}$/.test(v))return v;return routes.has(v)?v:'other';}
 function source(v){try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.hostname.slice(0,200):'직접 접속 / 경로 미제공';}catch{return '직접 접속 / 경로 미제공';}}
 function createVisitorStats(directory,{clock=()=>Date.now()}={}){

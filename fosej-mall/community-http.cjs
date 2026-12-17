@@ -50,11 +50,11 @@ function createAPI(options={}){
    if(!originOK(req.headers.origin)){reply(res,403,{error:'동일한 PC 서버 화면에서 요청해 주세요.'});return true;}
    if(!(req.headers['content-type']||'').startsWith('application/json')){reply(res,415,{error:'JSON 요청이 필요합니다.'});return true;}
    const limited=(key,max,ms)=>{const entry=limits.get(key)||{count:0,until:Date.now()+ms};if(entry.until<Date.now()){entry.count=0;entry.until=Date.now()+ms;}limits.set(key,entry);if(limits.size>5000)for(const [k,v]of limits)if(v.until<Date.now())limits.delete(k);return ++entry.count>max;};
-   const authPath=['/api/login','/api/signup','/api/setup'].includes(pathname);
+   const authPath=['/api/login','/api/signup','/api/setup','/api/password-reset/request','/api/password-reset/confirm'].includes(pathname);
    if(authPath&&limited('ip:'+require('./public-config.cjs').clientIP(req,pub),120,60000)){reply(res,429,{error:'잠시 후 다시 시도해 주세요.'});return true;}
    const data=await body(req);if(!data||typeof data!=='object'||Array.isArray(data)){reply(res,400,{error:'잘못된 요청입니다.'});return true;}
    // Per-account limit: one person's retries no longer lock everyone else out (all local users share 127.0.0.1).
-   if(authPath&&limited('acct:'+pathname+':'+String(data.email||'').trim().toLowerCase(),8,600000)){reply(res,429,{error:'이 계정의 시도가 많습니다. 10분 후 다시 시도해 주세요.'});return true;}
+   if(authPath&&limited('acct:'+pathname+':'+String(data.email||data.token||'').trim().toLowerCase().slice(0,160),8,600000)){reply(res,429,{error:'이 계정의 시도가 많습니다. 10분 후 다시 시도해 주세요.'});return true;}
    let result;
    switch(pathname){
     case '/api/product-reviews':result=store.addProductReview(actor,data);break;
@@ -87,6 +87,8 @@ function createAPI(options={}){
     case '/api/witness/acknowledge':result=store.acknowledgeDaily(actor,data);break;
     case '/api/setup':result=store.setup(data);login(res,result);break;
     case '/api/login':result=store.login(data);login(res,result);break;
+    case '/api/password-reset/request':{const o=req.headers.origin;result=store.requestPasswordReset(data,{linkBase:pub.enabled?(pub.origins.includes(o)?o:pub.origins[0]):base});break;}
+    case '/api/password-reset/confirm':{const r=store.confirmPasswordReset(data);for(const [k,v] of sessions)if(v.userId===r.userId)sessions.delete(k);result={ok:true,message:'비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요. 다른 기기의 로그인은 모두 끝났습니다.'};break;}
     case '/api/signup':result=store.signup(data);login(res,result);break;
     case '/api/logout':sessions.delete(hash(cookie(req)));res.setHeader('Set-Cookie','fosej_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'+secure);result={ok:true};break;
     case '/api/integrations':result=store.saveIntegration(actor,data);break;
