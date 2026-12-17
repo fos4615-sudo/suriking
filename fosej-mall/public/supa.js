@@ -58,7 +58,7 @@
     case 'members/status':return await rpc('fosej_admin_member_status',{p_id:body.id,p_status:body.status});
     case 'ledger-proof':return await rpc('fosej_ledger_proof',{p_full:body.full===true});
     case 'visits':return await rpc('fosej_visit',{p_product:body.id});
-    default:throw Error('이 기능은 맥북 운영 서버(관리자 PC)에서만 쓸 수 있습니다.');
+    default:throw Error('이 기능은 아직 준비 중입니다.');
    }
   }catch(e){throw (e instanceof Error&&!/^(Auth|Postgrest)/.test(e.name||''))?e:ko(e);}
  };
@@ -75,7 +75,7 @@ function supaSecurityPage(){queueMicrotask(supaLoadProof);return heading('LEDGER
  <h3>현재 마지막 기록 해시</h3><div class="link-address" id="sp-head">-</div><p id="sp-problem" class="error"></p></section>
  <section class="panel"><h2>GitHub 외부 기록 대조</h2><p>매일 00:13(한국시간)에 그날의 기록 수와 마지막 해시를 GitHub 저장소에 자동으로 커밋합니다. GitHub 커밋 시각이 외부 증거가 되므로, 회원이 자료를 내려받아 두지 않아도 그 뒤 과거 기록이 바뀌면 아래 대조에서 드러납니다.</p><p id="sp-anchor" role="status">외부 기록을 확인하고 있습니다…</p><p><a class="button" href="https://github.com/fos4615-sudo/suriking/commits/main/ledger-anchors" target="_blank" rel="noopener noreferrer">GitHub에서 날짜별 기록 보기 ↗</a></p></section>
  <section class="panel"><h2>현재 적용한 보호</h2><p>FJ 거래가 생길 때마다 데이터베이스가 그 거래의 요약 해시를 만들고, 바로 앞 기록의 해시와 함께 다시 해시하여 연결 기록에 붙입니다. 연결 기록과 거래 기록은 회원은 물론 관리자 화면에서도 고치거나 지울 수 없게 막았고, 검증할 때마다 처음부터 끝까지 다시 계산합니다.</p><p>회원 ID는 해시값으로만, 거래 내용은 요약 해시로만 들어가므로 검증 자료에는 이름·이메일 같은 개인정보가 없습니다.</p></section>
- <section class="panel"><h2>알아 두실 한계</h2><p>데이터베이스 운영 권한을 가진 사람이 보호 장치를 끄고 연결 전체를 새로 쓰는 경우까지 막지는 못합니다. 그런 재작성은 회원이 미리 보관한 검증 자료와 비교해야 드러나므로, 자료를 가끔 내려받아 두시기를 권합니다.</p><p>맥북 운영 서버 장부(전자서명 포함)와는 별개의 장부입니다. 해시 연결은 기록이 바뀌지 않았음을 확인할 뿐, 실제 입금·구매 사실을 보증하지는 않습니다.</p></section>`;}
+ <section class="panel"><h2>알아 두실 한계</h2><p>데이터베이스 운영 권한을 가진 사람이 보호 장치를 끄고 연결 전체를 새로 쓰는 경우까지 막지는 못합니다. 그런 재작성은 회원이 미리 보관한 검증 자료와 비교해야 드러나므로, 자료를 가끔 내려받아 두시기를 권합니다.</p><p>해시 연결은 기록이 바뀌지 않았음을 확인할 뿐, 실제 입금·구매 사실을 보증하지는 않습니다.</p></section>`;}
 async function supaLoadProof(){const st=document.querySelector('#sp-status');if(!st)return;try{const p=await api('ledger-proof');if(!document.querySelector('#sp-status'))return;
  st.textContent=p.verified?'확인 완료':'확인 필요';document.querySelector('#sp-time').textContent=date(p.generatedAt);document.querySelector('#sp-records').textContent=num(p.records)+'건';document.querySelector('#sp-head').textContent=p.head.hash;document.querySelector('#sp-problem').textContent=p.problem||'';supaAnchorCheck(p);}
  catch(e){st.textContent='확인 실패';document.querySelector('#sp-problem').textContent=e.message;}}
@@ -85,7 +85,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-supa
  catch(err){toast(err.message);}finally{b.disabled=false;}});
 async function supaCompareProof(event){const result=document.querySelector('#proof-result');try{const file=event.target.files[0];if(!file)return;if(file.size>10000000)throw Error('검증 자료는 10MB 이하로 선택해 주세요.');
  let saved;try{saved=JSON.parse(await file.text());}catch{throw Error('검증 자료(JSON) 파일이 아닙니다.');}
- if(saved.format!==SUPA_PROOF_FORMAT)throw Error('suriking.kr에서 내려받은 검증 자료가 아닙니다. (맥북 서버 자료는 맥북 서버 화면에서 비교해 주세요.)');
+ if(saved.format!==SUPA_PROOF_FORMAT)throw Error('suriking.kr에서 내려받은 검증 자료가 아닙니다.');
  if(!Number.isSafeInteger(saved.head?.seq)||!/^[0-9a-f]{64}$/.test(saved.head?.hash||''))throw Error('검증 자료의 형식이 올바르지 않습니다.');
  result.textContent='현재 장부의 연결을 처음부터 다시 계산하고 있습니다…';
  const cur=await api('ledger-proof',{full:true});let last='0'.repeat(64);
