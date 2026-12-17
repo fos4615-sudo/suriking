@@ -1,0 +1,302 @@
+-- FOSEJ Mall · Supabase 회원·FJ 장부 (v1, 2026-12-17)
+-- Supabase 대시보드 → SQL Editor에 통째로 붙여 넣고 Run 하세요. 여러 번 실행해도 안전합니다.
+-- 회원은 표를 직접 읽거나 고칠 수 없고(RLS, 정책 없음), 아래 함수로만 FJ가 움직입니다.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.app_settings(key text primary key, value jsonb not null, updated_at timestamptz not null default now());
+create table if not exists public.profiles(
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null,
+  email text not null,
+  role text not null default 'operator' check (role in ('owner','operator')),
+  status text not null default 'active' check (status in ('active','suspended')),
+  balance bigint not null default 0 check (balance >= 0),
+  pending_signup_bonus bigint not null default 0,
+  bonus_granted boolean not null default false,
+  created_at timestamptz not null default now());
+create table if not exists public.signup_claims(email_hash text primary key, created_at timestamptz not null default now());
+create table if not exists public.transfers(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  amount bigint not null check (amount <> 0),
+  title text not null,
+  kind text,
+  related_id text,
+  day date,
+  target_key text,
+  created_at timestamptz not null default now());
+create index if not exists transfers_user on public.transfers(user_id, created_at);
+create unique index if not exists transfers_attend_once on public.transfers(user_id, day) where kind = 'attendance';
+create unique index if not exists transfers_review_once on public.transfers(user_id, target_key) where kind = 'review';
+create table if not exists public.products(id text primary key, name text not null, url text not null, active boolean not null default true);
+create table if not exists public.product_reviews(
+  id uuid primary key default gen_random_uuid(),
+  product_id text not null references public.products(id),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  rating int not null check (rating between 1 and 5),
+  body text not null check (char_length(body) between 1 and 2000),
+  request_id uuid not null,
+  created_at timestamptz not null default now(),
+  removed_at timestamptz, removed_by uuid);
+create unique index if not exists reviews_request on public.product_reviews(user_id, request_id);
+create unique index if not exists reviews_one_live on public.product_reviews(user_id, product_id) where removed_at is null;
+create table if not exists public.redemptions(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  amount bigint not null, item text not null, month text not null,
+  status text not null default 'requested' check (status in ('requested','fulfilled','rejected')),
+  requested_at timestamptz not null default now(), processed_at timestamptz, note text);
+create table if not exists public.audit_log(id bigserial primary key, actor uuid, action text not null, target text, created_at timestamptz not null default now());
+
+alter table public.app_settings enable row level security;
+alter table public.profiles enable row level security;
+alter table public.signup_claims enable row level security;
+alter table public.transfers enable row level security;
+alter table public.products enable row level security;
+alter table public.product_reviews enable row level security;
+alter table public.redemptions enable row level security;
+alter table public.audit_log enable row level security;
+revoke all on public.app_settings, public.profiles, public.signup_claims, public.transfers, public.products, public.product_reviews, public.redemptions, public.audit_log from anon, authenticated;
+
+insert into public.app_settings(key,value) values ('redeem','{"enabled":false,"monthlyBudget":0}') on conflict (key) do nothing;
+
+-- ---------- 내부 함수 ----------
+create or replace function public.fosej_fail(msg text, code text default 'P0001') returns void language plpgsql as $$ begin raise exception using message = msg, errcode = code; end $$;
+create or replace function public.fosej_today() returns date language sql stable as $$ select (now() at time zone 'Asia/Seoul')::date $$;
+create or replace function public.fosej_mask(n text) returns text language sql immutable as $$ select left(coalesce(nullif(trim(n),''),'회원'),1) || repeat('*', least(2, greatest(1, char_length(coalesce(nullif(trim(n),''),'회원'))-1))) $$;
+
+create or replace function public.fosej_transfer(p_user uuid, p_amount bigint, p_title text, p_kind text default null, p_related text default null, p_day date default null, p_target text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update profiles set balance = balance + p_amount where id = p_user;
+  insert into transfers(user_id, amount, title, kind, related_id, day, target_key) values (p_user, p_amount, left(p_title,160), p_kind, p_related, p_day, p_target);
+end $$;
+
+-- 로그인한 활동 회원 (행 잠금으로 동시 요청을 한 줄로 세움)
+create or replace function public.fosej_member() returns public.profiles language plpgsql security definer set search_path = public as $$
+declare me profiles;
+begin
+  if auth.uid() is null then perform fosej_fail('로그인이 필요합니다.'); end if;
+  select * into me from profiles where id = auth.uid() for update;
+  if not found or me.status <> 'active' then perform fosej_fail('활동 중인 회원만 이용할 수 있습니다.'); end if;
+  return me;
+end $$;
+create or replace function public.fosej_owner() returns public.profiles language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member();
+begin if me.role <> 'owner' then perform fosej_fail('최종 관리자만 할 수 있습니다.'); end if; return me; end $$;
+
+-- 가입 보너스: 회원 수 구간별 (정책 v1.0). 메일 인증을 마친 뒤 절반 지급, 나머지는 첫 상품평 때 지급.
+create or replace function public.fosej_signup_amount() returns bigint language sql stable security definer set search_path = public as $$
+  select case when n < 10000 then 20000 when n < 50000 then 10000 when n < 200000 then 5000 when n < 1000000 then 3000 when n < 5000000 then 2000 else 200 end
+  from (select count(*) n from profiles) c $$;
+
+create or replace function public.fosej_grant_signup(p_user uuid) returns void language plpgsql security definer set search_path = public as $$
+declare me profiles; total bigint; first bigint; h text;
+begin
+  select * into me from profiles where id = p_user for update;
+  if not found or me.bonus_granted or me.role = 'owner' then return; end if;
+  h := encode(digest(lower(me.email), 'sha256'), 'hex');
+  update profiles set bonus_granted = true where id = p_user;
+  if exists (select 1 from signup_claims where email_hash = h) then return; end if;
+  insert into signup_claims(email_hash) values (h);
+  total := fosej_signup_amount(); first := total / 2;
+  perform fosej_transfer(p_user, first, '신규 가입 보너스');
+  update profiles set pending_signup_bonus = total - first where id = p_user;
+end $$;
+
+-- auth.users 와 연결: 가입하면 프로필 생성(동의 필수), 메일 인증되면 보너스
+create or replace function public.fosej_on_auth_user() returns trigger language plpgsql security definer set search_path = public as $$
+declare nm text;
+begin
+  if tg_op = 'INSERT' then
+    if coalesce(new.raw_user_meta_data->>'consent','') <> 'true' then
+      raise exception '이메일 비공개 및 공개 회원 정보 안내에 동의해 주세요.';
+    end if;
+    nm := left(trim(coalesce(new.raw_user_meta_data->>'name','')), 40);
+    if nm = '' then nm := '회원'; end if;
+    insert into profiles(id, name, email) values (new.id, nm, lower(new.email)) on conflict (id) do nothing;
+    insert into audit_log(actor, action, target) values (new.id, '회원가입', new.id::text);
+  end if;
+  if new.email_confirmed_at is not null and (tg_op = 'INSERT' or old.email_confirmed_at is null) then
+    perform fosej_grant_signup(new.id);
+  end if;
+  if tg_op = 'UPDATE' and new.email is distinct from old.email then
+    update profiles set email = lower(new.email) where id = new.id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists fosej_auth_user on auth.users;
+create trigger fosej_auth_user after insert or update on auth.users for each row execute function public.fosej_on_auth_user();
+
+-- ---------- 회원 기능 ----------
+create or replace function public.fosej_attend() returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); d date := fosej_today(); s int := 0; x date; bonus int := 0;
+begin
+  if me.role = 'owner' then perform fosej_fail('최종 관리자 계정은 출석 보상 대상이 아닙니다.'); end if;
+  if exists (select 1 from transfers where user_id = me.id and kind = 'attendance' and day = d) then return jsonb_build_object('amount',0,'reason','already'); end if;
+  perform fosej_transfer(me.id, 10, '출석 보상', 'attendance', d::text, d);
+  x := d; while exists (select 1 from transfers where user_id = me.id and kind = 'attendance' and day = x) loop s := s + 1; x := x - 1; end loop;
+  if s > 0 and s % 7 = 0 then perform fosej_transfer(me.id, 30, '연속 출석 '||s||'일 보너스', 'attendance-bonus', d::text, d); bonus := 30; end if;
+  return jsonb_build_object('amount', 10 + bonus, 'streak', s);
+end $$;
+
+create or replace function public.fosej_add_review(p_product text, p_rating int, p_text text, p_request uuid) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); p products; r product_reviews; paid bigint := 0; reason text := 'paid'; t text := trim(coalesce(p_text,''));
+begin
+  select * into p from products where id = p_product and active;
+  if not found then perform fosej_fail('공개 상품을 찾을 수 없습니다.'); end if;
+  if p_rating is null or p_rating not between 1 and 5 then perform fosej_fail('별점은 1~5점으로 선택해 주세요.'); end if;
+  if t = '' or char_length(t) > 2000 then perform fosej_fail('상품평은 1~2,000자로 입력해 주세요.'); end if;
+  if p_request is null then perform fosej_fail('등록 요청을 다시 확인해 주세요.'); end if;
+  select * into r from product_reviews where user_id = me.id and request_id = p_request;
+  if found then return jsonb_build_object('id', r.id, 'duplicate', true, 'reward', 0, 'rewardReason', 'duplicate'); end if;
+  if exists (select 1 from product_reviews where user_id = me.id and product_id = p.id and removed_at is null) then
+    perform fosej_fail('이 상품에 이미 상품평을 작성했습니다. 삭제 후 다시 작성할 수 있습니다.'); end if;
+  insert into product_reviews(product_id, user_id, rating, body, request_id) values (p.id, me.id, p_rating, t, p_request) returning * into r;
+  -- 남은 가입 보너스 2차 지급(첫 활동 확인)
+  if me.pending_signup_bonus > 0 then
+    perform fosej_transfer(me.id, me.pending_signup_bonus, '신규 가입 보너스 2차 · 첫 활동 확인');
+    update profiles set pending_signup_bonus = 0 where id = me.id;
+  end if;
+  if exists (select 1 from transfers where user_id = me.id and kind = 'review' and target_key = p.url) then reason := 'already-paid';
+  else perform fosej_transfer(me.id, 10, '상품평·의견 작성 보상 · '||p.name, 'review', p.id, null, p.url); paid := 10; end if;
+  insert into audit_log(actor, action, target) values (me.id, '상품평 등록', r.id::text);
+  return jsonb_build_object('id', r.id, 'reward', paid, 'rewardReason', reason);
+end $$;
+
+create or replace function public.fosej_remove_review(p_id uuid) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); r product_reviews;
+begin
+  select * into r from product_reviews where id = p_id for update;
+  if not found then perform fosej_fail('상품평을 찾을 수 없습니다.'); end if;
+  if r.user_id <> me.id and me.role <> 'owner' then perform fosej_fail('작성자 또는 최종 관리자만 삭제할 수 있습니다.'); end if;
+  if r.removed_at is null then update product_reviews set removed_at = now(), removed_by = me.id where id = p_id;
+    insert into audit_log(actor, action, target) values (me.id, '상품평 삭제', p_id::text); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.fosej_reviews(p_product text) returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('count', count(*), 'average', coalesce(avg(r.rating),0),
+    'items', coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'productId', r.product_id, 'userId', r.user_id, 'rating', r.rating, 'text', r.body, 'date', r.created_at, 'authorName', fosej_mask(p.name)) order by r.created_at desc) filter (where r.id is not null), '[]'))
+  from product_reviews r join profiles p on p.id = r.user_id where r.product_id = p_product and r.removed_at is null $$;
+
+create or replace function public.fosej_redeem_month_used(p_user uuid default null) returns bigint language sql stable security definer set search_path = public as $$
+  select coalesce(sum(amount),0) from redemptions where status in ('requested','fulfilled') and month = to_char(fosej_today(),'YYYY-MM') and (p_user is null or user_id = p_user) $$;
+
+create or replace function public.fosej_request_redemption(p_amount bigint, p_item text default 'mobile-giftcard') returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); s jsonb; r redemptions;
+begin
+  if me.role = 'owner' then perform fosej_fail('최종 관리자 계정은 상품권 교환을 신청할 수 없습니다.'); end if;
+  perform 1 from app_settings where key = 'redeem' for update;
+  select value into s from app_settings where key = 'redeem';
+  if not coalesce((s->>'enabled')::boolean, false) then perform fosej_fail('이번 달 상품권 교환이 열려 있지 않습니다.'); end if;
+  if coalesce(p_item,'') <> 'mobile-giftcard' then perform fosej_fail('교환 상품을 확인해 주세요.'); end if;
+  if p_amount is null or p_amount < 5000 or p_amount % 1000 <> 0 then perform fosej_fail('5,000 FJ 이상, 1,000 FJ 단위로 신청해 주세요.'); end if;
+  if me.balance < p_amount then perform fosej_fail('보유 FJ가 부족합니다.'); end if;
+  if fosej_redeem_month_used(me.id) + p_amount > 10000 then perform fosej_fail('한 달 교환 한도는 1인 10,000 FJ입니다.'); end if;
+  if fosej_redeem_month_used() + p_amount > coalesce((s->>'monthlyBudget')::bigint,0) then perform fosej_fail('이번 달 교환 예산이 모두 소진되었습니다. 다음 달에 다시 신청해 주세요.'); end if;
+  if (select count(*) from redemptions where user_id = me.id and status = 'requested') >= 3 then perform fosej_fail('처리 대기 중인 신청이 많습니다. 처리 후 다시 신청해 주세요.'); end if;
+  insert into redemptions(user_id, amount, item, month) values (me.id, p_amount, p_item, to_char(fosej_today(),'YYYY-MM')) returning * into r;
+  perform fosej_transfer(me.id, -p_amount, '상품권 교환 신청 · 모바일 상품권(이메일 발송)', 'redeem', r.id::text);
+  insert into audit_log(actor, action, target) values (me.id, '상품권 교환 신청 '||p_amount||' FJ', r.id::text);
+  return jsonb_build_object('id', r.id, 'amount', p_amount);
+end $$;
+
+-- ---------- 최종 관리자 기능 ----------
+create or replace function public.fosej_admin_review_redemption(p_id uuid, p_action text, p_note text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_owner(); r redemptions; n text := trim(coalesce(p_note,''));
+begin
+  select * into r from redemptions where id = p_id for update;
+  if not found then perform fosej_fail('신청을 찾을 수 없습니다.'); end if;
+  if r.status <> 'requested' then perform fosej_fail('이미 처리된 신청입니다.'); end if;
+  if n = '' or char_length(n) > 300 then perform fosej_fail('처리 메모(발송 내역 또는 반려 사유)를 300자 이내로 입력해 주세요.'); end if;
+  if p_action = 'fulfill' then update redemptions set status = 'fulfilled', processed_at = now(), note = n where id = p_id;
+  elsif p_action = 'reject' then update redemptions set status = 'rejected', processed_at = now(), note = n where id = p_id;
+    perform fosej_transfer(r.user_id, r.amount, '상품권 교환 반려 · FJ 반환', 'redeem-refund', r.id::text);
+  else perform fosej_fail('처리 방식을 선택해 주세요.'); end if;
+  insert into audit_log(actor, action, target) values (me.id, '상품권 교환 '||case when p_action='fulfill' then '발송 완료' else '반려' end, p_id::text);
+  return jsonb_build_object('id', p_id, 'status', case when p_action='fulfill' then 'fulfilled' else 'rejected' end);
+end $$;
+
+create or replace function public.fosej_admin_configure_redeem(p_enabled boolean, p_budget bigint, p_confirm boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_owner(); used bigint; v jsonb;
+begin
+  if p_budget is null or p_budget < 0 or p_budget > 100000000 then perform fosej_fail('월 교환 예산은 0원 이상 1억 원 이하의 정수로 입력해 주세요.'); end if;
+  if p_enabled is null then perform fosej_fail('교환 열기 여부를 선택해 주세요.'); end if;
+  if p_enabled and coalesce(p_confirm,false) is not true then perform fosej_fail('실제 광고·제휴 수입으로 예산을 확보했는지 확인해 주세요.'); end if;
+  perform 1 from app_settings where key = 'redeem' for update;
+  used := fosej_redeem_month_used();
+  if p_budget < used then perform fosej_fail('이번 달 이미 접수·발송된 교환이 '||to_char(used,'FM999,999,999')||'원이라 그보다 낮게 설정할 수 없습니다.'); end if;
+  v := jsonb_build_object('enabled', p_enabled, 'monthlyBudget', p_budget, 'updatedAt', now());
+  update app_settings set value = v, updated_at = now() where key = 'redeem';
+  insert into audit_log(actor, action, target) values (me.id, '상품권 교환 설정: '||case when p_enabled then '열기' else '닫기' end||' · 월 예산 '||p_budget||'원', 'redemption-settings');
+  return v;
+end $$;
+
+create or replace function public.fosej_admin_member_status(p_id uuid, p_status text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_owner();
+begin
+  if p_status not in ('active','suspended') then perform fosej_fail('회원 상태를 확인해 주세요.'); end if;
+  if p_id = me.id then perform fosej_fail('최종 관리자 본인의 상태는 바꿀 수 없습니다.'); end if;
+  update profiles set status = p_status where id = p_id and role <> 'owner';
+  if not found then perform fosej_fail('회원을 찾을 수 없습니다.'); end if;
+  insert into audit_log(actor, action, target) values (me.id, '회원 상태 변경: '||p_status, p_id::text);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- 화면 상태 ----------
+create or replace function public.fosej_state() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare me profiles; is_owner boolean := false; s jsonb; d date := fosej_today(); st int := 0; x date; out jsonb;
+begin
+  if auth.uid() is not null then select * into me from profiles where id = auth.uid() and status = 'active'; end if;
+  is_owner := me.id is not null and me.role = 'owner';
+  select value into s from app_settings where key = 'redeem';
+  if me.id is not null then
+    x := d; if not exists (select 1 from transfers where user_id = me.id and kind='attendance' and day = x) then x := x - 1; end if;
+    while exists (select 1 from transfers where user_id = me.id and kind='attendance' and day = x) loop st := st + 1; x := x - 1; end loop;
+  end if;
+  out := jsonb_build_object(
+    'me', case when me.id is null then null else jsonb_build_object('id', me.id, 'name', me.name, 'email', me.email, 'role', me.role, 'status', me.status, 'balance', me.balance, 'created', me.created_at, 'referrerId', '', 'pendingSignupBonus', me.pending_signup_bonus) end,
+    'permissions', jsonb_build_object('canContribute', me.id is not null, 'canManage', is_owner),
+    'members', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'name', case when is_owner or p.id = me.id then p.name else fosej_mask(p.name) end, 'role', p.role, 'status', p.status, 'balance', p.balance,
+        'created', case when is_owner or p.id = me.id then p.created_at::text else to_char(p.created_at at time zone 'Asia/Seoul','YYYY-MM-DD') end, 'referrerId', '') || case when is_owner then jsonb_build_object('email', p.email) else '{}' end order by p.created_at)
+      from profiles p where is_owner or p.status = 'active'), '[]'),
+    'transfers', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'userId', t.user_id, 'amount', t.amount, 'title', t.title, 'relatedId', coalesce(t.related_id,''), 'date', t.created_at, 'kind', t.kind, 'day', t.day) order by t.created_at)
+      from (select * from transfers where is_owner or user_id = me.id order by created_at desc limit 500) t), '[]'),
+    'signupTier', jsonb_build_object('signup', fosej_signup_amount(), 'referral', 0, 'stage', 1),
+    'memberCount', (select count(*) from profiles where status = 'active'),
+    'memberCoins', (select coalesce(sum(balance),0) from profiles),
+    'rewards', jsonb_build_object(
+      'attendance', case when me.id is null then null else jsonb_build_object('checkedToday', exists (select 1 from transfers where user_id = me.id and kind='attendance' and day = d), 'streak', st, 'amount', 10, 'streakDays', 7, 'streakBonus', 30) end,
+      'redeem', jsonb_build_object('enabled', coalesce((s->>'enabled')::boolean,false), 'min', 5000, 'unit', 1000, 'userMonthly', 10000,
+          'budgetLeft', greatest(0, coalesce((s->>'monthlyBudget')::bigint,0) - fosej_redeem_month_used()), 'month', to_char(d,'YYYY-MM'),
+          'items', jsonb_build_object('mobile-giftcard','모바일 상품권(이메일 발송)'), 'myMonth', case when me.id is null then 0 else fosej_redeem_month_used(me.id) end)
+        || case when is_owner then jsonb_build_object('monthlyBudget', coalesce((s->>'monthlyBudget')::bigint,0), 'monthUsed', fosej_redeem_month_used()) else '{}' end,
+      'redemptions', case when me.id is null then null else coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'userId', r.user_id, 'amount', r.amount, 'item', r.item, 'month', r.month, 'status', r.status, 'requestedAt', r.requested_at, 'processedAt', r.processed_at, 'note', r.note) order by r.requested_at desc) from redemptions r where r.user_id = me.id), '[]') end)
+      || case when is_owner then jsonb_build_object('adminRedemptions', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'userId', r.user_id, 'userName', p.name, 'userEmail', p.email, 'amount', r.amount, 'item', r.item, 'month', r.month, 'status', r.status, 'requestedAt', r.requested_at, 'processedAt', r.processed_at, 'note', r.note) order by r.requested_at desc) from redemptions r join profiles p on p.id = r.user_id), '[]')) else '{}' end);
+  if is_owner then out := out || jsonb_build_object('audit', coalesce((select jsonb_agg(jsonb_build_object('action', a.action, 'target', a.target, 'actorId', a.actor, 'date', a.created_at) order by a.id desc) from (select * from audit_log order by id desc limit 200) a), '[]')); end if;
+  return out;
+end $$;
+
+-- ---------- 실행 권한 ----------
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function public.fosej_state(), public.fosej_reviews(text) to anon, authenticated;
+grant execute on function public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
+  public.fosej_admin_review_redemption(uuid,text,text), public.fosej_admin_configure_redeem(boolean,bigint,boolean), public.fosej_admin_member_status(uuid,text) to authenticated;
+
+-- ---------- 최종 관리자 지정 (SQL Editor에서만 실행, 회원에게는 권한 없음) ----------
+-- 사용: select public.fosej_make_owner('관리자 이메일');  (그 이메일로 suriking.kr에서 먼저 가입·메일 인증)
+create or replace function public.fosej_make_owner(p_email text) returns text language plpgsql security definer set search_path = public as $$
+declare u profiles; got bigint;
+begin
+  if exists (select 1 from profiles where role = 'owner' and email <> lower(p_email)) then raise exception '이미 다른 최종 관리자가 있습니다.'; end if;
+  select * into u from profiles where email = lower(p_email) for update;
+  if not found then raise exception '그 이메일로 가입한 회원이 없습니다. suriking.kr에서 먼저 가입해 주세요.'; end if;
+  update profiles set role = 'owner', status = 'active', pending_signup_bonus = 0, bonus_granted = true where id = u.id;
+  select coalesce(sum(amount),0) into got from transfers where user_id = u.id and title like '신규 가입 보너스%';
+  if got > 0 then perform fosej_transfer(u.id, -got, '최종 관리자 지정 · 가입 보너스 회수', 'admin-adjust'); end if;
+  insert into audit_log(actor, action, target) values (u.id, '최종 관리자 지정', u.id::text);
+  return '최종 관리자로 지정했습니다: ' || u.name;
+end $$;
+revoke execute on function public.fosej_make_owner(text) from public, anon, authenticated;

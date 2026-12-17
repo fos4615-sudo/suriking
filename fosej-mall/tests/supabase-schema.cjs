@@ -1,0 +1,86 @@
+// Supabase schema test: embedded PostgreSQL + auth stub (tests/supabase-prelude.sql). usage: node tests/supabase-schema.cjs supabase/schema.sql
+const {Client}=require('pg');const fs=require('fs');
+const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d));
+(async()=>{
+ const admin=new Client({host:'/tmp',port:54329,user:'postgres',database:'postgres'});await admin.connect();
+ await admin.query('drop database if exists t');await admin.query('create database t');await admin.end();
+ const db=new Client({host:'/tmp',port:54329,user:'postgres',database:'t'});await db.connect();
+ await db.query(fs.readFileSync(require('path').join(__dirname,'supabase-prelude.sql'),'utf8'));
+ const schema=fs.readFileSync(process.argv[2],'utf8');await db.query(schema);await db.query(schema);ok('스키마 2회 실행(재실행 안전)',true);
+ // products seed
+ await db.query("insert into products(id,name,url) values ('p1','상품1','https://a.kr/1'),('p2','상품2','https://a.kr/2')");
+ const as=async(uid,sql,args=[])=>{await db.query('begin');try{await db.query("select set_config('request.jwt.claim.sub',$1,true)",[uid||'']);await db.query('set local role '+(uid?'authenticated':'anon'));const r=await db.query(sql,args);await db.query('commit');return r.rows[0]&&Object.values(r.rows[0])[0];}catch(e){await db.query('rollback');throw e;}};
+ const err=async(f)=>{try{await f();return null;}catch(e){return e.message;}};
+ const signup=async(email,name,consent=true,confirm=true)=>{const r=await db.query("insert into auth.users(email,raw_user_meta_data,email_confirmed_at) values ($1,$2,$3) returning id",[email,{name,consent:String(consent)},confirm?new Date():null]);return r.rows[0].id;};
+ let e=await err(()=>signup('x@t.kr','X',false));ok('동의 없으면 가입 거부',e&&/동의/.test(e),e);
+ const A=await signup('a@t.kr','회원A',true,false);
+ let st=await as(A,'select fosej_state()');ok('인증 전: 보너스 없음',st.me.balance===0,JSON.stringify(st.me));
+ await db.query("update auth.users set email_confirmed_at=now() where id=$1",[A]);
+ st=await as(A,'select fosej_state()');ok('메일 인증 후 가입 보너스 1차 10,000',st.me.balance===10000&&st.me.pendingSignupBonus===10000,JSON.stringify(st.me));
+ await db.query("update auth.users set email_confirmed_at=now() where id=$1",[A]);
+ st=await as(A,'select fosej_state()');ok('보너스 중복 없음',st.me.balance===10000);
+ // direct table access blocked
+ e=await err(()=>as(A,'select count(*) from profiles'));ok('회원이 표 직접 읽기 불가',!!e,e);
+ e=await err(()=>as(A,"update profiles set balance=999999 where id=auth.uid()"));ok('회원이 잔액 직접 수정 불가',!!e,e);
+ e=await err(()=>as(A,"select fosej_transfer(auth.uid(),1000,'x')"));ok('회원이 내부 이체 함수 호출 불가',!!e,e);
+ e=await err(()=>as(A,"select fosej_make_owner('a@t.kr')"));ok('회원이 관리자 지정 불가',!!e,e);
+ e=await err(()=>as(null,'select fosej_attend()'));ok('비로그인 출석 불가',!!e,e);
+ // attendance
+ let r=await as(A,'select fosej_attend()');ok('출석 10 FJ',r.amount===10&&r.streak===1,JSON.stringify(r));
+ r=await as(A,'select fosej_attend()');ok('같은 날 출석 1회',r.amount===0);
+ // streak: insert past 6 days manually
+ await db.query("delete from transfers where kind='attendance'");await db.query("update profiles set balance=(select coalesce(sum(amount),0) from transfers where user_id=$1) where id=$1",[A]);
+ for(let i=6;i>=1;i--)await db.query("insert into transfers(user_id,amount,title,kind,day) values ($1,10,'출석 보상','attendance',fosej_today()-$2::int)",[A,i]);
+ r=await as(A,'select fosej_attend()');ok('7일 연속 보너스 30',r.amount===40&&r.streak===7,JSON.stringify(r));
+ // review
+ const q='00000000-0000-4000-8000-000000000001';
+ e=await err(()=>as(A,"select fosej_add_review('nope',5,'좋아요',$1)",[q]));ok('없는 상품 상품평 거부',e&&/상품/.test(e),e);
+ e=await err(()=>as(A,"select fosej_add_review('p1',6,'좋아요',$1)",[q]));ok('별점 범위',!!e);
+ const b0=(await as(A,'select fosej_state()')).me.balance;
+ r=await as(A,"select fosej_add_review('p1',5,'좋아요',$1)",[q]);ok('상품평 보상 10',r.reward===10,JSON.stringify(r));
+ st=await as(A,'select fosej_state()');ok('첫 상품평에 가입 보너스 2차 10,000',st.me.balance===b0+10010&&st.me.pendingSignupBonus===0,st.me.balance-b0);
+ r=await as(A,"select fosej_add_review('p1',5,'좋아요',$1)",[q]);ok('같은 요청 중복 처리',r.duplicate===true);
+ e=await err(()=>as(A,"select fosej_add_review('p1',4,'또',$1)",['00000000-0000-4000-8000-000000000002']));ok('같은 상품 두 번 불가',e&&/이미/.test(e),e);
+ let lst=await as(null,"select fosej_reviews('p1')");ok('비로그인 상품평 목록(이름 가림)',lst.count===1&&lst.items[0].authorName==='회**',JSON.stringify(lst.items[0]));
+ await as(A,"select fosej_remove_review($1)",[r.id]);
+ r=await as(A,"select fosej_add_review('p1',4,'다시',$1)",['00000000-0000-4000-8000-000000000003']);ok('삭제 후 재작성은 보상 없음',r.reward===0&&r.rewardReason==='already-paid',JSON.stringify(r));
+ // owner
+ const O=await signup('owner@t.kr','관리자');
+ e=await err(()=>as(O,"select fosej_admin_member_status($1,'suspended')",[A]));ok('일반 회원은 관리 기능 불가',e&&/최종 관리자/.test(e),e);
+ const msg=(await db.query("select fosej_make_owner('owner@t.kr') m")).rows[0].m;ok('SQL Editor로 관리자 지정',/지정/.test(msg));
+ st=await as(O,'select fosej_state()');ok('관리자: 보너스 회수·권한',st.me.role==='owner'&&st.me.balance===0&&st.permissions.canManage===true,JSON.stringify(st.me));
+ ok('관리자는 회원 이메일 보임',st.members.some(m=>m.email==='a@t.kr'));
+ const pub=await as(null,'select fosej_state()');ok('비로그인: 이메일 안 보임·이름 가림',!JSON.stringify(pub).includes('a@t.kr')&&pub.members.every(m=>/\*/.test(m.name)),JSON.stringify(pub.members));
+ const other=await signup('b@t.kr','회원B');const sb=await as(other,'select fosej_state()');ok('다른 회원 이메일·거래 안 보임',!JSON.stringify(sb).includes('a@t.kr')&&sb.transfers.every(t=>t.userId===other),'');
+ e=await err(()=>as(O,'select fosej_attend()'));ok('관리자 출석 보상 없음',e&&/최종 관리자/.test(e));
+ // redemption
+ e=await err(()=>as(A,'select fosej_request_redemption(5000)'));ok('교환 닫힘',e&&/열려 있지/.test(e),e);
+ e=await err(()=>as(O,'select fosej_admin_configure_redeem(true,100000,false)'));ok('예산 확인 체크 필요',e&&/확보/.test(e));
+ await as(O,'select fosej_admin_configure_redeem(true,7000,true)');
+ e=await err(()=>as(A,'select fosej_request_redemption(4000)'));ok('최소 5,000',e&&/5,000/.test(e));
+ const bal1=(await as(A,'select fosej_state()')).me.balance;
+ r=await as(A,'select fosej_request_redemption(5000)');ok('교환 신청 차감',(await as(A,'select fosej_state()')).me.balance===bal1-5000);
+ e=await err(()=>as(A,'select fosej_request_redemption(5000)'));ok('월 예산 초과 거부',e&&/예산/.test(e),e);
+ e=await err(()=>as(O,'select fosej_admin_configure_redeem(true,1000,true)'));ok('사용액보다 낮은 예산 거부',e&&/낮게/.test(e),e);
+ st=await as(O,'select fosej_state()');ok('관리자 교환 목록',st.rewards.adminRedemptions.length===1&&st.rewards.adminRedemptions[0].userName==='회원A');
+ e=await err(()=>as(O,"select fosej_admin_review_redemption($1,'reject','')",[r.id]));ok('메모 필수',!!e);
+ await as(O,"select fosej_admin_review_redemption($1,'reject','재고 부족')",[r.id]);ok('반려 시 FJ 반환',(await as(A,'select fosej_state()')).me.balance===bal1);
+ e=await err(()=>as(O,"select fosej_admin_review_redemption($1,'fulfill','x')",[r.id]));ok('이미 처리된 신청',e&&/이미/.test(e));
+ // suspend
+ await as(O,"select fosej_admin_member_status($1,'suspended')",[A]);
+ e=await err(()=>as(A,'select fosej_attend()'));ok('정지 회원 이용 불가',e&&/활동 중/.test(e),e);
+ st=await as(A,'select fosej_state()');ok('정지 회원 me 없음',st.me===null);
+ e=await err(()=>as(O,"select fosej_admin_member_status($1,'suspended')",[O]));ok('관리자 본인 정지 불가',!!e);
+ // re-signup same email claims
+ await db.query("delete from auth.users where id=$1",[A]);const A2=await signup('a@t.kr','회원A');ok('탈퇴 후 재가입 보너스 없음',(await as(A2,'select fosej_state()')).me.balance===0);
+ // concurrency: two attends at once
+ const C=await signup('c@t.kr','회원C');
+ const c2=new Client({host:'/tmp',port:54329,user:'postgres',database:'t'});await c2.connect();
+ const run=async(cl)=>{await cl.query('begin');await cl.query("select set_config('request.jwt.claim.sub',$1,true)",[C]);await cl.query('set local role authenticated');const x=await cl.query('select fosej_attend() r');await cl.query('commit');return x.rows[0].r;};
+ const [x1,x2]=await Promise.all([run(db).catch(e=>({err:e.message})),run(c2).catch(e=>({err:e.message}))]);
+ const cnt=(await db.query("select count(*)::int n from transfers where user_id=$1 and kind='attendance'",[C])).rows[0].n;ok('동시 출석 요청도 1회만',cnt===1,JSON.stringify([x1,x2,cnt]));
+ await c2.end();
+ const neg=(await db.query('select count(*)::int n from profiles where balance<0')).rows[0].n;ok('음수 잔액 없음',neg===0);
+ const sum=(await db.query('select bool_and(p.balance=coalesce(t.s,0)) ok from profiles p left join (select user_id,sum(amount) s from transfers group by 1) t on t.user_id=p.id')).rows[0].ok;ok('잔액 = 거래 합계',sum===true);
+ console.log(log.join('\n'));console.log('PASS '+log.filter(l=>l.startsWith('PASS')).length+' / FAIL '+log.filter(l=>l.startsWith('FAIL')).length);await db.end();
+})().catch(e=>{console.error('ERROR',e.message,e.where||'');process.exit(1);});

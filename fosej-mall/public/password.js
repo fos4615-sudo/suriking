@@ -8,7 +8,7 @@ function forgotPage(){
  <p class="footnote">링크는 30분 동안 한 번만 쓸 수 있습니다. 메일이 오지 않으면 스팸함을 확인하고, 1분 뒤 다시 요청해 주세요.</p><p class="footnote"><a href="#login">로그인으로 돌아가기</a></p></section>`;
 }
 function resetPage(token){
- const valid=/^[A-Za-z0-9_-]{43}$/.test(token||'');
+ const valid=token==='supabase'||/^[A-Za-z0-9_-]{43}$/.test(token||'');
  return heading('FOSEJ ACCOUNT','비밀번호 재설정','새 비밀번호를 두 번 입력해 주세요.')+
  `<section class="panel auth-panel">${valid?`<form id="reset-form" class="fields" data-token="${esc(token)}">${field('새 비밀번호 · 10자 이상','password','password','required minlength="10" maxlength="128" autocomplete="new-password"')}${field('새 비밀번호 확인','password2','password','required minlength="10" maxlength="128" autocomplete="new-password"')}<p class="error" id="reset-error"></p><button class="button primary" type="submit">비밀번호 바꾸기</button></form>`:'<div class="notice">재설정 링크가 올바르지 않습니다. <a href="#forgot">비밀번호 찾기</a>를 다시 해 주세요.</div>'}
  <p class="footnote">비밀번호를 바꾸면 다른 기기에서 로그인된 상태도 모두 끝납니다.</p></section>`;
