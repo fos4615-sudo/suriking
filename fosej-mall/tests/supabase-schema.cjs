@@ -29,9 +29,9 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  let r=await as(A,'select fosej_attend()');ok('출석 10 FJ',r.amount===10&&r.streak===1,JSON.stringify(r));
  r=await as(A,'select fosej_attend()');ok('같은 날 출석 1회',r.amount===0);
  // streak: insert past 6 days manually
- await db.query("delete from transfers where kind='attendance'");await db.query("update profiles set balance=(select coalesce(sum(amount),0) from transfers where user_id=$1) where id=$1",[A]);
- for(let i=6;i>=1;i--)await db.query("insert into transfers(user_id,amount,title,kind,day) values ($1,10,'출석 보상','attendance',fosej_today()-$2::int)",[A,i]);
- r=await as(A,'select fosej_attend()');ok('7일 연속 보너스 30',r.amount===40&&r.streak===7,JSON.stringify(r));
+ const S7=await signup('s7@t.kr','연속');
+ for(let i=6;i>=1;i--){await db.query("insert into transfers(user_id,amount,title,kind,day) values ($1,10,'출석 보상','attendance',fosej_today()-$2::int)",[S7,i]);}await db.query("update profiles set balance=balance+60 where id=$1",[S7]);
+ r=await as(S7,'select fosej_attend()');ok('7일 연속 보너스 30',r.amount===40&&r.streak===7,JSON.stringify(r));
  // review
  const q='00000000-0000-4000-8000-000000000001';
  e=await err(()=>as(A,"select fosej_add_review('nope',5,'좋아요',$1)",[q]));ok('없는 상품 상품평 거부',e&&/상품/.test(e),e);
@@ -71,8 +71,25 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  e=await err(()=>as(A,'select fosej_attend()'));ok('정지 회원 이용 불가',e&&/활동 중/.test(e),e);
  st=await as(A,'select fosej_state()');ok('정지 회원 me 없음',st.me===null);
  e=await err(()=>as(O,"select fosej_admin_member_status($1,'suspended')",[O]));ok('관리자 본인 정지 불가',!!e);
+ // ledger chain
+ let pf=await as(null,'select fosej_ledger_proof(true)');
+ const nT=(await db.query('select count(*)::int n from transfers')).rows[0].n;
+ ok('해시 연결: 모든 거래 연결·검증 통과',pf.verified===true&&pf.records===nT&&pf.chain.length===nT,JSON.stringify({v:pf.verified,r:pf.records,nT,p:pf.problem}));
+ ok('검증 자료에 개인정보 없음',!JSON.stringify(pf).includes('@')&&!JSON.stringify(pf).includes(A),'');
+ const crypto=require('crypto');let last='0'.repeat(64),linkOk=true;for(const c of pf.chain){const h=crypto.createHash('sha256').update(c.prev+'|'+c.seq+'|'+c.entry).digest('hex');if(c.prev!==last||h!==c.hash)linkOk=false;last=c.hash;}
+ ok('브라우저와 같은 방식으로 연결 재계산 일치',linkOk&&last===pf.head.hash);
+ e=await err(()=>db.query("update transfers set amount=amount+1 where id=(select id from transfers limit 1)"));ok('거래 기록 수정 차단(관리자 SQL도)',e&&/고칠 수 없습니다/.test(e),e);
+ e=await err(()=>db.query("update ledger_chain set hash='x' where seq=1"));ok('연결 기록 수정 차단',!!e);
+ e=await err(()=>db.query("delete from ledger_chain where seq=1"));ok('연결 기록 삭제 차단',!!e);
+ await db.query('alter table transfers disable trigger fosej_transfer_no_update');await db.query("update transfers set title=title||' ' where id=(select transfer_id from ledger_chain where seq=2)");await db.query('alter table transfers enable trigger fosej_transfer_no_update');
+ pf=await as(null,'select fosej_ledger_proof(false)');ok('보호를 끄고 몰래 고친 거래도 탐지',pf.verified===false&&/바뀐 거래/.test(pf.problem),pf.problem);
+ await db.query('alter table transfers disable trigger fosej_transfer_no_update');await db.query("update transfers set title=rtrim(title) where id=(select transfer_id from ledger_chain where seq=2)");await db.query('alter table transfers enable trigger fosej_transfer_no_update');
+ pf=await as(null,'select fosej_ledger_proof(false)');ok('원래대로 돌리면 다시 통과',pf.verified===true,pf.problem);
+ const savedHead=pf.head;await as(A,"select fosej_visit('p1')").catch(()=>{});
+ const pf2=await as(null,'select fosej_ledger_proof(true)');ok('보관 자료의 기록이 새 연결 안에 그대로 있음',pf2.chain[savedHead.seq-1].hash===savedHead.hash&&pf2.records>=savedHead.seq);
  // re-signup same email claims
  await db.query("delete from auth.users where id=$1",[A]);const A2=await signup('a@t.kr','회원A');ok('탈퇴 후 재가입 보너스 없음',(await as(A2,'select fosej_state()')).me.balance===0);
+ pf=await as(null,'select fosej_ledger_proof(false)');ok('회원 계정 삭제로 지워진 거래도 알림',pf.verified===false&&pf.removed>0&&/지워진/.test(pf.problem),JSON.stringify(pf));
  // concurrency: two attends at once
  const C=await signup('c@t.kr','회원C');
  const c2=new Client({host:'/tmp',port:54329,user:'postgres',database:'t'});await c2.connect();

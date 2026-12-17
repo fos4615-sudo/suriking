@@ -56,9 +56,42 @@
     case 'redemptions/review':return await rpc('fosej_admin_review_redemption',{p_id:body.id,p_action:body.action,p_note:body.note});
     case 'redemptions/settings':return await rpc('fosej_admin_configure_redeem',{p_enabled:body.enabled===true,p_budget:body.monthlyBudget,p_confirm:body.confirmFunded===true});
     case 'members/status':return await rpc('fosej_admin_member_status',{p_id:body.id,p_status:body.status});
+    case 'ledger-proof':return await rpc('fosej_ledger_proof',{p_full:body.full===true});
     case 'visits':return await rpc('fosej_visit',{p_product:body.id});
     default:throw Error('이 기능은 맥북 운영 서버(관리자 PC)에서만 쓸 수 있습니다.');
    }
   }catch(e){throw (e instanceof Error&&!/^(Auth|Postgrest)/.test(e.name||''))?e:ko(e);}
  };
 })();
+
+// ---------- 토큰 장부 보안·검증 (Supabase 해시 연결) ----------
+const SUPA_PROOF_FORMAT='FOSEJ-SUPABASE-CHAIN-1';
+async function supaSha256(text){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function supaSecurityPage(){queueMicrotask(supaLoadProof);return heading('LEDGER INTEGRITY','토큰 장부 보안·검증','suriking.kr의 모든 FJ 거래는 SHA-256 해시로 한 줄씩 이어 기록됩니다. 보관한 검증 자료와 비교하면 과거 기록의 변경·삭제·후퇴를 확인할 수 있습니다.')+
+ `<div class="stats"><article class="stat accent"><span>장부 검증</span><strong id="sp-status">확인 중…</strong><small id="sp-time"></small></article><article class="stat"><span>연결된 거래 기록</span><strong id="sp-records">-</strong><small>FJ 지급·차감 1건마다 1줄</small></article><article class="stat"><span>연결 방식</span><strong>SHA-256</strong><small>앞 기록의 해시를 다음 기록에 포함</small></article><article class="stat"><span>기록 수정</span><strong>DB에서 차단</strong><small>바로잡을 때는 반대 거래로 기록</small></article></div>
+ <section class="panel"><h2>회원도 검증 자료를 보관할 수 있습니다.</h2><p>개인정보 없는 해시 자료를 내려받아 PC나 저장장치에 보관하세요. 나중에 보관한 파일을 아래에서 선택하면, 그때까지의 기록이 지금 장부에 그대로 남아 있는지 이 브라우저에서 직접 다시 계산해 확인합니다.</p>
+ <button class="button primary" type="button" data-supa-proof>현재 검증 자료 다운로드</button>
+ <div class="field"><label for="saved-proof">이전에 보관한 검증 자료 비교</label><input id="saved-proof" type="file" accept="application/json,.json"><p id="proof-result" role="status"></p></div>
+ <h3>현재 마지막 기록 해시</h3><div class="link-address" id="sp-head">-</div><p id="sp-problem" class="error"></p></section>
+ <section class="panel"><h2>현재 적용한 보호</h2><p>FJ 거래가 생길 때마다 데이터베이스가 그 거래의 요약 해시를 만들고, 바로 앞 기록의 해시와 함께 다시 해시하여 연결 기록에 붙입니다. 연결 기록과 거래 기록은 회원은 물론 관리자 화면에서도 고치거나 지울 수 없게 막았고, 검증할 때마다 처음부터 끝까지 다시 계산합니다.</p><p>회원 ID는 해시값으로만, 거래 내용은 요약 해시로만 들어가므로 검증 자료에는 이름·이메일 같은 개인정보가 없습니다.</p></section>
+ <section class="panel"><h2>알아 두실 한계</h2><p>데이터베이스 운영 권한을 가진 사람이 보호 장치를 끄고 연결 전체를 새로 쓰는 경우까지 막지는 못합니다. 그런 재작성은 회원이 미리 보관한 검증 자료와 비교해야 드러나므로, 자료를 가끔 내려받아 두시기를 권합니다.</p><p>맥북 운영 서버 장부(전자서명 포함)와는 별개의 장부입니다. 해시 연결은 기록이 바뀌지 않았음을 확인할 뿐, 실제 입금·구매 사실을 보증하지는 않습니다.</p></section>`;}
+async function supaLoadProof(){const st=document.querySelector('#sp-status');if(!st)return;try{const p=await api('ledger-proof');if(!document.querySelector('#sp-status'))return;
+ st.textContent=p.verified?'확인 완료':'확인 필요';document.querySelector('#sp-time').textContent=date(p.generatedAt);document.querySelector('#sp-records').textContent=num(p.records)+'건';document.querySelector('#sp-head').textContent=p.head.hash;document.querySelector('#sp-problem').textContent=p.problem||'';}
+ catch(e){st.textContent='확인 실패';document.querySelector('#sp-problem').textContent=e.message;}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-supa-proof]');if(!b)return;b.disabled=true;try{const p=await api('ledger-proof');delete p.chain;p.site=location.origin;
+ const t=new Date(p.generatedAt),pad=n=>String(n).padStart(2,'0'),name=`fosej-ledger-proof-${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}.json`;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('검증 자료를 내려받았습니다: '+name);}
+ catch(err){toast(err.message);}finally{b.disabled=false;}});
+async function supaCompareProof(event){const result=document.querySelector('#proof-result');try{const file=event.target.files[0];if(!file)return;if(file.size>10000000)throw Error('검증 자료는 10MB 이하로 선택해 주세요.');
+ let saved;try{saved=JSON.parse(await file.text());}catch{throw Error('검증 자료(JSON) 파일이 아닙니다.');}
+ if(saved.format!==SUPA_PROOF_FORMAT)throw Error('suriking.kr에서 내려받은 검증 자료가 아닙니다. (맥북 서버 자료는 맥북 서버 화면에서 비교해 주세요.)');
+ if(!Number.isSafeInteger(saved.head?.seq)||!/^[0-9a-f]{64}$/.test(saved.head?.hash||''))throw Error('검증 자료의 형식이 올바르지 않습니다.');
+ result.textContent='현재 장부의 연결을 처음부터 다시 계산하고 있습니다…';
+ const cur=await api('ledger-proof',{full:true});let last='0'.repeat(64);
+ for(let i=0;i<cur.chain.length;i++){const c=cur.chain[i];if(c.seq!==i+1||c.prev!==last||c.hash!==await supaSha256(c.prev+'|'+c.seq+'|'+c.entry))throw Error('현재 장부의 해시 연결이 '+c.seq+'번에서 맞지 않습니다. 관리자에게 확인해 주세요.');last=c.hash;}
+ if(!cur.verified)throw Error('현재 장부 점검에서 문제가 발견되었습니다: '+(cur.problem||'관리자에게 확인해 주세요.'));
+ if(saved.head.seq===0){result.textContent='검증 완료: 현재 연결이 유효합니다. (보관 자료가 빈 장부 시점이라 비교할 기록은 없습니다.)';return;}
+ if(saved.head.seq>cur.records)throw Error('보관 자료보다 현재 기록 수가 적습니다. 기록 후퇴 여부를 관리자에게 확인하세요.');
+ if(cur.chain[saved.head.seq-1].hash!==saved.head.hash)throw Error('보관 자료와 일치하지 않습니다. '+saved.head.seq+'번까지의 기록이 바뀌었거나 다른 이력입니다. 관리자에게 확인하세요.');
+ result.textContent=`검증 완료: 현재 해시 연결이 유효하며, 보관하신 ${num(saved.head.seq)}번까지의 기록이 그대로 남아 있습니다. (지금 ${num(cur.records)}건)`;}
+ catch(e){result.textContent=e.message;}}

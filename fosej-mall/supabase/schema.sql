@@ -295,9 +295,71 @@ begin
   return out;
 end $$;
 
+
+-- ---------- 장부 해시 연결 (2026-12-17) ----------
+-- 모든 FJ 거래를 별도 표(ledger_chain)에 SHA-256으로 이어 붙입니다. 이 표는 고치거나 지울 수 없고,
+-- 회원이 내려받은 검증 자료(마지막 번호·해시)와 비교하면 과거 기록의 변경·삭제·후퇴를 확인할 수 있습니다.
+-- 개인정보는 넣지 않습니다(회원 ID도 해시값만, 거래 내용은 요약 해시만).
+create table if not exists public.ledger_chain(seq bigint primary key, transfer_id uuid not null unique, entry text not null, prev text not null, hash text not null, created_at timestamptz not null default now());
+alter table public.ledger_chain enable row level security;
+revoke all on public.ledger_chain from anon, authenticated;
+
+create or replace function public.fosej_entry_digest(t public.transfers) returns text language sql immutable as $$
+  select encode(sha256(convert_to(concat_ws('|', t.id::text, encode(sha256(convert_to(t.user_id::text,'UTF8')),'hex'), t.amount::text, t.title, coalesce(t.kind,''), coalesce(t.related_id,''), coalesce(t.day::text,''),
+    to_char(t.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')), 'UTF8')), 'hex') $$;
+
+create or replace function public.fosej_chain_add(t public.transfers) returns void language plpgsql security definer set search_path = public as $$
+declare last ledger_chain; s bigint; p text; e text := fosej_entry_digest(t);
+begin
+  perform pg_advisory_xact_lock(46150017);
+  if exists (select 1 from ledger_chain where transfer_id = t.id) then return; end if;
+  select * into last from ledger_chain order by seq desc limit 1;
+  s := coalesce(last.seq, 0) + 1; p := coalesce(last.hash, repeat('0', 64));
+  insert into ledger_chain(seq, transfer_id, entry, prev, hash) values (s, t.id, e, p, encode(sha256(convert_to(p || '|' || s || '|' || e, 'UTF8')), 'hex'));
+end $$;
+
+create or replace function public.fosej_on_transfer() returns trigger language plpgsql security definer set search_path = public as $$
+begin perform fosej_chain_add(new); return new; end $$;
+drop trigger if exists fosej_transfer_chain on public.transfers;
+create trigger fosej_transfer_chain after insert on public.transfers for each row execute function public.fosej_on_transfer();
+
+create or replace function public.fosej_ledger_guard() returns trigger language plpgsql as $$
+begin raise exception '장부 기록은 고칠 수 없습니다. 바로잡을 때는 반대 거래를 새로 기록해 주세요.'; end $$;
+drop trigger if exists fosej_transfer_no_update on public.transfers;
+create trigger fosej_transfer_no_update before update on public.transfers for each row execute function public.fosej_ledger_guard();
+drop trigger if exists fosej_chain_append_only on public.ledger_chain;
+create trigger fosej_chain_append_only before update or delete on public.ledger_chain for each row execute function public.fosej_ledger_guard();
+
+-- 처음 적용할 때 이미 있는 거래를 순서대로 연결
+do $$ declare t public.transfers; begin
+  for t in select * from public.transfers x where not exists (select 1 from public.ledger_chain c where c.transfer_id = x.id) order by created_at, id loop
+    perform public.fosej_chain_add(t); end loop; end $$;
+
+-- 검증 자료: 누구나(비로그인 포함) 받을 수 있음. p_full이면 연결 전체(번호·요약해시·이전해시·해시)를 함께 줌.
+create or replace function public.fosej_ledger_proof(p_full boolean default false) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare rec record; last text := repeat('0', 64); n bigint := 0; ok boolean := true; why text := ''; head ledger_chain; missing bigint; changed bigint; removed bigint;
+begin
+  for rec in select * from ledger_chain order by seq loop
+    n := n + 1;
+    if rec.seq <> n or rec.prev <> last or rec.hash <> encode(sha256(convert_to(rec.prev || '|' || rec.seq || '|' || rec.entry, 'UTF8')), 'hex') then ok := false; why := '연결 번호 ' || rec.seq || '에서 해시 연결이 맞지 않습니다.'; exit; end if;
+    last := rec.hash;
+  end loop;
+  select count(*) into missing from transfers t where not exists (select 1 from ledger_chain c where c.transfer_id = t.id);
+  select count(*) into changed from transfers t join ledger_chain c on c.transfer_id = t.id where c.entry <> fosej_entry_digest(t);
+  if ok and missing > 0 then ok := false; why := '연결되지 않은 거래가 ' || missing || '건 있습니다.'; end if;
+  if ok and changed > 0 then ok := false; why := '연결 이후 내용이 바뀐 거래가 ' || changed || '건 있습니다.'; end if;
+  select count(*) into removed from ledger_chain c where not exists (select 1 from transfers t where t.id = c.transfer_id);
+  if ok and removed > 0 then ok := false; why := '연결에는 있지만 거래 원장에서 지워진 기록이 ' || removed || '건 있습니다(회원 계정 삭제 포함). 관리자에게 사유를 확인하세요.'; end if;
+  select * into head from ledger_chain order by seq desc limit 1;
+  return jsonb_build_object('format', 'FOSEJ-SUPABASE-CHAIN-1', 'algorithm', 'SHA-256', 'records', coalesce(head.seq, 0),
+    'head', jsonb_build_object('seq', coalesce(head.seq, 0), 'hash', coalesce(head.hash, repeat('0', 64))),
+    'verified', ok, 'problem', nullif(why, ''), 'removed', removed, 'generatedAt', now(),
+    'chain', case when p_full then coalesce((select jsonb_agg(jsonb_build_object('seq', seq, 'entry', entry, 'prev', prev, 'hash', hash) order by seq) from ledger_chain), '[]') else null end);
+end $$;
+
 -- ---------- 실행 권한 ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
-grant execute on function public.fosej_state(), public.fosej_reviews(text) to anon, authenticated;
+grant execute on function public.fosej_state(), public.fosej_reviews(text), public.fosej_ledger_proof(boolean) to anon, authenticated;
 grant execute on function public.fosej_visit(text), public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
   public.fosej_admin_review_redemption(uuid,text,text), public.fosej_admin_configure_redeem(boolean,bigint,boolean), public.fosej_admin_member_status(uuid,text) to authenticated;
 
