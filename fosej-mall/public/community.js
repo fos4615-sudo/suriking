@@ -49,6 +49,11 @@ function marketplaceInfo(url){
  if(within('ohou.se'))return {name:'오늘의집',key:'ohouse'};
  if(within('kurly.com'))return {name:'컬리',key:'kurly'};
  if(within('yes24.com'))return {name:'YES24',key:'yes24'};
+ if(within('gsshop.com'))return {name:'GS SHOP',key:'gsshop'};
+ if(within('kmong.com'))return {name:'크몽',key:'kmong'};
+ if(within('yanolja.com'))return {name:'NOL 티켓',key:'nol'};
+ if(within('yeogi.com'))return {name:'여기어때',key:'yeogi'};
+ if(within('spacecloud.kr'))return {name:'스페이스클라우드',key:'spacecloud'};
  return {name:host,key:'other'};
 }
 function marketplaceBadge(p){const market=marketplaceInfo(p.url);return '<span class="marketplace-badge marketplace-'+market.key+'" aria-label="판매처: '+esc(market.name)+'">'+esc(market.name)+'</span>'+(p.autoImport?'<span class="badge">인기 목록 · '+esc(p.autoImport.day)+'</span>':'');}

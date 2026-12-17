@@ -18,9 +18,19 @@ SOURCES = {
     "ohouse": ("오늘의집", "https://store.ohou.se/ranks?type=best"),
     "kurly": ("컬리", "https://www.kurly.com/collections/market-best"),
     "yes24": ("YES24", "https://www.yes24.com/Product/Category/BestSeller?categoryNumber=001"),
+    "gmcat": ("G마켓", "https://www.gmarket.co.kr/n/best"),
+    "gsshop": ("GS SHOP", "https://www.gsshop.com/shop/tv/tvScheduleMain.gs"),
+    "kmong": ("크몽", "https://kmong.com/"),
+    "nolticket": ("NOL 티켓", "https://nol.yanolja.com/ticket"),
+    "nolexhibit": ("NOL 티켓", "https://nol.yanolja.com/ticket"),
+    "yeogi": ("여기어때", "https://www.yeogi.com/"),
+    "spacecloud": ("스페이스클라우드", "https://www.spacecloud.kr/"),
 }
 # Specialty malls set the shop's 분야 directly; general malls are sorted by product keywords in hub.js.
-DOMAIN = {"oliveyoung": "beauty", "musinsa": "fashion", "ohouse": "living", "kurly": "food", "yes24": "books"}
+DOMAIN = {"oliveyoung": "beauty", "musinsa": "fashion", "ohouse": "living", "kurly": "food", "yes24": "books",
+          "gsshop": "home", "kmong": "service", "nolticket": "leisure", "nolexhibit": "leisure", "yeogi": "travel", "spacecloud": "property"}
+# Channel-type sources (and per-item "domain" from a category best page) fix the 분야 regardless of product keywords.
+FIXED = {"gsshop", "kmong", "nolticket", "nolexhibit", "yeogi", "spacecloud", "gmcat"}
 
 state_file, *lists = sys.argv[1:]
 state = json.load(open(state_file, encoding="utf-8"))
@@ -43,8 +53,9 @@ for f in lists:
             "id": hashlib.sha256(p["url"].encode()).hexdigest()[:32],
             "name": p["name"][:100],
             "category": name + " · 인기 목록",
-            "hubDomain": DOMAIN.get(src, "goods"),
-            "description": f"{day} {name} 공개 베스트 목록 {i}번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+            "hubDomain": p.get("domain") or DOMAIN.get(src, "goods"),
+            **({"hubDomainFixed": True} if src in FIXED else {}),
+            "description": f"{day} {name} 공개 인기 목록 {i}번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
             "url": p["url"],
             "images": [p["image"]],
             **({"sellingPrice": p["price"]} if isinstance(p.get("price"), int) and p["price"] > 0 else {}),
