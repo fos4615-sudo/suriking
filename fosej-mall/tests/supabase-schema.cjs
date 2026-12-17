@@ -52,6 +52,7 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  ok('관리자는 회원 이메일 보임',st.members.some(m=>m.email==='a@t.kr'));
  const pub=await as(null,'select fosej_state()');ok('비로그인: 이메일 안 보임·이름 가림',!JSON.stringify(pub).includes('a@t.kr')&&pub.members.every(m=>/\*/.test(m.name)),JSON.stringify(pub.members));
  const other=await signup('b@t.kr','회원B');const sb=await as(other,'select fosej_state()');ok('다른 회원 이메일·거래 안 보임',!JSON.stringify(sb).includes('a@t.kr')&&sb.transfers.every(t=>t.userId===other),'');
+ let vs=await as(O,'select fosej_visit_stats(7)').catch(e=>({err:e.message}));ok('방문통계: 관리자 조회(일별 7줄·오늘 방문자)',vs.daily&&vs.daily.length===7&&vs.daily[0].day&&typeof vs.today.visitors==='number',JSON.stringify(vs).slice(0,300));
  e=await err(()=>as(O,'select fosej_attend()'));ok('관리자 출석 보상 없음',e&&/최종 관리자/.test(e));
  // redemption
  e=await err(()=>as(A,'select fosej_request_redemption(5000)'));ok('교환 닫힘',e&&/열려 있지/.test(e),e);
@@ -92,6 +93,16 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  e=await err(()=>as(BA,"select count(*) from board_posts"));ok('게시판: 표 직접 읽기 불가',!!e);
  await as(BA,"select fosej_board_remove($1)",[pid]);lst2=await as(null,'select fosej_board_list()');ok('게시판: 작성자 삭제 후 목록에서 사라짐',lst2.length===0);
  e=await err(()=>as(null,"select fosej_board_file($1,$2)",[pid,fid]));ok('게시판: 삭제된 글 첨부 접근 불가',!!e);
+ // visit stats
+ const vA='a'.repeat(32),sA='b'.repeat(32),vB='c'.repeat(32),sB='d'.repeat(32);
+ await as(null,"select fosej_track($1,$2,'shop','www.google.com')",[vA,sA]);await as(null,"select fosej_track($1,$2,'product/abc123',null)",[vA,sA]);
+ await as(BA,"select fosej_track($1,$2,'board','suriking.kr')",[vB,sB]);
+ await as(null,"select fosej_track('bad','bad','shop',null)");await as(null,"select fosej_track($1,$2,'<script>',null)",[vA,sA]);
+ for(let i=0;i<8;i++)await as(null,"select fosej_track($1,$2,'shop',null)",[vB,'e'.repeat(32)]);
+ const hits=(await db.query('select count(*)::int n from site_hits')).rows[0].n;ok('방문기록: 잘못된 값 무시·10초 5회 제한',hits===3+5,hits);
+ const raw=(await db.query("select visitor,route,ref from site_hits order by id limit 3")).rows;ok('방문기록: ID는 해시로만, 화면 이름 정리',raw.every(r=>r.visitor.length===64&&r.visitor!==vA)&&raw[1].route==='product'&&raw[0].ref==='www.google.com'&&raw[2].ref===null,JSON.stringify(raw));
+ e=await err(()=>as(BA,'select fosej_visit_stats(7)'));ok('방문통계: 일반 회원 조회 불가',e&&/최종 관리자/.test(e),e);
+ e=await err(()=>as(null,'select count(*) from site_hits'));ok('방문통계: 표 직접 읽기 불가',!!e);
  // ledger chain
  let pf=await as(null,'select fosej_ledger_proof(true)');
  const nT=(await db.query('select count(*)::int n from transfers')).rows[0].n;

@@ -30,6 +30,14 @@
   Object.assign(s,{me:r.me,permissions:r.permissions,members:r.members,transfers:r.transfers,signupTier:r.signupTier,rewards:r.rewards,passwordReset:{available:true},visitRewards:r.visitRewards||null,setupNeeded:false});
   if(r.audit)s.audit=r.audit;s.summary={...s.summary,memberCount:r.memberCount,memberCoins:r.memberCoins};return s;
  }
+ // 방문 기록: 브라우저 무작위 ID와 화면 이름만 보냄(개인정보·IP 없음). '추적 안 함' 설정이면 보내지 않음.
+ const rid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const keep=(store,key)=>{try{let v=store.getItem(key);if(!/^[a-f0-9]{32}$/.test(v||'')){v=rid();store.setItem(key,v);}return v;}catch{return rid();}};
+ let firstHit=true,lastRoute='';
+ async function track(){try{if(navigator.doNotTrack==='1'||window.doNotTrack==='1')return;const route=(location.hash.slice(1)||'home').split('/')[0];if(route===lastRoute&&!firstHit)return;lastRoute=route;
+  let ref=null;if(firstHit&&document.referrer){try{ref=new URL(document.referrer).hostname;}catch{}}firstHit=false;
+  await ready;await sb.rpc('fosej_track',{p_visitor:keep(localStorage,'fosej_visitor'),p_session:keep(sessionStorage,'fosej_session'),p_route:route,p_ref:ref});}catch{}}
+ window.addEventListener('hashchange',track);setTimeout(track,1500);
  window.FOSEJ_SUPA_API=async function(route,body){
   try{
    if(route==='state'&&body===undefined)return await state();
@@ -62,6 +70,7 @@
     case 'board/delete':return await rpc('fosej_board_remove',{p_id:body.id});
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
+    case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
     case 'visits':return await rpc('fosej_visit',{p_product:body.id});
     default:throw Error('이 기능은 아직 준비 중입니다.');
    }
@@ -112,3 +121,22 @@ async function supaAnchorCheck(cur){const el=document.querySelector('#sp-anchor'
  if(!row||row.hash!==a.head.hash){el.textContent=`불일치: 외부 기록(${when})의 ${num(a.head.seq)}번 해시와 지금 장부가 다릅니다. 그 이전 기록이 바뀌었을 수 있습니다.`;el.className='error';return;}
  el.className='';el.textContent=`일치: ${when} GitHub 외부 기록의 ${num(a.head.seq)}번까지가 지금 장부에 그대로 남아 있습니다. (지금 ${num(cur.records)}건)`;
 }catch(e){el.textContent='외부 기록을 확인하지 못했습니다: '+e.message;}}
+
+// ---------- AI 운영실: 접속자·방문·회원 활동 표 (2026-12-17) ----------
+const SUPA_ROUTE_NAMES={home:'메인화면',shop:'쇼핑몰',product:'상품 상세',board:'정보공유 게시판','jf-wallet':'내 토큰 현황',login:'로그인',signup:'회원가입',forgot:'비밀번호 찾기',reset:'비밀번호 재설정',security:'토큰 장부 보안·검증',members:'공동 운영 회원',policy:'보상 정책',privacy:'개인정보처리방침',terms:'이용약관',operations:'AI 운영실',visitors:'접속자 통계',rewards:'리워드',admin:'관리',transparency:'운영 투명성'};
+let supaStatDays=7;
+function supaOperationsPage(){if(!data.permissions||!data.permissions.canManage)return heading('AI OPERATIONS','AI 운영실','접속자 통계와 운영 현황은 최종 관리자가 확인합니다.')+'<section class="panel"><a class="button" href="#login">최종 관리자 로그인</a></section>';
+ queueMicrotask(supaLoadStats);return heading('AI OPERATIONS','AI 운영실','접속자·방문과 회원 활동을 날짜별 표로 확인합니다.')+
+ `<section class="panel"><label>조회 기간 <select id="ops-days">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일']].map(([v,t])=>`<option value="${v}"${v===supaStatDays?' selected':''}>${t}</option>`).join('')}</select></label> <button class="button" type="button" id="ops-refresh">새로고침</button></section><div id="ops-report" aria-live="polite">통계를 불러오고 있습니다.</div>`;}
+async function supaLoadStats(){const el=document.querySelector('#ops-report');if(!el)return;try{const s=await api('visit-stats',{days:supaStatDays});if(!el.isConnected)return;const n=v=>num(v||0);
+ const days=s.daily||[],sum=k=>days.reduce((a,d)=>a+Number(d[k]||0),0);
+ const daily=table(['날짜','방문자','방문(세션)','페이지 조회','회원가입','출석','상품평','판매처 이동','게시글','FJ 지급'],days.map(d=>[esc(String(d.day).slice(5).replace('-','/')),n(d.visitors),n(d.sessions),n(d.views),n(d.signups),n(d.attendance),n(d.reviews),n(d.outbound),n(d.posts),n(d.fj)+' FJ']).concat(days.length>1?[['<strong>기간 합계</strong>','<strong>'+n(s.totals.visitors)+'</strong>','<strong>'+n(s.totals.sessions)+'</strong>','<strong>'+n(s.totals.views)+'</strong>','<strong>'+n(sum('signups'))+'</strong>','<strong>'+n(sum('attendance'))+'</strong>','<strong>'+n(sum('reviews'))+'</strong>','<strong>'+n(sum('outbound'))+'</strong>','<strong>'+n(sum('posts'))+'</strong>','<strong>'+n(sum('fj'))+' FJ</strong>']]:[]),'아직 기록이 없습니다.');
+ const pages=table(['화면','페이지 조회','방문자'],(s.pages||[]).map(p=>[esc(SUPA_ROUTE_NAMES[p.route]||p.route),n(p.views),n(p.visitors)]),'아직 기록이 없습니다.');
+ const refs=table(['들어온 곳','방문(세션)'],(s.refs||[]).map(r=>[esc(r.ref),n(r.sessions)]),'아직 기록이 없습니다.');
+ el.innerHTML=`<div class="stats">${[['오늘 방문자',n(s.today.visitors)+'명','브라우저 기준'],['오늘 방문',n(s.today.sessions)+'회','창을 연 횟수'],['오늘 페이지 조회',n(s.today.views)+'회','화면 이동 포함'],['지금 접속 중',n(s.live)+'명','최근 5분'],['전체 회원',n(s.members.total)+'명','기간 신규 '+n(s.members.new)+'명']].map(([a,b,c])=>`<article class="stat"><span>${a}</span><strong>${b}</strong><small>${c}</small></article>`).join('')}</div>
+ <section class="panel"><h2>날짜별 현황</h2>${daily}<p class="footnote">방문자는 같은 브라우저를 한 명으로 셉니다(실제 사람 수와 다를 수 있음). 방문은 브라우저 창을 새로 연 횟수, 페이지 조회는 화면을 이동한 횟수입니다. 판매처 이동은 리워드가 지급된 이동만 셉니다.</p></section>
+ <div class="ops-two"><section class="panel"><h2>많이 본 화면</h2>${pages}</section><section class="panel"><h2>들어온 곳</h2>${refs}</section></div>
+ <p class="footnote">수집 시작: ${s.since?esc(date(s.since)):'아직 없음'} · IP·이름·이메일은 저장하지 않으며, 브라우저의 '추적 안 함' 설정은 집계에서 빠집니다. 기록은 180일 뒤 지웁니다.</p>`;}
+ catch(e){el.textContent=e.message;}}
+document.addEventListener('change',e=>{if(e.target.id!=='ops-days')return;supaStatDays=Number(e.target.value)||7;supaLoadStats();});
+document.addEventListener('click',e=>{if(e.target.id==='ops-refresh')supaLoadStats();});

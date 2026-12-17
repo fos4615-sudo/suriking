@@ -388,6 +388,56 @@ begin
   return jsonb_build_object('name', f.name, 'size', f.size, 'base64', encode(f.data, 'base64'));
 end $$;
 
+
+-- ---------- 방문 통계 (2026-12-17) ----------
+-- IP·쿠키·개인정보 없이, 브라우저가 만든 무작위 ID(해시로만 저장)와 화면 이름만 기록합니다. 180일이 지나면 지웁니다.
+create table if not exists public.site_hits(
+  id bigserial primary key, at timestamptz not null default now(), day date not null,
+  visitor text not null, session text not null, route text not null, ref text, member boolean not null default false);
+create index if not exists site_hits_day on public.site_hits(day);
+create index if not exists site_hits_session on public.site_hits(session, at);
+alter table public.site_hits enable row level security;
+revoke all on public.site_hits from anon, authenticated;
+
+create or replace function public.fosej_track(p_visitor text, p_session text, p_route text, p_ref text) returns void language plpgsql security definer set search_path = public as $$
+declare r text := lower(coalesce(p_route,'')); s text; v text; ref text := lower(left(coalesce(p_ref,''),100));
+begin
+  if coalesce(p_visitor,'') !~ '^[a-f0-9]{32}$' or coalesce(p_session,'') !~ '^[a-f0-9]{32}$' then return; end if;
+  r := split_part(split_part(r, '?', 1), '/', 1); if r = '' then r := 'home'; end if;
+  if r !~ '^[a-z0-9_-]{1,30}$' then return; end if;
+  if ref !~ '^[a-z0-9.-]{0,100}$' or ref in ('suriking.kr','www.suriking.kr') then ref := null; end if;
+  v := encode(sha256(convert_to('v|' || p_visitor, 'UTF8')), 'hex'); s := encode(sha256(convert_to('s|' || p_session, 'UTF8')), 'hex');
+  if (select count(*) from site_hits where session = s and at > now() - interval '10 seconds') >= 5 then return; end if;
+  insert into site_hits(day, visitor, session, route, ref, member) values (fosej_today(), v, s, r, nullif(ref,''), auth.uid() is not null);
+  if random() < 0.01 then delete from site_hits where at < now() - interval '180 days'; end if;
+end $$;
+
+create or replace function public.fosej_visit_stats(p_days int) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare me profiles; n int := least(greatest(coalesce(p_days,7),1),180); d0 date := fosej_today() - (least(greatest(coalesce(p_days,7),1),180) - 1);
+begin
+  select * into me from profiles where id = auth.uid() and status = 'active' and role = 'owner';
+  if not found then perform fosej_fail('최종 관리자만 볼 수 있습니다.'); end if;
+  return jsonb_build_object('days', n, 'from', d0, 'to', fosej_today(), 'since', (select min(at) from site_hits),
+    'totals', (select jsonb_build_object('visitors', count(distinct visitor), 'sessions', count(distinct session), 'views', count(*), 'memberViews', count(*) filter (where member)) from site_hits where day >= d0),
+    'today', (select jsonb_build_object('visitors', count(distinct visitor), 'sessions', count(distinct session), 'views', count(*)) from site_hits where day = fosej_today()),
+    'live', (select count(distinct session) from site_hits where at > now() - interval '5 minutes'),
+    'members', (select jsonb_build_object('total', count(*) filter (where status = 'active'), 'new', count(*) filter (where (created_at at time zone 'Asia/Seoul')::date >= d0)) from profiles),
+    'daily', (select coalesce(jsonb_agg(x order by x->>'day' desc), '[]') from (
+        select jsonb_build_object('day', g::date,
+          'visitors', (select count(distinct visitor) from site_hits h where h.day = g::date),
+          'sessions', (select count(distinct session) from site_hits h where h.day = g::date),
+          'views', (select count(*) from site_hits h where h.day = g::date),
+          'signups', (select count(*) from profiles p where (p.created_at at time zone 'Asia/Seoul')::date = g::date),
+          'attendance', (select count(*) from transfers t where t.kind = 'attendance' and t.day = g::date),
+          'reviews', (select count(*) from product_reviews r where (r.created_at at time zone 'Asia/Seoul')::date = g::date),
+          'outbound', (select count(*) from transfers t where t.kind = 'visit' and t.day = g::date),
+          'posts', (select count(*) from board_posts b where (b.created_at at time zone 'Asia/Seoul')::date = g::date),
+          'fj', (select coalesce(sum(amount) filter (where amount > 0), 0) from transfers t where (t.created_at at time zone 'Asia/Seoul')::date = g::date)) x
+        from generate_series(d0, fosej_today(), interval '1 day') g) q),
+    'pages', (select coalesce(jsonb_agg(jsonb_build_object('route', route, 'views', v, 'visitors', u) order by v desc), '[]') from (select route, count(*) v, count(distinct visitor) u from site_hits where day >= d0 group by route order by count(*) desc limit 15) a),
+    'refs', (select coalesce(jsonb_agg(jsonb_build_object('ref', ref, 'sessions', c) order by c desc), '[]') from (select coalesce(ref,'(직접 방문·북마크)') ref, count(distinct session) c from site_hits where day >= d0 group by 1 order by 2 desc limit 10) b));
+end $$;
+
 -- ---------- 장부 해시 연결 (2026-12-17) ----------
 -- 모든 FJ 거래를 별도 표(ledger_chain)에 SHA-256으로 이어 붙입니다. 이 표는 고치거나 지울 수 없고,
 -- 회원이 내려받은 검증 자료(마지막 번호·해시)와 비교하면 과거 기록의 변경·삭제·후퇴를 확인할 수 있습니다.
@@ -453,6 +503,8 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.fosej_state(), public.fosej_reviews(text), public.fosej_ledger_proof(boolean), public.fosej_board_list(), public.fosej_board_view(uuid,text), public.fosej_board_file(uuid,uuid) to anon, authenticated;
 grant execute on function public.fosej_board_add(text,text,jsonb,uuid), public.fosej_board_remove(uuid) to authenticated;
+grant execute on function public.fosej_track(text,text,text,text) to anon, authenticated;
+grant execute on function public.fosej_visit_stats(int) to authenticated;
 grant execute on function public.fosej_visit(text), public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
   public.fosej_admin_review_redemption(uuid,text,text), public.fosej_admin_configure_redeem(boolean,bigint,boolean), public.fosej_admin_member_status(uuid,text) to authenticated;
 
