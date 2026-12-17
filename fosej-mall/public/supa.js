@@ -27,7 +27,7 @@
  const GENERIC='가입된 이메일이라면 비밀번호 재설정 링크를 보냈습니다. 메일함(스팸함 포함)을 확인해 주세요. 링크는 한 번만 쓸 수 있습니다.';
  async function state(){
   await ready;const r=await rpc('fosej_state');const s=structuredClone(window.FOSEJ_STATIC);
-  Object.assign(s,{me:r.me,permissions:r.permissions,members:r.members,transfers:r.transfers,signupTier:r.signupTier,rewards:r.rewards,passwordReset:{available:true},visitRewards:null,setupNeeded:false});
+  Object.assign(s,{me:r.me,permissions:r.permissions,members:r.members,transfers:r.transfers,signupTier:r.signupTier,rewards:r.rewards,passwordReset:{available:true},visitRewards:r.visitRewards||null,setupNeeded:false});
   if(r.audit)s.audit=r.audit;s.summary={...s.summary,memberCount:r.memberCount,memberCoins:r.memberCoins};return s;
  }
  window.FOSEJ_SUPA_API=async function(route,body){
@@ -56,7 +56,7 @@
     case 'redemptions/review':return await rpc('fosej_admin_review_redemption',{p_id:body.id,p_action:body.action,p_note:body.note});
     case 'redemptions/settings':return await rpc('fosej_admin_configure_redeem',{p_enabled:body.enabled===true,p_budget:body.monthlyBudget,p_confirm:body.confirmFunded===true});
     case 'members/status':return await rpc('fosej_admin_member_status',{p_id:body.id,p_status:body.status});
-    case 'visits':return {ok:true};
+    case 'visits':return await rpc('fosej_visit',{p_product:body.id});
     default:throw Error('이 기능은 맥북 운영 서버(관리자 PC)에서만 쓸 수 있습니다.');
    }
   }catch(e){throw (e instanceof Error&&!/^(Auth|Postgrest)/.test(e.name||''))?e:ko(e);}

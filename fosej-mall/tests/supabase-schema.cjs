@@ -80,6 +80,16 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  const [x1,x2]=await Promise.all([run(db).catch(e=>({err:e.message})),run(c2).catch(e=>({err:e.message}))]);
  const cnt=(await db.query("select count(*)::int n from transfers where user_id=$1 and kind='attendance'",[C])).rows[0].n;ok('동시 출석 요청도 1회만',cnt===1,JSON.stringify([x1,x2,cnt]));
  await c2.end();
+ // visit rewards
+ const V=await signup('v@t.kr','방문자');
+ r=await as(V,"select fosej_visit('p2')");ok('이동 리워드 100',r.amount===100,JSON.stringify(r));
+ r=await as(V,"select fosej_visit('p2')");ok('같은 링크 하루 1회',r.amount===0&&r.reason==='duplicate');
+ for(let i=0;i<12;i++)await db.query("insert into products(id,name,url) values ($1,$2,$3) on conflict do nothing",['v'+i,'상품v'+i,'https://v.kr/'+i]);
+ let paid=0;for(let i=0;i<12;i++){const x=await as(V,"select fosej_visit($1)",['v'+i]);paid+=x.amount;}
+ ok('하루 최대 10회(1,000 FJ)',paid===900,paid);
+ st=await as(V,'select fosej_state()');ok('상태에 오늘 이동 리워드 표시',st.visitRewards.count===10&&st.visitRewards.earned===1000,JSON.stringify(st.visitRewards));
+ r=await as(O,"select fosej_visit('p2')");ok('관리자는 이동 리워드 없음',r.amount===0&&r.reason==='owner');
+ e=await err(()=>as(null,"select fosej_visit('p2')"));ok('비로그인 이동 리워드 불가',!!e);
  const neg=(await db.query('select count(*)::int n from profiles where balance<0')).rows[0].n;ok('음수 잔액 없음',neg===0);
  const sum=(await db.query('select bool_and(p.balance=coalesce(t.s,0)) ok from profiles p left join (select user_id,sum(amount) s from transfers group by 1) t on t.user_id=p.id')).rows[0].ok;ok('잔액 = 거래 합계',sum===true);
  console.log(log.join('\n'));console.log('PASS '+log.filter(l=>l.startsWith('PASS')).length+' / FAIL '+log.filter(l=>l.startsWith('FAIL')).length);await db.end();

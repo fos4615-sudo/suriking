@@ -202,6 +202,22 @@ begin
   return jsonb_build_object('id', r.id, 'amount', p_amount);
 end $$;
 
+
+-- 외부 판매처 이동 리워드: 100 FJ, 같은 링크 하루 1회, 하루 최대 10회(한국시간). 최종 관리자는 제외.
+create or replace function public.fosej_visit(p_product text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); p products; d date := fosej_today(); n int;
+begin
+  select * into p from products where id = p_product and active;
+  if not found then perform fosej_fail('공개된 판매처 링크가 없습니다.'); end if;
+  if me.role = 'owner' then return jsonb_build_object('amount', 0, 'reason', 'owner'); end if;
+  if exists (select 1 from transfers where user_id = me.id and kind = 'visit' and day = d and target_key = p.url) then return jsonb_build_object('amount', 0, 'reason', 'duplicate'); end if;
+  select count(*) into n from transfers where user_id = me.id and kind = 'visit' and day = d;
+  if n >= 10 then return jsonb_build_object('amount', 0, 'reason', 'daily-limit'); end if;
+  perform fosej_transfer(me.id, 100, '외부 사이트 이동 리워드 · '||p.name, 'visit', p.id, d, p.url);
+  return jsonb_build_object('amount', 100, 'reason', 'paid', 'count', n + 1);
+end $$;
+create unique index if not exists transfers_visit_once on public.transfers(user_id, day, target_key) where kind = 'visit';
+
 -- ---------- 최종 관리자 기능 ----------
 create or replace function public.fosej_admin_review_redemption(p_id uuid, p_action text, p_note text) returns jsonb language plpgsql security definer set search_path = public as $$
 declare me profiles := fosej_owner(); r redemptions; n text := trim(coalesce(p_note,''));
@@ -263,6 +279,7 @@ begin
       from profiles p where is_owner or p.status = 'active'), '[]'),
     'transfers', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'userId', t.user_id, 'amount', t.amount, 'title', t.title, 'relatedId', coalesce(t.related_id,''), 'date', t.created_at, 'kind', t.kind, 'day', t.day) order by t.created_at)
       from (select * from transfers where is_owner or user_id = me.id order by created_at desc limit 500) t), '[]'),
+    'visitRewards', case when me.id is null then null else (select jsonb_build_object('count', count(*), 'earned', coalesce(sum(amount),0), 'amount', 100, 'limit', 10) from transfers where user_id = me.id and kind = 'visit' and day = d) end,
     'signupTier', jsonb_build_object('signup', fosej_signup_amount(), 'referral', 0, 'stage', 1),
     'memberCount', (select count(*) from profiles where status = 'active'),
     'memberCoins', (select coalesce(sum(balance),0) from profiles),
@@ -281,7 +298,7 @@ end $$;
 -- ---------- 실행 권한 ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.fosej_state(), public.fosej_reviews(text) to anon, authenticated;
-grant execute on function public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
+grant execute on function public.fosej_visit(text), public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
   public.fosej_admin_review_redemption(uuid,text,text), public.fosej_admin_configure_redeem(boolean,bigint,boolean), public.fosej_admin_member_status(uuid,text) to authenticated;
 
 -- ---------- 최종 관리자 지정 (SQL Editor에서만 실행, 회원에게는 권한 없음) ----------
