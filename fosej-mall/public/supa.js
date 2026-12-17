@@ -73,10 +73,11 @@ function supaSecurityPage(){queueMicrotask(supaLoadProof);return heading('LEDGER
  <button class="button primary" type="button" data-supa-proof>현재 검증 자료 다운로드</button>
  <div class="field"><label for="saved-proof">이전에 보관한 검증 자료 비교</label><input id="saved-proof" type="file" accept="application/json,.json"><p id="proof-result" role="status"></p></div>
  <h3>현재 마지막 기록 해시</h3><div class="link-address" id="sp-head">-</div><p id="sp-problem" class="error"></p></section>
+ <section class="panel"><h2>GitHub 외부 기록 대조</h2><p>매일 00:13(한국시간)에 그날의 기록 수와 마지막 해시를 GitHub 저장소에 자동으로 커밋합니다. GitHub 커밋 시각이 외부 증거가 되므로, 회원이 자료를 내려받아 두지 않아도 그 뒤 과거 기록이 바뀌면 아래 대조에서 드러납니다.</p><p id="sp-anchor" role="status">외부 기록을 확인하고 있습니다…</p><p><a class="button" href="https://github.com/fos4615-sudo/suriking/commits/main/ledger-anchors" target="_blank" rel="noopener noreferrer">GitHub에서 날짜별 기록 보기 ↗</a></p></section>
  <section class="panel"><h2>현재 적용한 보호</h2><p>FJ 거래가 생길 때마다 데이터베이스가 그 거래의 요약 해시를 만들고, 바로 앞 기록의 해시와 함께 다시 해시하여 연결 기록에 붙입니다. 연결 기록과 거래 기록은 회원은 물론 관리자 화면에서도 고치거나 지울 수 없게 막았고, 검증할 때마다 처음부터 끝까지 다시 계산합니다.</p><p>회원 ID는 해시값으로만, 거래 내용은 요약 해시로만 들어가므로 검증 자료에는 이름·이메일 같은 개인정보가 없습니다.</p></section>
  <section class="panel"><h2>알아 두실 한계</h2><p>데이터베이스 운영 권한을 가진 사람이 보호 장치를 끄고 연결 전체를 새로 쓰는 경우까지 막지는 못합니다. 그런 재작성은 회원이 미리 보관한 검증 자료와 비교해야 드러나므로, 자료를 가끔 내려받아 두시기를 권합니다.</p><p>맥북 운영 서버 장부(전자서명 포함)와는 별개의 장부입니다. 해시 연결은 기록이 바뀌지 않았음을 확인할 뿐, 실제 입금·구매 사실을 보증하지는 않습니다.</p></section>`;}
 async function supaLoadProof(){const st=document.querySelector('#sp-status');if(!st)return;try{const p=await api('ledger-proof');if(!document.querySelector('#sp-status'))return;
- st.textContent=p.verified?'확인 완료':'확인 필요';document.querySelector('#sp-time').textContent=date(p.generatedAt);document.querySelector('#sp-records').textContent=num(p.records)+'건';document.querySelector('#sp-head').textContent=p.head.hash;document.querySelector('#sp-problem').textContent=p.problem||'';}
+ st.textContent=p.verified?'확인 완료':'확인 필요';document.querySelector('#sp-time').textContent=date(p.generatedAt);document.querySelector('#sp-records').textContent=num(p.records)+'건';document.querySelector('#sp-head').textContent=p.head.hash;document.querySelector('#sp-problem').textContent=p.problem||'';supaAnchorCheck(p);}
  catch(e){st.textContent='확인 실패';document.querySelector('#sp-problem').textContent=e.message;}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-supa-proof]');if(!b)return;b.disabled=true;try{const p=await api('ledger-proof');delete p.chain;p.site=location.origin;
  const t=new Date(p.generatedAt),pad=n=>String(n).padStart(2,'0'),name=`fosej-ledger-proof-${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}.json`;
@@ -95,3 +96,14 @@ async function supaCompareProof(event){const result=document.querySelector('#pro
  if(cur.chain[saved.head.seq-1].hash!==saved.head.hash)throw Error('보관 자료와 일치하지 않습니다. '+saved.head.seq+'번까지의 기록이 바뀌었거나 다른 이력입니다. 관리자에게 확인하세요.');
  result.textContent=`검증 완료: 현재 해시 연결이 유효하며, 보관하신 ${num(saved.head.seq)}번까지의 기록이 그대로 남아 있습니다. (지금 ${num(cur.records)}건)`;}
  catch(e){result.textContent=e.message;}}
+
+async function supaAnchorCheck(cur){const el=document.querySelector('#sp-anchor');if(!el)return;try{
+ const r=await fetch(new URL('/ledger-anchors/latest.json',location.origin),{cache:'no-store'});if(!r.ok){el.textContent='아직 GitHub 외부 기록이 없습니다. 첫 기록은 다음 00:13에 만들어집니다.';return;}
+ const a=await r.json();if(a.format!==SUPA_PROOF_FORMAT||!Number.isSafeInteger(a.head?.seq)||!/^[0-9a-f]{64}$/.test(a.head?.hash||''))throw Error('외부 기록 형식이 올바르지 않습니다.');
+ const when=a.anchoredAt?date(a.anchoredAt):'';
+ if(a.head.seq===0){el.textContent=`외부 기록(${when})은 빈 장부 시점이라 대조할 기록이 없습니다.`;return;}
+ if(a.head.seq>cur.records){el.textContent=`불일치: 외부 기록(${when})에는 ${num(a.head.seq)}건이 있었는데 지금은 ${num(cur.records)}건입니다. 기록 후퇴 여부를 확인해야 합니다.`;el.className='error';return;}
+ const full=await api('ledger-proof',{full:true});const row=full.chain[a.head.seq-1];
+ if(!row||row.hash!==a.head.hash){el.textContent=`불일치: 외부 기록(${when})의 ${num(a.head.seq)}번 해시와 지금 장부가 다릅니다. 그 이전 기록이 바뀌었을 수 있습니다.`;el.className='error';return;}
+ el.className='';el.textContent=`일치: ${when} GitHub 외부 기록의 ${num(a.head.seq)}번까지가 지금 장부에 그대로 남아 있습니다. (지금 ${num(cur.records)}건)`;
+}catch(e){el.textContent='외부 기록을 확인하지 못했습니다: '+e.message;}}
