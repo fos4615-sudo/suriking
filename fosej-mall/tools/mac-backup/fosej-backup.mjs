@@ -57,7 +57,7 @@ async function main(){
 }
 
 // ---------- 거래 증명 메일 (2026-12-18) ----------
-// 동의한 회원 중 무작위 5명에게 그날의 장부 확인 자료(기록 수·마지막 해시)를 보냅니다. 다른 회원 정보는 넣지 않습니다.
+// 매일 한국시간 00:05(하루 마감 직후) --witness 로 실행: 동의한 회원 중 무작위 5명에게 전날 하루치 장부(거래 목록·마감 해시)를 보냅니다. 회원 이름·이메일은 넣지 않습니다.
 // Gmail 앱 비밀번호는 "메일발송-설정.command"로 사용자가 직접 넣어 ~/.fosej-backup/smtp.netrc 에만 저장됩니다.
 const NETRC=path.join(HOME,'.fosej-backup','smtp.netrc');
 const rpc=async(fn,args)=>{const r=await fetch(URL_.endsWith('/x')?URL_.replace(/\/x$/,'/'+fn):URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(60000)});const t=await r.text();if(!r.ok)throw new Error(fn+' 실패: '+r.status+' '+t.slice(0,160));return JSON.parse(t)};
@@ -65,40 +65,47 @@ const b64=s=>Buffer.from(s,'utf8').toString('base64');
 const senderOf=()=>{const m=fs.readFileSync(NETRC,'utf8').match(/login\s+(\S+)/);return m?m[1]:''};
 function sendMail(to,subject,text){const from=senderOf();const msg=[`From: =?UTF-8?B?${b64('포스이제이몰')}?= <${from}>`,`To: <${to}>`,`Subject: =?UTF-8?B?${b64(subject)}?=`,`Date: ${new Date().toUTCString()}`,'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',b64(text).replace(/.{76}/g,'$&\r\n'),''].join('\r\n');
  return new Promise((res,rej)=>{const p=execFile(process.env.FOSEJ_CURL||'/usr/bin/curl',['-sS','--ssl-reqd','--url','smtps://smtp.gmail.com:465','--netrc-file',NETRC,'--mail-from',from,'--mail-rcpt',to,'-T','-'],{timeout:60000},(e,o,er)=>e?rej(new Error((er||e.message).trim().slice(0,160))):res());p.stdin.end(msg);});}
-function mailBody(name,day,d){const h=d.proof.head;return `${name}님, 안녕하세요. 포스이제이몰(FOSEJ Mall)입니다.
+const KIND={signup:'가입 보너스','':'가입 보너스',attendance:'출석','attendance-bonus':'연속출석',review:'상품평',visit:'판매처 이동',redeem:'교환','redeem-refund':'교환 반환','admin-adjust':'관리자 조정'};
+function mailBody(name,d){const e=d.dayEnd,rows=d.dayRecords;
+const list=rows.length?rows.map(r=>`  #${r.seq}  ${r.time}  ${(r.amount==null?'원장 삭제됨':(KIND[r.kind]??r.kind)).padEnd(6)}  ${r.amount==null?'-':(r.amount>0?'+':'')+Number(r.amount).toLocaleString('ko-KR')+' FJ'}  ${r.hash.slice(0,16)}…`).join('\n'):'  (이날은 새 거래가 없었습니다)';
+return `${name}님, 안녕하세요. 포스이제이몰(FOSEJ Mall)입니다.
 
-거래 증명 메일에 참여해 주셔서 고맙습니다. 오늘 무작위로 뽑힌 회원께 장부 확인 자료를 보내 드립니다.
+거래 증명 메일에 참여해 주셔서 고맙습니다. ${d.day} 하루 거래가 한국시간 24시에 마감되어, 무작위로 뽑힌 회원께 그날의 장부를 보내 드립니다.
 
-■ ${day} 장부 확인 자료 (한국시간 기준)
-- 장부 전체 기록 수: ${h.seq}건
-- 오늘 새로 기록된 수: ${d.todayRecords}건
-- 마지막 기록의 해시(지문): ${h.hash}
-- 장부 자체 검증 결과: ${d.proof.verified?'정상':'확인 필요'}
-- 발급 시각: ${d.proof.generatedAt}
+■ ${d.day} 하루 마감 장부 (한국시간 00:00~24:00)
+- 이날 거래 기록: ${rows.length}건
+- 마감 시점 장부 전체 기록 수: ${e.seq}건
+- 마감 해시(지문): ${e.hash}
+- 장부 전체 자체 검증: ${d.verified?'정상':'확인 필요'}
+
+■ 이날 거래 목록 (번호 · 시각 · 종류 · 수량 · 해시 앞부분)
+${list}
+
+※ 회원 이름·이메일·메모는 넣지 않았습니다.
 
 ■ 이 메일을 보관해 주세요
-장부는 기록이 한 줄씩 해시로 이어져 있어서, 과거 기록을 하나라도 고치면 위 해시가 달라집니다.
-여러 회원이 같은 해시를 나눠 갖고 있으면, 운영자라도 지난 기록을 몰래 바꿀 수 없습니다.
-확인 방법: https://suriking.kr/#security 화면의 해시, 또는 공개 기록 https://github.com/fos4615-sudo/suriking/tree/main/ledger-anchors 와 비교해 보세요.
+장부는 기록이 한 줄씩 해시로 이어져 있어서, 지난 기록을 하나라도 고치면 마감 해시가 달라집니다.
+여러 회원이 같은 마감 해시를 나눠 갖고 있으면, 운영자라도 지난 기록을 몰래 바꿀 수 없습니다.
+확인 방법: https://suriking.kr/#witness 의 날짜별 발송 기록, https://suriking.kr/#security 의 장부 검증 화면과 비교해 보세요.
 
-이 메일에는 다른 회원의 이름·이메일·금액이 들어 있지 않습니다.
 더 받고 싶지 않으시면 https://suriking.kr/#witness 에서 '참여 해제'를 누르시면 됩니다.
 
 포스이제이몰 운영자 정충길 · fos4615@gmail.com
 `;}
 async function witness(){
-  const day=ymd;
-  if(!fs.existsSync(NETRC)){log('거래 증명 메일: 메일 설정 전이라 보내지 않음 ("메일발송-설정.command" 실행 필요)');return}
+  const yday=new Date(Date.now()+9*3600e3-24*3600e3).toISOString().slice(0,10); // 한국시간 어제(방금 마감된 날)
+  if(!fs.existsSync(NETRC)){log(`거래 증명 메일(${yday}): 메일 설정 전이라 보내지 않음 ("메일발송-설정.command" 실행 필요)`);return}
   const token=fs.readFileSync(TOKEN_FILE,'utf8').trim();
-  const d=await rpc('fosej_witness_pick',{p_token:token,p_day:day});
-  if(d.alreadySent){log('거래 증명 메일: 오늘은 이미 보냄');return}
+  const d=await rpc('fosej_witness_pick',{p_token:token,p_day:yday});
+  if(d.alreadySent){log(`거래 증명 메일(${yday}): 이미 보냄`);return}
   const sent=[],failed=[];
-  for(const r of d.recipients){try{await sendMail(r.email,`[포스이제이몰] ${day} 장부 확인 자료`,mailBody(r.name||'회원',day,d));sent.push(crypto.createHash('sha256').update(r.email.toLowerCase()).digest('hex'))}catch(e){failed.push(e.message)}}
-  const note=d.recipients.length?(failed.length?`실패 ${failed.length}건`:''):'참여 회원 없음';
-  await rpc('fosej_witness_record',{p_token:token,p_day:day,p_hashes:sent,p_seq:d.proof.head.seq,p_hash:d.proof.head.hash,p_note:note});
-  log(`거래 증명 메일: 참여 ${d.participants}명 중 ${sent.length}명 발송${failed.length?' · 실패 '+failed.length+'건: '+failed[0]:''}`);
+  for(const r of d.recipients){try{await sendMail(r.email,`[포스이제이몰] ${yday} 하루 마감 장부`,mailBody(r.name||'회원',d));sent.push(crypto.createHash('sha256').update(r.email.toLowerCase()).digest('hex'))}catch(e){failed.push(e.message)}}
+  const note=d.recipients.length?(`거래 ${d.dayRecords.length}건`+(failed.length?` · 실패 ${failed.length}건`:'')):`참여 회원 없음 · 거래 ${d.dayRecords.length}건`;
+  await rpc('fosej_witness_record',{p_token:token,p_day:yday,p_hashes:sent,p_seq:d.dayEnd.seq,p_hash:d.dayEnd.hash,p_note:note});
+  log(`거래 증명 메일(${yday}): 거래 ${d.dayRecords.length}건 · 참여 ${d.participants}명 중 ${sent.length}명 발송${failed.length?' · 실패 '+failed.length+'건: '+failed[0]:''}`);
   if(failed.length)notify('거래 증명 메일 일부 실패: '+failed[0].slice(0,60));
 }
-async function testMail(){const from=senderOf();await sendMail(from,'[포스이제이몰] 메일 발송 시험','메일 발송 설정이 정상입니다. 매일 밤 11시에 거래 증명 메일이 이 주소로 발송됩니다.');log('메일 발송 시험: '+from+' 로 보냄');}
+async function testMail(){const from=senderOf();await sendMail(from,'[포스이제이몰] 메일 발송 시험','메일 발송 설정이 정상입니다. 매일 한국시간 24시(하루 마감) 직후 거래 증명 메일이 이 주소에서 발송됩니다.');log('메일 발송 시험: '+from+' 로 보냄');}
 if(process.argv.includes('--test-mail')) testMail().catch(e=>{log('메일 발송 시험 실패: '+e.message);process.exitCode=1});
-else main().then(()=>process.exitCode?null:witness()).catch(e=>{log('실패: '+e.message);notify('백업 실패: '+e.message.slice(0,80));process.exitCode=1});
+else if(process.argv.includes('--witness')) witness().catch(e=>{log('거래 증명 메일 실패: '+e.message);notify('거래 증명 메일 실패: '+e.message.slice(0,80));process.exitCode=1});
+else main().catch(e=>{log('실패: '+e.message);notify('백업 실패: '+e.message.slice(0,80));process.exitCode=1});

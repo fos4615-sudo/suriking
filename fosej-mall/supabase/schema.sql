@@ -608,7 +608,7 @@ revoke execute on function public.fosej_backup_export(text, jsonb) from public, 
 grant execute on function public.fosej_backup_export(text, jsonb) to anon;
 
 -- ---------- 거래 증명 메일 (2026-12-18) ----------
--- 매일 23시, 관리자 노트북의 백업 프로그램이 '참여에 동의한 회원' 중 무작위 5명에게 그날의 장부 확인 자료(기록 수·마지막 해시)를 메일로 보냅니다.
+-- 매일 한국시간 24시(하루 마감) 직후, 관리자 노트북이 '참여에 동의한 회원' 중 무작위 5명에게 전날 하루치 장부(기록 목록·마감 해시)를 메일로 보냅니다.
 -- 메일에는 다른 회원의 이름·이메일·금액이 들어가지 않습니다. 발송 기록은 받는 사람 이메일의 해시만 남깁니다.
 create table if not exists public.witness_sends(
   id bigserial primary key, day date not null unique, sent_at timestamptz not null default now(),
@@ -635,14 +635,21 @@ create or replace function public.fosej_witness_log() returns jsonb language sql
       from (select * from witness_sends order by day desc limit 60) w), '[]')) $$;
 
 create or replace function public.fosej_witness_pick(p_token text, p_day date) returns jsonb language plpgsql security definer set search_path = public as $$
-declare proof jsonb;
+-- 하루 마감(한국시간 24시) 뒤에 그날 하루치 장부를 정리해 돌려줍니다. 아직 끝나지 않은 날은 보내지 않습니다.
+declare proof jsonb; day_end timestamptz := ((p_day + 1)::timestamp at time zone 'Asia/Seoul'); head ledger_chain;
 begin
   if not fosej_backup_ok(p_token) then perform fosej_fail('백업 키가 올바르지 않습니다.'); end if;
+  if p_day >= fosej_today() then perform fosej_fail('아직 마감되지 않은 날입니다. 한국시간 24시 이후에 보냅니다.'); end if;
   if exists (select 1 from witness_sends where day = p_day) then return jsonb_build_object('alreadySent', true, 'day', p_day); end if;
   proof := fosej_ledger_proof(false);
-  return jsonb_build_object('day', p_day, 'proof', proof,
-    'circulating', (select coalesce(sum(balance), 0) from profiles),
-    'todayRecords', (select count(*) from ledger_chain where (created_at at time zone 'Asia/Seoul')::date = p_day),
+  select * into head from ledger_chain where created_at < day_end order by seq desc limit 1;
+  return jsonb_build_object('day', p_day, 'verified', proof->'verified', 'problem', proof->'problem', 'generatedAt', now(),
+    'dayEnd', jsonb_build_object('seq', coalesce(head.seq, 0), 'hash', coalesce(head.hash, repeat('0', 64))),
+    -- 그날 기록: 번호·시각·종류·수량·해시만 (회원 이름·이메일·메모 없음)
+    'dayRecords', coalesce((select jsonb_agg(jsonb_build_object('seq', c.seq, 'time', to_char(c.created_at at time zone 'Asia/Seoul', 'HH24:MI:SS'),
+        'kind', coalesce(t.kind, ''), 'amount', t.amount, 'hash', c.hash) order by c.seq)
+      from ledger_chain c left join transfers t on t.id = c.transfer_id
+      where c.created_at >= (p_day::timestamp at time zone 'Asia/Seoul') and c.created_at < day_end), '[]'),
     'participants', (select count(*) from profiles where witness_opt and status = 'active'),
     'recipients', coalesce((select jsonb_agg(jsonb_build_object('email', x.email, 'name', x.name)) from
       (select email, name from profiles where witness_opt and status = 'active' order by random() limit 5) x), '[]'));

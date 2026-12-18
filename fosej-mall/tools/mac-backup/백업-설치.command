@@ -26,8 +26,22 @@ cat > "$PLIST" <<PL
 </dict></plist>
 PL
 mkdir -p "$DEST/logs"
+WPLIST="$HOME/Library/LaunchAgents/kr.suriking.fosej-witness.plist"
+cat > "$WPLIST" <<PL
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>Label</key><string>kr.suriking.fosej-witness</string>
+ <key>ProgramArguments</key><array><string>$NODE</string><string>$DEST/fosej-backup.mjs</string><string>--witness</string></array>
+ <key>StartCalendarInterval</key><dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>5</integer></dict>
+ <key>StandardOutPath</key><string>$DEST/logs/witness.out</string>
+ <key>StandardErrorPath</key><string>$DEST/logs/witness.err</string>
+</dict></plist>
+PL
+launchctl bootout "gui/$(id -u)/kr.suriking.fosej-witness" 2>/dev/null
+launchctl bootstrap "gui/$(id -u)" "$WPLIST" && echo "매일 00:05(하루 마감 직후) 거래 증명 메일을 등록했습니다." || echo "거래 증명 메일 등록에 실패했습니다."
 launchctl bootout "gui/$(id -u)/kr.suriking.fosej-backup" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "매일 23:00 자동 백업을 등록했습니다." || echo "자동 실행 등록에 실패했습니다."
 echo "설치 완료 · 백업 위치: $DEST"
-echo "설치 결과: $(date '+%F %T') 등록됨, node=$NODE" > "설치-결과.txt"
+echo "설치 결과: $(date '+%F %T') 백업 23:00 · 증명메일 00:05 등록됨, node=$NODE" > "설치-결과.txt"
 read -r -p "Enter 키로 닫기"
