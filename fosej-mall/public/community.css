@@ -38,3 +38,6 @@
 
 .ops-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 #ops-report table td:not(:first-child),#ops-report table th:not(:first-child){text-align:right}
+
+/* 한글 이름 표시 (2026-12-18): FOSEJ = 포스이제이 */
+.brand-text{display:flex;flex-direction:column;line-height:1.05}.brand-ko{font-size:12px;font-weight:600;color:#c7ee85;letter-spacing:1px;margin-top:3px}
