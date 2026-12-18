@@ -14,6 +14,8 @@ create table if not exists public.profiles(
   pending_signup_bonus bigint not null default 0,
   bonus_granted boolean not null default false,
   created_at timestamptz not null default now());
+alter table public.profiles add column if not exists witness_opt boolean not null default false;
+alter table public.profiles add column if not exists witness_opt_at timestamptz;
 create table if not exists public.signup_claims(email_hash text primary key, created_at timestamptz not null default now());
 create table if not exists public.transfers(
   id uuid primary key default gen_random_uuid(),
@@ -284,7 +286,7 @@ begin
     while exists (select 1 from transfers where user_id = me.id and kind='attendance' and day = x) loop st := st + 1; x := x - 1; end loop;
   end if;
   out := jsonb_build_object(
-    'me', case when me.id is null then null else jsonb_build_object('id', me.id, 'name', me.name, 'email', me.email, 'role', me.role, 'status', me.status, 'balance', me.balance, 'created', me.created_at, 'referrerId', '', 'pendingSignupBonus', me.pending_signup_bonus) end,
+    'me', case when me.id is null then null else jsonb_build_object('id', me.id, 'name', me.name, 'email', me.email, 'role', me.role, 'status', me.status, 'balance', me.balance, 'created', me.created_at, 'referrerId', '', 'pendingSignupBonus', me.pending_signup_bonus, 'witnessOpt', me.witness_opt) end,
     'permissions', jsonb_build_object('canContribute', me.id is not null, 'canManage', is_owner),
     'members', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'name', case when is_owner or p.id = me.id then p.name else fosej_mask(p.name) end, 'role', p.role, 'status', p.status, 'balance', p.balance,
         'created', case when is_owner or p.id = me.id then p.created_at::text else to_char(p.created_at at time zone 'Asia/Seoul','YYYY-MM-DD') end, 'referrerId', '') || case when is_owner then jsonb_build_object('email', p.email) else '{}' end order by p.created_at)
@@ -604,3 +606,58 @@ begin
 end $$;
 revoke execute on function public.fosej_backup_export(text, jsonb) from public, anon, authenticated;
 grant execute on function public.fosej_backup_export(text, jsonb) to anon;
+
+-- ---------- 거래 증명 메일 (2026-12-18) ----------
+-- 매일 23시, 관리자 노트북의 백업 프로그램이 '참여에 동의한 회원' 중 무작위 5명에게 그날의 장부 확인 자료(기록 수·마지막 해시)를 메일로 보냅니다.
+-- 메일에는 다른 회원의 이름·이메일·금액이 들어가지 않습니다. 발송 기록은 받는 사람 이메일의 해시만 남깁니다.
+create table if not exists public.witness_sends(
+  id bigserial primary key, day date not null unique, sent_at timestamptz not null default now(),
+  recipients int not null, recipient_hashes text[] not null default '{}', head_seq bigint not null, head_hash text not null, note text);
+alter table public.witness_sends enable row level security;
+revoke all on public.witness_sends from anon, authenticated;
+
+create or replace function public.fosej_backup_ok(p_token text) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(p_token is not null and length(p_token) >= 32 and
+    encode(sha256(convert_to(p_token, 'UTF8')), 'hex') = (select value->>'tokenHash' from app_settings where key = 'backup'), false) $$;
+
+create or replace function public.fosej_witness_set(p_on boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member();
+begin
+  update profiles set witness_opt = coalesce(p_on, false), witness_opt_at = now() where id = me.id;
+  insert into audit_log(actor, action, target) values (me.id, case when p_on then '거래 증명 메일 참여' else '거래 증명 메일 참여 해제' end, me.id::text);
+  return jsonb_build_object('witnessOpt', coalesce(p_on, false));
+end $$;
+
+create or replace function public.fosej_witness_log() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'participants', (select count(*) from profiles where witness_opt and status = 'active'),
+    'sends', coalesce((select jsonb_agg(jsonb_build_object('day', w.day, 'sentAt', w.sent_at, 'recipients', w.recipients, 'seq', w.head_seq, 'hash', w.head_hash, 'note', w.note) order by w.day desc)
+      from (select * from witness_sends order by day desc limit 60) w), '[]')) $$;
+
+create or replace function public.fosej_witness_pick(p_token text, p_day date) returns jsonb language plpgsql security definer set search_path = public as $$
+declare proof jsonb;
+begin
+  if not fosej_backup_ok(p_token) then perform fosej_fail('백업 키가 올바르지 않습니다.'); end if;
+  if exists (select 1 from witness_sends where day = p_day) then return jsonb_build_object('alreadySent', true, 'day', p_day); end if;
+  proof := fosej_ledger_proof(false);
+  return jsonb_build_object('day', p_day, 'proof', proof,
+    'circulating', (select coalesce(sum(balance), 0) from profiles),
+    'todayRecords', (select count(*) from ledger_chain where (created_at at time zone 'Asia/Seoul')::date = p_day),
+    'participants', (select count(*) from profiles where witness_opt and status = 'active'),
+    'recipients', coalesce((select jsonb_agg(jsonb_build_object('email', x.email, 'name', x.name)) from
+      (select email, name from profiles where witness_opt and status = 'active' order by random() limit 5) x), '[]'));
+end $$;
+
+create or replace function public.fosej_witness_record(p_token text, p_day date, p_hashes text[], p_seq bigint, p_hash text, p_note text) returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not fosej_backup_ok(p_token) then perform fosej_fail('백업 키가 올바르지 않습니다.'); end if;
+  if p_hash !~ '^[0-9a-f]{64}$' then perform fosej_fail('해시 형식이 올바르지 않습니다.'); end if;
+  insert into witness_sends(day, recipients, recipient_hashes, head_seq, head_hash, note)
+    values (p_day, coalesce(array_length(p_hashes, 1), 0), coalesce(p_hashes, '{}'), p_seq, p_hash, left(p_note, 200))
+    on conflict (day) do nothing;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke execute on function public.fosej_backup_ok(text), public.fosej_witness_pick(text,date), public.fosej_witness_record(text,date,text[],bigint,text,text), public.fosej_witness_set(boolean), public.fosej_witness_log() from public, anon, authenticated;
+grant execute on function public.fosej_witness_pick(text,date), public.fosej_witness_record(text,date,text[],bigint,text,text), public.fosej_witness_log() to anon;
+grant execute on function public.fosej_witness_log() to authenticated;
+grant execute on function public.fosej_witness_set(boolean) to authenticated;

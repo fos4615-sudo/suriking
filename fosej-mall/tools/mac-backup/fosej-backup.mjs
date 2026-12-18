@@ -55,4 +55,50 @@ async function main(){
   const {products:_p,...keep}=d.tables;write(path.join(STATE,'tables.json'),JSON.stringify(keep));
   write(path.join(STATE,'state.json'),JSON.stringify({cursor:c,fileIds:[...new Set([...st.fileIds,...files.map(f=>f.id)])],lastHash:last,runs:(st.runs||0)+1,lastSuccess:d.generatedAt},null,1));
 }
-main().catch(e=>{log('실패: '+e.message);notify('백업 실패: '+e.message.slice(0,80));process.exitCode=1});
+
+// ---------- 거래 증명 메일 (2026-12-18) ----------
+// 동의한 회원 중 무작위 5명에게 그날의 장부 확인 자료(기록 수·마지막 해시)를 보냅니다. 다른 회원 정보는 넣지 않습니다.
+// Gmail 앱 비밀번호는 "메일발송-설정.command"로 사용자가 직접 넣어 ~/.fosej-backup/smtp.netrc 에만 저장됩니다.
+const NETRC=path.join(HOME,'.fosej-backup','smtp.netrc');
+const rpc=async(fn,args)=>{const r=await fetch(URL_.endsWith('/x')?URL_.replace(/\/x$/,'/'+fn):URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(60000)});const t=await r.text();if(!r.ok)throw new Error(fn+' 실패: '+r.status+' '+t.slice(0,160));return JSON.parse(t)};
+const b64=s=>Buffer.from(s,'utf8').toString('base64');
+const senderOf=()=>{const m=fs.readFileSync(NETRC,'utf8').match(/login\s+(\S+)/);return m?m[1]:''};
+function sendMail(to,subject,text){const from=senderOf();const msg=[`From: =?UTF-8?B?${b64('포스이제이몰')}?= <${from}>`,`To: <${to}>`,`Subject: =?UTF-8?B?${b64(subject)}?=`,`Date: ${new Date().toUTCString()}`,'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',b64(text).replace(/.{76}/g,'$&\r\n'),''].join('\r\n');
+ return new Promise((res,rej)=>{const p=execFile(process.env.FOSEJ_CURL||'/usr/bin/curl',['-sS','--ssl-reqd','--url','smtps://smtp.gmail.com:465','--netrc-file',NETRC,'--mail-from',from,'--mail-rcpt',to,'-T','-'],{timeout:60000},(e,o,er)=>e?rej(new Error((er||e.message).trim().slice(0,160))):res());p.stdin.end(msg);});}
+function mailBody(name,day,d){const h=d.proof.head;return `${name}님, 안녕하세요. 포스이제이몰(FOSEJ Mall)입니다.
+
+거래 증명 메일에 참여해 주셔서 고맙습니다. 오늘 무작위로 뽑힌 회원께 장부 확인 자료를 보내 드립니다.
+
+■ ${day} 장부 확인 자료 (한국시간 기준)
+- 장부 전체 기록 수: ${h.seq}건
+- 오늘 새로 기록된 수: ${d.todayRecords}건
+- 마지막 기록의 해시(지문): ${h.hash}
+- 장부 자체 검증 결과: ${d.proof.verified?'정상':'확인 필요'}
+- 발급 시각: ${d.proof.generatedAt}
+
+■ 이 메일을 보관해 주세요
+장부는 기록이 한 줄씩 해시로 이어져 있어서, 과거 기록을 하나라도 고치면 위 해시가 달라집니다.
+여러 회원이 같은 해시를 나눠 갖고 있으면, 운영자라도 지난 기록을 몰래 바꿀 수 없습니다.
+확인 방법: https://suriking.kr/#security 화면의 해시, 또는 공개 기록 https://github.com/fos4615-sudo/suriking/tree/main/ledger-anchors 와 비교해 보세요.
+
+이 메일에는 다른 회원의 이름·이메일·금액이 들어 있지 않습니다.
+더 받고 싶지 않으시면 https://suriking.kr/#witness 에서 '참여 해제'를 누르시면 됩니다.
+
+포스이제이몰 운영자 정충길 · fos4615@gmail.com
+`;}
+async function witness(){
+  const day=ymd;
+  if(!fs.existsSync(NETRC)){log('거래 증명 메일: 메일 설정 전이라 보내지 않음 ("메일발송-설정.command" 실행 필요)');return}
+  const token=fs.readFileSync(TOKEN_FILE,'utf8').trim();
+  const d=await rpc('fosej_witness_pick',{p_token:token,p_day:day});
+  if(d.alreadySent){log('거래 증명 메일: 오늘은 이미 보냄');return}
+  const sent=[],failed=[];
+  for(const r of d.recipients){try{await sendMail(r.email,`[포스이제이몰] ${day} 장부 확인 자료`,mailBody(r.name||'회원',day,d));sent.push(crypto.createHash('sha256').update(r.email.toLowerCase()).digest('hex'))}catch(e){failed.push(e.message)}}
+  const note=d.recipients.length?(failed.length?`실패 ${failed.length}건`:''):'참여 회원 없음';
+  await rpc('fosej_witness_record',{p_token:token,p_day:day,p_hashes:sent,p_seq:d.proof.head.seq,p_hash:d.proof.head.hash,p_note:note});
+  log(`거래 증명 메일: 참여 ${d.participants}명 중 ${sent.length}명 발송${failed.length?' · 실패 '+failed.length+'건: '+failed[0]:''}`);
+  if(failed.length)notify('거래 증명 메일 일부 실패: '+failed[0].slice(0,60));
+}
+async function testMail(){const from=senderOf();await sendMail(from,'[포스이제이몰] 메일 발송 시험','메일 발송 설정이 정상입니다. 매일 밤 11시에 거래 증명 메일이 이 주소로 발송됩니다.');log('메일 발송 시험: '+from+' 로 보냄');}
+if(process.argv.includes('--test-mail')) testMail().catch(e=>{log('메일 발송 시험 실패: '+e.message);process.exitCode=1});
+else main().then(()=>process.exitCode?null:witness()).catch(e=>{log('실패: '+e.message);notify('백업 실패: '+e.message.slice(0,80));process.exitCode=1});

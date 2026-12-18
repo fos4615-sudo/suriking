@@ -72,6 +72,8 @@
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
     case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
+    case 'witness/log':return await rpc('fosej_witness_log');
+    case 'witness/set':return await rpc('fosej_witness_set',{p_on:!!body.on});
     case 'visits':return await rpc('fosej_visit',{p_product:body.id});
     default:throw Error('이 기능은 아직 준비 중입니다.');
    }
@@ -154,3 +156,14 @@ function supaSourcesPanel(){const ps=(data.products||[]).filter(p=>p.status==='a
  const body=table(['출처','상품 수','가져온 화면','수집일','가격 있음','요금 안내','품절 표시','가격 확인'],list.map(r=>[esc(r.name),num(r.n),r.list?'<a href="'+esc(r.list)+'" target="_blank" rel="noopener noreferrer">'+esc(r.screen||'목록')+' ↗</a>':esc(r.screen||'-'),esc(days(r)),num(r.priced),num(r.label),num(r.sold),r.priceAt?esc(date(r.priceAt)):'-']).concat([['<strong>합계</strong>','<strong>'+num(total)+'</strong>','','','<strong>'+num(list.reduce((a,r)=>a+r.priced,0))+'</strong>','<strong>'+num(list.reduce((a,r)=>a+r.label,0))+'</strong>','<strong>'+num(list.reduce((a,r)=>a+r.sold,0))+'</strong>','']]),'전시 중인 상품이 없습니다.');
  return `<section class="panel" id="ops-sources"><h2>전시 상품 출처</h2><p>지금 쇼핑몰에 보이는 상품 ${num(total)}개는 ${num(list.length)}개 쇼핑몰의 공개 인기·베스트 목록에서 상품 이름·사진·상품 주소를 정리한 것입니다. 상품을 누르면 원래 판매처 페이지로 이동하며, 결제·배송은 그 쇼핑몰에서 이뤄집니다.</p>${body}
  <h3>함께 알아 둘 점</h3><ul><li><strong>제휴 관계가 아닙니다.</strong> 쿠팡 파트너스 등 제휴 프로그램에 가입하지 않아, 이 링크로 구매해도 판매 수수료 수입은 생기지 않습니다. 수입을 받으려면 제휴 가입 후 발급 링크로 바꿔야 합니다.</li><li><strong>사진·상품명 사용 허락을 받지 않았습니다.</strong> 공개 정보라도 쇼핑몰 이용약관이나 판매자 저작권(사진)에 걸릴 수 있습니다. 제휴 프로그램에 가입하면 대개 허용 범위 안에 들어옵니다.</li><li><strong>목록과 가격은 시간이 지나면 바뀝니다.</strong> 화면의 가격은 "등록 당시 참고 가격"이며, 순위·재고·할인이 바뀌므로 주기적으로 다시 불러오는 것이 좋습니다.</li></ul></section>`;}
+
+// 거래 증명 메일 (2026-12-18): 동의한 회원 중 무작위 5명에게 매일 23시 장부 확인 자료를 메일로 보냅니다.
+function supaWitnessPage(){queueMicrotask(supaLoadWitness);return heading('LEDGER WITNESS MAIL','거래 증명 메일','매일 밤 11시, 참여에 동의한 회원 중 무작위 5명에게 그날의 장부 확인 자료를 이메일로 보냅니다. 여러 사람이 같은 자료를 나눠 갖고 있으면, 나중에 운영자라도 장부를 몰래 고칠 수 없습니다.')+
+ '<div class="notice">메일에는 <strong>장부 전체의 기록 수와 마지막 해시(지문)</strong>만 담깁니다. 다른 회원의 이름·이메일·금액은 들어가지 않습니다. 참여는 선택이며 언제든 해제할 수 있습니다.</div>'+
+ '<div id="witness-me"></div><div id="witness-log" class="panel">발송 기록을 불러오고 있습니다.</div>';}
+async function supaLoadWitness(){const me=document.querySelector('#witness-me'),el=document.querySelector('#witness-log');if(!el)return;
+ if(me)me.innerHTML=data.me?'<section class="panel"><h2>내 참여 상태</h2><p>'+(data.me.witnessOpt?'<span class="badge">참여 중</span> 무작위로 뽑히는 날 '+esc(data.me.email||'')+' 로 확인 자료를 받습니다.':'<span class="badge pending">참여 안 함</span> 참여하면 뽑히는 날 확인 자료를 이메일로 받습니다.')+'</p><button class="button '+(data.me.witnessOpt?'':'primary')+'" type="button" data-witness-toggle="'+(data.me.witnessOpt?'0':'1')+'">'+(data.me.witnessOpt?'참여 해제':'참여하기 (이메일 수신 동의)')+'</button><p class="footnote">참여하면 이메일 주소를 이 목적(장부 확인 자료 발송)에만 사용합니다. 자세한 내용은 <a href="/privacy/">개인정보처리방침</a>을 확인해 주세요.</p></section>':'<p><a class="button" href="#login">로그인 후 참여하기</a></p>';
+ try{const w=await api('witness/log');if(!el.isConnected)return;
+  el.innerHTML='<h2>최근 발송 기록</h2><p class="muted">현재 참여 회원 '+num(w.participants)+'명 · 받는 사람의 이메일은 공개하지 않습니다.</p>'+table(['날짜','받은 사람 수','장부 기록 수','마지막 해시(앞 16자리)','비고'],w.sends.map(x=>[esc(x.day),num(x.recipients)+'명',num(x.seq),'<code>'+esc(String(x.hash).slice(0,16))+'…</code>',esc(x.note||'')]),'아직 발송 기록이 없습니다. 첫 발송은 참여 회원이 생긴 뒤 밤 11시에 이루어집니다.')+'<p class="footnote">받은 메일의 해시가 <a href="#security">토큰 장부 보안·검증</a> 화면이나 위 표와 같으면, 그날 이후 장부가 바뀌지 않았다는 뜻입니다.</p>';
+ }catch(e){el.textContent=e.message;}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-witness-toggle]');if(!b)return;b.disabled=true;try{const on=b.dataset.witnessToggle==='1';if(on&&!confirm('장부 확인 자료를 받을 이메일 주소('+(data.me.email||'')+')를 이 목적에 쓰는 것에 동의하시나요?')){b.disabled=false;return;}const r=await api('witness/set',{on});data.me.witnessOpt=r.witnessOpt;supaLoadWitness();toast(r.witnessOpt?'거래 증명 메일에 참여했습니다.':'참여를 해제했습니다.');}catch(err){toast(err.message);b.disabled=false;}});

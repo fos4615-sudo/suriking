@@ -159,6 +159,23 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  await db.query("update app_settings set value='{\"enabled\":true,\"monthlyBudget\":100000}' where key='redeem'");
  e=await err(()=>as(P,'select fosej_request_redemption(5000)'));ok('보상 중지: 상품권 교환 불가',e&&/시행하지 않습니다/.test(e),e);
  pst=await as(P,'select fosej_state()');ok('보상 중지: 잔액 그대로 0',pst.me.balance===0);
+ // 거래 증명 메일
+ const wtok='w'.repeat(40);const wh=require('crypto').createHash('sha256').update(wtok).digest('hex');
+ await db.query("insert into app_settings(key,value) values('backup',$1) on conflict(key) do update set value=excluded.value",[{tokenHash:wh}]);
+ const W1=await signup('w1@t.kr','증명일');const W2=await signup('w2@t.kr','증명이');
+ r=await as(W1,'select fosej_witness_set(true)');ok('증명 메일: 참여 동의',r.witnessOpt===true);
+ let ws=await as(W1,'select fosej_state()');ok('증명 메일: 내 상태에 표시',ws.me.witnessOpt===true);
+ const anonq=async(sql,args)=>{await db.query('set role anon');try{return (await db.query(sql,args)).rows[0].v}finally{await db.query('reset role')}};
+ e=await err(()=>anonq("select fosej_witness_pick($1,'2026-12-18') v",['x'.repeat(40)]));ok('증명 메일: 틀린 키 거부',e&&/백업 키/.test(e),e);
+ let pk=await anonq("select fosej_witness_pick($1,'2026-12-18') v",[wtok]);
+ ok('증명 메일: 동의한 회원만 뽑힘',pk.recipients.length>=1&&pk.recipients.every(x=>x.email!=='w2@t.kr')&&pk.recipients.some(x=>x.email==='w1@t.kr'),JSON.stringify(pk.recipients));
+ ok('증명 메일: 최대 5명·장부 요약 포함',pk.recipients.length<=5&&/^[0-9a-f]{64}$/.test(pk.proof.head.hash),JSON.stringify(pk.proof).slice(0,120));
+ await anonq("select fosej_witness_record($1,'2026-12-18',$2,$3,$4,'test') v",[wtok,['h1'],pk.proof.head.seq,pk.proof.head.hash]);
+ pk=await anonq("select fosej_witness_pick($1,'2026-12-18') v",[wtok]);ok('증명 메일: 같은 날 두 번 안 보냄',pk.alreadySent===true);
+ let wl=await as(null,'select fosej_witness_log()');ok('증명 메일: 공개 기록(이메일 없음)',wl.sends.length===1&&!JSON.stringify(wl).includes('@'),JSON.stringify(wl));
+ e=await err(()=>as(W1,"select count(*) from witness_sends"));ok('증명 메일: 표 직접 읽기 불가',!!e);
+ e=await err(()=>as(W1,"select fosej_witness_pick('x',current_date)"));ok('증명 메일: 회원은 뽑기 호출 불가',!!e);
+ r=await as(W1,'select fosej_witness_set(false)');ok('증명 메일: 참여 해제',r.witnessOpt===false);
  const neg=(await db.query('select count(*)::int n from profiles where balance<0')).rows[0].n;ok('음수 잔액 없음',neg===0);
  const sum=(await db.query('select bool_and(p.balance=coalesce(t.s,0)) ok from profiles p left join (select user_id,sum(amount) s from transfers group by 1) t on t.user_id=p.id')).rows[0].ok;ok('잔액 = 거래 합계',sum===true);
  console.log(log.join('\n'));console.log('PASS '+log.filter(l=>l.startsWith('PASS')).length+' / FAIL '+log.filter(l=>l.startsWith('FAIL')).length);await db.end();
