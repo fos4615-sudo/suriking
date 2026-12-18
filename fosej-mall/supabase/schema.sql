@@ -59,8 +59,12 @@ alter table public.audit_log enable row level security;
 revoke all on public.app_settings, public.profiles, public.signup_claims, public.transfers, public.products, public.product_reviews, public.redemptions, public.audit_log from anon, authenticated;
 
 insert into public.app_settings(key,value) values ('redeem','{"enabled":false,"monthlyBudget":0}') on conflict (key) do nothing;
+-- FJ 보상 스위치 (2026-12-18): 보상 여부와 기준은 회원 전체 협의 후 결정. 그전까지 꺼 둠(가입·출석·상품평·이동 보상, 상품권 교환 모두 중지).
+insert into public.app_settings(key,value) values ('rewards','{"enabled":false}') on conflict (key) do nothing;
 
 -- ---------- 내부 함수 ----------
+create or replace function public.fosej_rewards_on() returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select (value->>'enabled')::boolean from app_settings where key = 'rewards'), false) $$;
 create or replace function public.fosej_fail(msg text, code text default 'P0001') returns void language plpgsql as $$ begin raise exception using message = msg, errcode = code; end $$;
 create or replace function public.fosej_today() returns date language sql stable as $$ select (now() at time zone 'Asia/Seoul')::date $$;
 create or replace function public.fosej_mask(n text) returns text language sql immutable as $$ select left(coalesce(nullif(trim(n),''),'회원'),1) || repeat('*', least(2, greatest(1, char_length(coalesce(nullif(trim(n),''),'회원'))-1))) $$;
@@ -95,6 +99,7 @@ declare me profiles; total bigint; first bigint; h text;
 begin
   select * into me from profiles where id = p_user for update;
   if not found or me.bonus_granted or me.role = 'owner' then return; end if;
+  if not fosej_rewards_on() then return; end if;
   h := encode(sha256(convert_to(lower(me.email), 'UTF8')), 'hex');  -- PostgreSQL 기본 함수(확장 불필요)
   update profiles set bonus_granted = true where id = p_user;
   if exists (select 1 from signup_claims where email_hash = h) then return; end if;
@@ -132,6 +137,7 @@ create trigger fosej_auth_user after insert or update on auth.users for each row
 create or replace function public.fosej_attend() returns jsonb language plpgsql security definer set search_path = public as $$
 declare me profiles := fosej_member(); d date := fosej_today(); s int := 0; x date; bonus int := 0;
 begin
+  if not fosej_rewards_on() then perform fosej_fail('FJ 보상은 회원 전체 협의 후 결정하며, 지금은 출석 보상을 시행하지 않습니다.'); end if;
   if me.role = 'owner' then perform fosej_fail('최종 관리자 계정은 출석 보상 대상이 아닙니다.'); end if;
   if exists (select 1 from transfers where user_id = me.id and kind = 'attendance' and day = d) then return jsonb_build_object('amount',0,'reason','already'); end if;
   perform fosej_transfer(me.id, 10, '출석 보상', 'attendance', d::text, d);
@@ -153,6 +159,10 @@ begin
   if exists (select 1 from product_reviews where user_id = me.id and product_id = p.id and removed_at is null) then
     perform fosej_fail('이 상품에 이미 상품평을 작성했습니다. 삭제 후 다시 작성할 수 있습니다.'); end if;
   insert into product_reviews(product_id, user_id, rating, body, request_id) values (p.id, me.id, p_rating, t, p_request) returning * into r;
+  if not fosej_rewards_on() then
+    insert into audit_log(actor, action, target) values (me.id, '상품평 등록', r.id::text);
+    return jsonb_build_object('id', r.id, 'reward', 0, 'rewardReason', 'paused');
+  end if;
   -- 남은 가입 보너스 2차 지급(첫 활동 확인)
   if me.pending_signup_bonus > 0 then
     perform fosej_transfer(me.id, me.pending_signup_bonus, '신규 가입 보너스 2차 · 첫 활동 확인');
@@ -186,6 +196,7 @@ create or replace function public.fosej_redeem_month_used(p_user uuid default nu
 create or replace function public.fosej_request_redemption(p_amount bigint, p_item text default 'mobile-giftcard') returns jsonb language plpgsql security definer set search_path = public as $$
 declare me profiles := fosej_member(); s jsonb; r redemptions;
 begin
+  if not fosej_rewards_on() then perform fosej_fail('상품권 교환은 시행하지 않습니다. FJ 보상 기준은 회원 전체 협의 후 결정합니다.'); end if;
   if me.role = 'owner' then perform fosej_fail('최종 관리자 계정은 상품권 교환을 신청할 수 없습니다.'); end if;
   perform 1 from app_settings where key = 'redeem' for update;
   select value into s from app_settings where key = 'redeem';
@@ -209,6 +220,7 @@ declare me profiles := fosej_member(); p products; d date := fosej_today(); n in
 begin
   select * into p from products where id = p_product and active;
   if not found then perform fosej_fail('공개된 판매처 링크가 없습니다.'); end if;
+  if not fosej_rewards_on() then return jsonb_build_object('amount', 0, 'reason', 'paused'); end if;
   if me.role = 'owner' then return jsonb_build_object('amount', 0, 'reason', 'owner'); end if;
   if exists (select 1 from transfers where user_id = me.id and kind = 'visit' and day = d and target_key = p.url) then return jsonb_build_object('amount', 0, 'reason', 'duplicate'); end if;
   select count(*) into n from transfers where user_id = me.id and kind = 'visit' and day = d;
@@ -283,6 +295,7 @@ begin
     'signupTier', jsonb_build_object('signup', fosej_signup_amount(), 'referral', 0, 'stage', 1),
     'memberCount', (select count(*) from profiles where status = 'active'),
     'memberCoins', (select coalesce(sum(balance),0) from profiles),
+    'rewardsPaused', not fosej_rewards_on(),
     'rewards', jsonb_build_object(
       'attendance', case when me.id is null then null else jsonb_build_object('checkedToday', exists (select 1 from transfers where user_id = me.id and kind='attendance' and day = d), 'streak', st, 'amount', 10, 'streakDays', 7, 'streakBonus', 30) end,
       'redeem', jsonb_build_object('enabled', coalesce((s->>'enabled')::boolean,false), 'min', 5000, 'unit', 1000, 'userMonthly', 10000,

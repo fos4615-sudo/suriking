@@ -1,12 +1,13 @@
-// Supabase schema test: embedded PostgreSQL + auth stub (tests/supabase-prelude.sql). usage: node tests/supabase-schema.cjs supabase/schema.sql
 const {Client}=require('pg');const fs=require('fs');
 const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d));
 (async()=>{
  const admin=new Client({host:'/tmp',port:54329,user:'postgres',database:'postgres'});await admin.connect();
  await admin.query('drop database if exists t');await admin.query('create database t');await admin.end();
  const db=new Client({host:'/tmp',port:54329,user:'postgres',database:'t'});await db.connect();
- await db.query(fs.readFileSync(require('path').join(__dirname,'supabase-prelude.sql'),'utf8'));
+ await db.query(fs.readFileSync('prelude.sql','utf8'));
  const schema=fs.readFileSync(process.argv[2],'utf8');await db.query(schema);await db.query(schema);ok('스키마 2회 실행(재실행 안전)',true);
+ ok('기본값: FJ 보상 꺼짐',(await db.query("select fosej_rewards_on() v")).rows[0].v===false);
+ await db.query("update app_settings set value='{\"enabled\":true}' where key='rewards'"); // 보상 로직 시험용으로 잠시 켬
  // products seed
  await db.query("insert into products(id,name,url) values ('p1','상품1','https://a.kr/1'),('p2','상품2','https://a.kr/2')");
  const as=async(uid,sql,args=[])=>{await db.query('begin');try{await db.query("select set_config('request.jwt.claim.sub',$1,true)",[uid||'']);await db.query('set local role '+(uid?'authenticated':'anon'));const r=await db.query(sql,args);await db.query('commit');return r.rows[0]&&Object.values(r.rows[0])[0];}catch(e){await db.query('rollback');throw e;}};
@@ -139,6 +140,15 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  st=await as(V,'select fosej_state()');ok('상태에 오늘 이동 리워드 표시',st.visitRewards.count===10&&st.visitRewards.earned===1000,JSON.stringify(st.visitRewards));
  r=await as(O,"select fosej_visit('p2')");ok('관리자는 이동 리워드 없음',r.amount===0&&r.reason==='owner');
  e=await err(()=>as(null,"select fosej_visit('p2')"));ok('비로그인 이동 리워드 불가',!!e);
+ // rewards paused (실제 운영 기본값)
+ await db.query("update app_settings set value='{\"enabled\":false}' where key='rewards'");
+ const P=await signup('pz@t.kr','중지확인');let pst=await as(P,'select fosej_state()');ok('보상 중지: 가입 보너스 없음',pst.me.balance===0&&pst.me.pendingSignupBonus===0&&pst.rewardsPaused===true,JSON.stringify(pst.me));
+ e=await err(()=>as(P,'select fosej_attend()'));ok('보상 중지: 출석 보상 안내',e&&/협의/.test(e),e);
+ r=await as(P,"select fosej_add_review('p2',5,'좋음',$1)",['00000000-0000-4000-8000-0000000000c1']);ok('보상 중지: 상품평은 등록·보상 0',!!r.id&&r.reward===0&&r.rewardReason==='paused',JSON.stringify(r));
+ r=await as(P,"select fosej_visit('p2')");ok('보상 중지: 이동 보상 0',r.amount===0&&r.reason==='paused');
+ await db.query("update app_settings set value='{\"enabled\":true,\"monthlyBudget\":100000}' where key='redeem'");
+ e=await err(()=>as(P,'select fosej_request_redemption(5000)'));ok('보상 중지: 상품권 교환 불가',e&&/시행하지 않습니다/.test(e),e);
+ pst=await as(P,'select fosej_state()');ok('보상 중지: 잔액 그대로 0',pst.me.balance===0);
  const neg=(await db.query('select count(*)::int n from profiles where balance<0')).rows[0].n;ok('음수 잔액 없음',neg===0);
  const sum=(await db.query('select bool_and(p.balance=coalesce(t.s,0)) ok from profiles p left join (select user_id,sum(amount) s from transfers group by 1) t on t.user_id=p.id')).rows[0].ok;ok('잔액 = 거래 합계',sum===true);
  console.log(log.join('\n'));console.log('PASS '+log.filter(l=>l.startsWith('PASS')).length+' / FAIL '+log.filter(l=>l.startsWith('FAIL')).length);await db.end();

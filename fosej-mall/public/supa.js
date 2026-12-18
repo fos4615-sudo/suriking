@@ -14,7 +14,7 @@
    if(bad)window.FOSEJ_SUPA_NOTICE='메일 링크가 만료되었거나 이미 사용되었습니다. 다시 요청해 주세요.';
   }
   if((flow==='recovery'||recovery)&&data.session)location.hash='#reset/supabase';
-  else if(flow==='signup'&&data.session){location.hash='#jf-wallet';window.FOSEJ_SUPA_NOTICE='메일 인증이 끝났습니다. 가입 보너스가 적립되었습니다.';}
+  else if(flow==='signup'&&data.session){location.hash='#jf-wallet';window.FOSEJ_SUPA_NOTICE='메일 인증이 끝났습니다. 가입을 환영합니다.';}
  }).catch(()=>{});
  const KO=[[/Invalid login credentials/i,'이메일 또는 비밀번호가 맞지 않습니다.'],[/Email not confirmed/i,'메일 인증을 아직 마치지 않았습니다. 가입할 때 받은 메일의 인증 링크를 눌러 주세요.'],
   [/already registered/i,'이미 등록된 이메일입니다.'],[/Password should be|weak password/i,'비밀번호는 10자 이상으로, 추측하기 어렵게 입력해 주세요.'],[/rate limit|too many|security purposes/i,'요청이 많습니다. 1분쯤 뒤 다시 시도해 주세요.'],
@@ -48,7 +48,7 @@
     case 'signup':{need(body.consent===true,'이메일 비공개 및 공개 회원 정보 안내에 동의해 주세요.');const name=String(body.name||'').trim();need(name&&name.length<=40,'이름을 40자 이내로 입력해 주세요.');
      need(typeof body.password==='string'&&body.password.length>=10&&body.password.length<=128,'비밀번호는 10~128자로 입력해 주세요.');
      const {data,error}=await sb.auth.signUp({email:String(body.email||'').trim(),password:body.password,options:{data:{name,consent:'true'},emailRedirectTo:base+'?flow=signup'}});if(error)throw ko(error);
-     if(data.session)return {ok:true};return {pending:true,message:'인증 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝나고 가입 보너스가 적립됩니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.'};}
+     if(data.session)return {ok:true};return {pending:true,message:'인증 메일을 보냈습니다. 메일의 링크를 누르면 가입이 끝납니다. 메일이 보이지 않으면 스팸함을 확인해 주세요.'};}
     case 'login':{const {error}=await sb.auth.signInWithPassword({email:String(body.email||'').trim(),password:String(body.password||'')});if(error)throw ko(error);return {ok:true};}
     case 'logout':{await sb.auth.signOut();return {ok:true};}
     case 'setup':throw Error('최종 관리자는 운영자가 Supabase에서 지정합니다.');
@@ -123,18 +123,18 @@ async function supaAnchorCheck(cur){const el=document.querySelector('#sp-anchor'
 }catch(e){el.textContent='외부 기록을 확인하지 못했습니다: '+e.message;}}
 
 // ---------- AI 운영실: 접속자·방문·회원 활동 표 (2026-12-17) ----------
-const SUPA_ROUTE_NAMES={home:'메인화면',shop:'쇼핑몰',product:'상품 상세',board:'정보공유 게시판','jf-wallet':'내 토큰 현황',login:'로그인',signup:'회원가입',forgot:'비밀번호 찾기',reset:'비밀번호 재설정',security:'토큰 장부 보안·검증',members:'공동 운영 회원',policy:'보상 정책',privacy:'개인정보처리방침',terms:'이용약관',operations:'AI 운영실',visitors:'접속자 통계',rewards:'리워드',admin:'관리',transparency:'운영 투명성'};
+const SUPA_ROUTE_NAMES={home:'메인화면',shop:'쇼핑몰',product:'상품 상세',board:'정보공유 게시판','jf-wallet':'내 토큰 현황',login:'로그인',signup:'회원가입',forgot:'비밀번호 찾기',reset:'비밀번호 재설정',security:'토큰 장부 보안·검증',members:'공동 운영 회원',policy:'운영정책',privacy:'개인정보처리방침',terms:'이용약관',operations:'AI 운영실',visitors:'접속자 통계',admin:'관리',transparency:'운영 투명성'};
 let supaStatDays=7;
 function supaOperationsPage(){if(!data.permissions||!data.permissions.canManage)return heading('AI OPERATIONS','AI 운영실','접속자 통계와 운영 현황은 최종 관리자가 확인합니다.')+'<section class="panel"><a class="button" href="#login">최종 관리자 로그인</a></section>';
  queueMicrotask(supaLoadStats);return heading('AI OPERATIONS','AI 운영실','접속자·방문과 회원 활동을 날짜별 표로 확인합니다.')+
  `<section class="panel"><label>조회 기간 <select id="ops-days">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일']].map(([v,t])=>`<option value="${v}"${v===supaStatDays?' selected':''}>${t}</option>`).join('')}</select></label> <button class="button" type="button" id="ops-refresh">새로고침</button></section><div id="ops-report" aria-live="polite">통계를 불러오고 있습니다.</div>${supaSourcesPanel()}`;}
 async function supaLoadStats(){const el=document.querySelector('#ops-report');if(!el)return;try{const s=await api('visit-stats',{days:supaStatDays});if(!el.isConnected)return;const n=v=>num(v||0);
  const days=s.daily||[],sum=k=>days.reduce((a,d)=>a+Number(d[k]||0),0);
- const daily=table(['날짜','방문자','방문(세션)','페이지 조회','회원가입','출석','상품평','판매처 이동','게시글','FJ 지급'],days.map(d=>[esc(String(d.day).slice(5).replace('-','/')),n(d.visitors),n(d.sessions),n(d.views),n(d.signups),n(d.attendance),n(d.reviews),n(d.outbound),n(d.posts),n(d.fj)+' FJ']).concat(days.length>1?[['<strong>기간 합계</strong>','<strong>'+n(s.totals.visitors)+'</strong>','<strong>'+n(s.totals.sessions)+'</strong>','<strong>'+n(s.totals.views)+'</strong>','<strong>'+n(sum('signups'))+'</strong>','<strong>'+n(sum('attendance'))+'</strong>','<strong>'+n(sum('reviews'))+'</strong>','<strong>'+n(sum('outbound'))+'</strong>','<strong>'+n(sum('posts'))+'</strong>','<strong>'+n(sum('fj'))+' FJ</strong>']]:[]),'아직 기록이 없습니다.');
+ const daily=table(['날짜','방문자','방문(세션)','페이지 조회','회원가입','상품평','게시글'],days.map(d=>[esc(String(d.day).slice(5).replace('-','/')),n(d.visitors),n(d.sessions),n(d.views),n(d.signups),n(d.reviews),n(d.posts)]).concat(days.length>1?[['<strong>기간 합계</strong>','<strong>'+n(s.totals.visitors)+'</strong>','<strong>'+n(s.totals.sessions)+'</strong>','<strong>'+n(s.totals.views)+'</strong>','<strong>'+n(sum('signups'))+'</strong>','<strong>'+n(sum('reviews'))+'</strong>','<strong>'+n(sum('posts'))+'</strong>']]:[]),'아직 기록이 없습니다.');
  const pages=table(['화면','페이지 조회','방문자'],(s.pages||[]).map(p=>[esc(SUPA_ROUTE_NAMES[p.route]||p.route),n(p.views),n(p.visitors)]),'아직 기록이 없습니다.');
  const refs=table(['들어온 곳','방문(세션)'],(s.refs||[]).map(r=>[esc(r.ref),n(r.sessions)]),'아직 기록이 없습니다.');
  el.innerHTML=`<div class="stats">${[['오늘 방문자',n(s.today.visitors)+'명','브라우저 기준'],['오늘 방문',n(s.today.sessions)+'회','창을 연 횟수'],['오늘 페이지 조회',n(s.today.views)+'회','화면 이동 포함'],['지금 접속 중',n(s.live)+'명','최근 5분'],['전체 회원',n(s.members.total)+'명','기간 신규 '+n(s.members.new)+'명']].map(([a,b,c])=>`<article class="stat"><span>${a}</span><strong>${b}</strong><small>${c}</small></article>`).join('')}</div>
- <section class="panel"><h2>날짜별 현황</h2>${daily}<p class="footnote">방문자는 같은 브라우저를 한 명으로 셉니다(실제 사람 수와 다를 수 있음). 방문은 브라우저 창을 새로 연 횟수, 페이지 조회는 화면을 이동한 횟수입니다. 판매처 이동은 리워드가 지급된 이동만 셉니다.</p></section>
+ <section class="panel"><h2>날짜별 현황</h2>${daily}<p class="footnote">방문자는 같은 브라우저를 한 명으로 셉니다(실제 사람 수와 다를 수 있음). 방문은 브라우저 창을 새로 연 횟수, 페이지 조회는 화면을 이동한 횟수입니다.</p></section>
  <div class="ops-two"><section class="panel"><h2>많이 본 화면</h2>${pages}</section><section class="panel"><h2>들어온 곳</h2>${refs}</section></div>
  <p class="footnote">수집 시작: ${s.since?esc(date(s.since)):'아직 없음'} · IP·이름·이메일은 저장하지 않으며, 브라우저의 '추적 안 함' 설정은 집계에서 빠집니다. 기록은 180일 뒤 지웁니다.</p>`;}
  catch(e){el.textContent=e.message;}}
