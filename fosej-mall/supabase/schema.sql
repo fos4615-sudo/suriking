@@ -536,3 +536,46 @@ begin
   return '최종 관리자로 지정했습니다: ' || u.name;
 end $$;
 revoke execute on function public.fosej_make_owner(text) from public, anon, authenticated;
+
+-- ---------- 매일 백업 (2026-12-18) ----------
+-- 관리자 노트북의 백업 프로그램만 호출. 백업 키 원문은 노트북에만 있고, DB에는 sha256 해시만 저장(app_settings 'backup').
+-- p_cursor: {"chain":마지막 장부 번호, "audit":마지막 감사기록 번호, "hits":마지막 방문기록 번호, "filesSince":"첨부파일 기준 시각"}
+create or replace function public.fosej_backup_export(p_token text, p_cursor jsonb default '{}'::jsonb)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  want text := (select value->>'tokenHash' from app_settings where key = 'backup');
+  c_chain bigint := coalesce((p_cursor->>'chain')::bigint, 0);
+  c_audit bigint := coalesce((p_cursor->>'audit')::bigint, 0);
+  c_hits bigint := coalesce((p_cursor->>'hits')::bigint, 0);
+  c_files timestamptz := coalesce((p_cursor->>'filesSince')::timestamptz, 'epoch');
+begin
+  if want is null or p_token is null or length(p_token) < 32
+     or encode(sha256(convert_to(p_token, 'UTF8')), 'hex') <> want then
+    perform fosej_fail('백업 키가 올바르지 않습니다.');
+  end if;
+  return jsonb_build_object(
+    'generatedAt', now(),
+    'cursorIn', p_cursor,
+    -- 계속 쌓이기만 하는 기록: 지난번 이후 새로 생긴 것만
+    'ledger', coalesce((select jsonb_agg(jsonb_build_object('seq', c.seq, 'entry', c.entry, 'prev', c.prev, 'hash', c.hash,
+        'transfer', to_jsonb(t)) order by c.seq)
+      from ledger_chain c left join transfers t on t.id = c.transfer_id where c.seq > c_chain), '[]'),
+    'audit', coalesce((select jsonb_agg(to_jsonb(a) order by a.id) from audit_log a where a.id > c_audit), '[]'),
+    'hits', coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from site_hits h where h.id > c_hits), '[]'),
+    'boardFiles', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'postId', f.post_id, 'name', f.name, 'size', f.size,
+        'createdAt', f.created_at, 'base64', encode(f.data, 'base64')) order by f.created_at)
+      from board_files f where f.created_at > c_files - interval '10 minutes'), '[]'),
+    -- 바뀔 수 있는 표: 현재 상태 전체(노트북에서 지난번과 비교해 바뀐 줄만 저장)
+    'tables', jsonb_build_object(
+      'profiles', coalesce((select jsonb_agg(to_jsonb(p) order by p.created_at) from profiles p), '[]'),
+      'product_reviews', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from product_reviews r), '[]'),
+      'board_posts', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from board_posts b), '[]'),
+      'redemptions', coalesce((select jsonb_agg(to_jsonb(d) order by d.requested_at) from redemptions d), '[]'),
+      'products', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from products x), '[]'),
+      'app_settings', coalesce((select jsonb_agg(to_jsonb(s) order by s.key) from app_settings s where s.key <> 'backup'), '[]'),
+      'signup_claims', coalesce((select jsonb_agg(to_jsonb(g) order by g.email_hash) from signup_claims g), '[]')),
+    'counts', jsonb_build_object('transfers', (select count(*) from transfers), 'chain', (select coalesce(max(seq),0) from ledger_chain),
+      'profiles', (select count(*) from profiles), 'hits', (select coalesce(max(id),0) from site_hits)));
+end $$;
+revoke execute on function public.fosej_backup_export(text, jsonb) from public, anon, authenticated;
+grant execute on function public.fosej_backup_export(text, jsonb) to anon;

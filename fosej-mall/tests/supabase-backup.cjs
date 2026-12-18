@@ -1,0 +1,12 @@
+const {Client}=require('pg');(async()=>{const db=new Client({host:'/tmp',port:54329,user:'postgres',database:'t'});await db.connect();
+let ok=0,bad=0;const t=(n,c,x)=>{if(c){ok++}else{bad++;console.log('FAIL',n,x)}};
+const tok='a'.repeat(40);const h=require('crypto').createHash('sha256').update(tok).digest('hex');
+await db.query("insert into app_settings(key,value) values('backup',$1) on conflict(key) do update set value=excluded.value",[{tokenHash:h}]);
+const call=async(tk,cur)=>{await db.query("set role anon");try{return (await db.query('select public.fosej_backup_export($1,$2) v',[tk,cur])).rows[0].v}finally{await db.query('reset role')}};
+let e;try{await call('b'.repeat(40),{})}catch(x){e=x.message};t('틀린 키 거부',/백업 키/.test(e),e);
+const r=await call(tok,{});t('전체 백업',Array.isArray(r.ledger)&&r.tables.products.length>0,Object.keys(r));
+t('backup 설정은 내보내지 않음',!r.tables.app_settings.some(s=>s.key==='backup'));
+const r2=await call(tok,{chain:r.counts.chain,audit:999999,hits:r.counts.hits,filesSince:r.generatedAt});
+t('증분: 새 장부 0건',r2.ledger.length===0,r2.ledger.length);
+e=null;try{await db.query("set role authenticated");await db.query("select public.fosej_backup_export('x',null)")}catch(x){e=x.message}finally{await db.query('reset role')};t('로그인 회원 권한 없음',/permission/.test(e||''),e);
+console.log('PASS',ok,'/ FAIL',bad);await db.end()})();
