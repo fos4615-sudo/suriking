@@ -92,6 +92,16 @@ const log=[];const ok=(l,c,d='')=>log.push((c?'PASS ':'FAIL ')+l+(c?'':' :: '+d)
  ok('게시판: 조회수 30분 중복 제외',v1.views===1&&v1.counted&&v2.counted===false&&v3.views===2,JSON.stringify([v1,v2,v3]));
  const Bm=await signup('bm@t.kr','다른회원');e=await err(()=>as(Bm,"select fosej_board_remove($1)",[pid]));ok('게시판: 남의 글 삭제 불가',e&&/작성자/.test(e));
  e=await err(()=>as(BA,"select count(*) from board_posts"));ok('게시판: 표 직접 읽기 불가',!!e);
+ r=await as(BA,"select fosej_board_edit($1,' 고친 제목 ','고친 본문')",[pid]);ok('게시판: 작성자 수정',!!r.edited&&!r.unchanged,JSON.stringify(r));
+ lst2=await as(null,'select fosej_board_list()');ok('게시판: 수정 내용·수정 시각 표시',lst2[0].title==='고친 제목'&&lst2[0].body==='고친 본문'&&!!lst2[0].edited&&lst2[0].files.length===2,JSON.stringify(lst2[0]).slice(0,200));
+ r=await as(BA,"select fosej_board_edit($1,'고친 제목','고친 본문')",[pid]);ok('게시판: 바뀐 것 없으면 이력 안 남김',r.unchanged===true);
+ const rev=(await db.query('select title,body from board_post_revisions where post_id=$1 order by id',[pid])).rows;ok('게시판: 수정 전 내용 이력 보관',rev.length===1&&rev[0].title==='공지'&&rev[0].body==='본문 내용',JSON.stringify(rev));
+ e=await err(()=>as(Bm,"select fosej_board_edit($1,'남의','글')",[pid]));ok('게시판: 남의 글 수정 불가',e&&/작성자/.test(e),e);
+ e=await err(()=>as(null,"select fosej_board_edit($1,'a','b')",[pid]));ok('게시판: 비로그인 수정 불가',!!e);
+ e=await err(()=>as(BA,"select fosej_board_edit($1,'','b')",[pid]));ok('게시판: 빈 제목 거부',e&&/길이/.test(e),e);
+ e=await err(()=>as(BA,"select count(*) from board_post_revisions"));ok('게시판: 수정 이력 직접 읽기 불가',!!e);
+ r=await as(O,"select fosej_board_edit($1,'관리자 수정','관리자 본문')",[pid]);ok('게시판: 최종 관리자 수정 가능',!!r.edited,JSON.stringify(r));
+
  await as(BA,"select fosej_board_remove($1)",[pid]);lst2=await as(null,'select fosej_board_list()');ok('게시판: 작성자 삭제 후 목록에서 사라짐',lst2.length===0);
  e=await err(()=>as(null,"select fosej_board_file($1,$2)",[pid,fid]));ok('게시판: 삭제된 글 첨부 접근 불가',!!e);
  // visit stats

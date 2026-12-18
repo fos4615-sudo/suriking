@@ -5,7 +5,7 @@ const URL_=process.env.FOSEJ_BACKUP_URL||'https://oivbneiiklmqeigfihqb.supabase.
 const HOME=process.env.FOSEJ_BACKUP_HOME||os.homedir(), ROOT=path.join(HOME,'FOSEJ-Backup'), STATE=path.join(ROOT,'state'), LOGS=path.join(ROOT,'logs');
 const TOKEN_FILE=path.join(HOME,'.fosej-backup','token');
 // 상품 목록은 백업하지 않음(언제든 다시 만들 수 있음)
-const PK={profiles:'id',product_reviews:'id',board_posts:'id',redemptions:'id',app_settings:'key',signup_claims:'email_hash'};
+const PK={profiles:'id',product_reviews:'id',board_posts:'id',board_post_revisions:'id',redemptions:'id',app_settings:'key',signup_claims:'email_hash'};
 const now=new Date(), kst=new Date(now.getTime()+9*3600e3), ymd=kst.toISOString().slice(0,10), hm=kst.toISOString().slice(11,16).replace(':','');
 const mk=d=>fs.mkdirSync(d,{recursive:true,mode:0o700});
 const write=(f,s)=>{mk(path.dirname(f));fs.writeFileSync(f,s,{mode:0o600})};

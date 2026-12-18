@@ -323,6 +323,14 @@ create table if not exists public.board_files(
   id uuid primary key default gen_random_uuid(),
   post_id uuid not null references public.board_posts(id) on delete cascade,
   name text not null, size int not null, data bytea not null, created_at timestamptz not null default now());
+alter table public.board_posts add column if not exists edited_at timestamptz;
+alter table public.board_posts add column if not exists edited_by uuid;
+-- 게시글 수정 이력(수정 전 내용을 보관 · 공개하지 않음, 2026-12-18)
+create table if not exists public.board_post_revisions(
+  id bigserial primary key, post_id uuid not null references public.board_posts(id) on delete cascade,
+  title text not null, body text not null, edited_by uuid not null, edited_at timestamptz not null default now());
+alter table public.board_post_revisions enable row level security;
+revoke all on public.board_post_revisions from anon, authenticated;
 create table if not exists public.board_view_marks(mark text primary key, seen_at timestamptz not null default now());
 alter table public.board_posts enable row level security;
 alter table public.board_files enable row level security;
@@ -331,7 +339,7 @@ revoke all on public.board_posts, public.board_files, public.board_view_marks fr
 
 create or replace function public.fosej_board_list() returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'authorId', b.author_id, 'authorName', fosej_mask(p.name), 'title', b.title, 'body', b.body,
-    'date', b.created_at, 'views', b.views,
+    'date', b.created_at, 'edited', b.edited_at, 'views', b.views,
     'files', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'name', f.name, 'size', f.size) order by f.created_at, f.name) from board_files f where f.post_id = b.id), '[]'))
     order by b.created_at desc), '[]')
   from board_posts b join profiles p on p.id = b.author_id where b.removed_at is null $$;
@@ -377,6 +385,21 @@ begin
   update board_posts set removed_at = now(), removed_by = me.id where id = p_id;
   insert into audit_log(actor, action, target) values (me.id, '정보공유 게시글 삭제', p_id::text);
   return jsonb_build_object('ok', true);
+end $$;
+create or replace function public.fosej_board_edit(p_id uuid, p_title text, p_body text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me profiles := fosej_member(); b board_posts; t text := trim(coalesce(p_title,'')); bd text := trim(coalesce(p_body,''));
+begin
+  if char_length(t) not between 1 and 160 or char_length(bd) not between 1 and 30000 then perform fosej_fail('제목·본문의 길이를 확인해 주세요.'); end if;
+  select * into b from board_posts where id = p_id and removed_at is null for update;
+  if not found then perform fosej_fail('게시글을 찾을 수 없습니다.'); end if;
+  if b.author_id <> me.id and me.role <> 'owner' then perform fosej_fail('작성자 또는 최종 관리자만 수정할 수 있습니다.'); end if;
+  if b.title = t and b.body = bd then return jsonb_build_object('id', b.id, 'unchanged', true, 'edited', b.edited_at); end if;
+  if (select count(*) from board_post_revisions where edited_by = me.id and edited_at > now() - interval '1 minute') >= 10 then
+    perform fosej_fail('잠시 후 다시 수정해 주세요.'); end if;
+  insert into board_post_revisions(post_id, title, body, edited_by) values (b.id, b.title, b.body, me.id);
+  update board_posts set title = t, body = bd, edited_at = now(), edited_by = me.id where id = b.id;
+  insert into audit_log(actor, action, target) values (me.id, '정보공유 게시글 수정', b.id::text);
+  return jsonb_build_object('id', b.id, 'edited', now());
 end $$;
 
 -- 조회수: 같은 브라우저(또는 회원)가 30분 안에 다시 열면 세지 않음
@@ -516,6 +539,7 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.fosej_state(), public.fosej_reviews(text), public.fosej_ledger_proof(boolean), public.fosej_board_list(), public.fosej_board_view(uuid,text), public.fosej_board_file(uuid,uuid) to anon, authenticated;
 grant execute on function public.fosej_board_add(text,text,jsonb,uuid), public.fosej_board_remove(uuid) to authenticated;
+grant execute on function public.fosej_board_edit(uuid,text,text) to authenticated;
 grant execute on function public.fosej_track(text,text,text,text) to anon, authenticated;
 grant execute on function public.fosej_visit_stats(int) to authenticated;
 grant execute on function public.fosej_visit(text), public.fosej_attend(), public.fosej_add_review(text,int,text,uuid), public.fosej_remove_review(uuid), public.fosej_request_redemption(bigint,text),
@@ -571,6 +595,7 @@ begin
       'profiles', coalesce((select jsonb_agg(to_jsonb(p) order by p.created_at) from profiles p), '[]'),
       'product_reviews', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from product_reviews r), '[]'),
       'board_posts', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from board_posts b), '[]'),
+      'board_post_revisions', coalesce((select jsonb_agg(to_jsonb(v) order by v.id) from board_post_revisions v), '[]'),
       'redemptions', coalesce((select jsonb_agg(to_jsonb(d) order by d.requested_at) from redemptions d), '[]'),
       'app_settings', coalesce((select jsonb_agg(to_jsonb(s) order by s.key) from app_settings s where s.key <> 'backup'), '[]'),
       'signup_claims', coalesce((select jsonb_agg(to_jsonb(g) order by g.email_hash) from signup_claims g), '[]')),

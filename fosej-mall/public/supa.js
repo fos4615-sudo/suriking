@@ -68,6 +68,7 @@
     case 'ledger-proof':return await rpc('fosej_ledger_proof',{p_full:body.full===true});
     case 'board/posts':return await rpc('fosej_board_add',{p_title:body.title,p_body:body.body,p_files:body.files||[],p_request:body.requestId});
     case 'board/delete':return await rpc('fosej_board_remove',{p_id:body.id});
+    case 'board/edit':return await rpc('fosej_board_edit',{p_id:body.id,p_title:body.title,p_body:body.body});
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
     case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
