@@ -539,6 +539,7 @@ revoke execute on function public.fosej_make_owner(text) from public, anon, auth
 
 -- ---------- 매일 백업 (2026-12-18) ----------
 -- 관리자 노트북의 백업 프로그램만 호출. 백업 키 원문은 노트북에만 있고, DB에는 sha256 해시만 저장(app_settings 'backup').
+-- 상품 목록(products)은 언제든 다시 만들 수 있어 백업하지 않음(2026-12-18).
 -- p_cursor: {"chain":마지막 장부 번호, "audit":마지막 감사기록 번호, "hits":마지막 방문기록 번호, "filesSince":"첨부파일 기준 시각"}
 create or replace function public.fosej_backup_export(p_token text, p_cursor jsonb default '{}'::jsonb)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
@@ -571,7 +572,6 @@ begin
       'product_reviews', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from product_reviews r), '[]'),
       'board_posts', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from board_posts b), '[]'),
       'redemptions', coalesce((select jsonb_agg(to_jsonb(d) order by d.requested_at) from redemptions d), '[]'),
-      'products', coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from products x), '[]'),
       'app_settings', coalesce((select jsonb_agg(to_jsonb(s) order by s.key) from app_settings s where s.key <> 'backup'), '[]'),
       'signup_claims', coalesce((select jsonb_agg(to_jsonb(g) order by g.email_hash) from signup_claims g), '[]')),
     'counts', jsonb_build_object('transfers', (select count(*) from transfers), 'chain', (select coalesce(max(seq),0) from ledger_chain),
