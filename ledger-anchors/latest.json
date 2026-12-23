@@ -2,7 +2,7 @@
   "format": "FOSEJ-SUPABASE-CHAIN-1",
   "algorithm": "SHA-256",
   "site": "https://suriking.kr",
-  "anchoredAt": "2026-12-23T05:49:22+09:00",
+  "anchoredAt": "2026-12-24T05:37:27+09:00",
   "records": 16,
   "head": {
     "seq": 16,
@@ -10,5 +10,5 @@
   },
   "verified": true,
   "problem": null,
-  "proofGeneratedAt": "2026-12-22T20:49:21.846063+00:00"
+  "proofGeneratedAt": "2026-12-23T20:37:27.529563+00:00"
 }
