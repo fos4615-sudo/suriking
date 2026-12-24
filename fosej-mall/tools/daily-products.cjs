@@ -162,6 +162,8 @@ function toProduct(src, pick, ownerId) {
 
 async function main() {
   const config = readJSON(F.config, { apply: false });
+  // applyFrom(YYYY-MM-DD, 한국시간)보다 이른 날에는 점검만 한다
+  if (config.apply && config.applyFrom && day < config.applyFrom) { console.log(`실제 반영은 ${config.applyFrom}부터라 오늘은 점검만 합니다.`); config.apply = false; }
   const state = readJSON(F.state, null);
   if (!state || !Array.isArray(state.products)) throw new Error('상품 파일을 읽지 못함');
   const checkState = readJSON(F.check, {});
