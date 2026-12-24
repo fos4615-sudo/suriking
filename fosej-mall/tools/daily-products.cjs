@@ -112,9 +112,12 @@ async function linkCheck(products, checkState) {
     if (list.length >= 4 && goneN * 2 > list.length) for (const x of raw) if (x.result === 'gone') { x.result = 'unknown'; x.why = '같은 판매처 절반 넘게 없음으로 보여 판단 보류'; }
     for (let i = 0; i < list.length; i++) {
       const p = list[i], r = raw[i];
+      // streak = '없음'으로 확인된 서로 다른 날 수 (중간에 '정상'이 나오면 0으로). 같은 날 여러 번 돌려도 하루로 센다.
       const prev = checkState[p.id] || { streak: 0 };
-      const streak = r.result === 'gone' ? (prev.lastDay === day ? prev.streak : prev.streak + 1) : r.result === 'ok' ? 0 : prev.streak;
-      checkState[p.id] = { streak, last: r.result, why: r.why, lastDay: day };
+      let streak = prev.streak || 0, lastGoneDay = prev.lastGoneDay || '';
+      if (r.result === 'gone') { if (lastGoneDay !== day) { streak += 1; lastGoneDay = day; } }
+      else if (r.result === 'ok') { streak = 0; lastGoneDay = ''; }
+      checkState[p.id] = { streak, last: r.result, why: r.why, lastDay: day, lastGoneDay };
       results.push({ id: p.id, name: p.name, url: p.url, ...r, streak });
     }
   }));
