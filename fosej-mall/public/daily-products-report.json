@@ -1,25 +1,43 @@
 {
  "day": "2026-12-24",
- "ranAt": "2026-12-24T05:44:08.934Z",
+ "ranAt": "2026-12-24T05:49:50.772Z",
  "apply": false,
  "linkCheck": {
   "checked": 331,
-  "ok": 25,
-  "gone": 0,
-  "unknown": 246,
+  "ok": 80,
+  "gone": 3,
+  "unknown": 188,
   "skipped": 60,
   "byHost": [
-   {
-    "host": "www.musinsa.com",
-    "result": "skipped",
-    "why": "판매처 robots.txt가 자동 접속을 막음",
-    "count": 20
-   },
    {
     "host": "www.gsshop.com",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 11
+   },
+   {
+    "host": "www.yeogi.com",
+    "result": "ok",
+    "why": "",
+    "count": 9
+   },
+   {
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
+   },
+   {
+    "host": "www.kurly.com",
+    "result": "ok",
+    "why": "",
+    "count": 11
+   },
+   {
+    "host": "www.musinsa.com",
+    "result": "skipped",
+    "why": "판매처 robots.txt가 자동 접속을 막음",
+    "count": 20
    },
    {
     "host": "m.ssg.com",
@@ -28,22 +46,10 @@
     "count": 20
    },
    {
-    "host": "www.coupang.com",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 20
-   },
-   {
-    "host": "item.gmarket.co.kr",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 102
-   },
-   {
-    "host": "ohou.se",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 15
+    "host": "www.spacecloud.kr",
+    "result": "ok",
+    "why": "",
+    "count": 12
    },
    {
     "host": "www.oliveyoung.co.kr",
@@ -58,52 +64,46 @@
     "count": 20
    },
    {
-    "host": "www.yeogi.com",
+    "host": "www.coupang.com",
     "result": "unknown",
-    "why": "자동 접속 확인 화면",
-    "count": 9
-   },
-   {
-    "host": "nol.yanolja.com",
-    "result": "unknown",
-    "why": "자동 접속 확인 화면",
+    "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
    },
    {
     "host": "kmong.com",
-    "result": "unknown",
-    "why": "자동 접속 확인 화면",
+    "result": "ok",
+    "why": "",
     "count": 16
    },
    {
-    "host": "www.kurly.com",
+    "host": "nol.yanolja.com",
     "result": "ok",
     "why": "",
-    "count": 11
+    "count": 17
    },
    {
-    "host": "www.spacecloud.kr",
-    "result": "unknown",
-    "why": "자동 접속 확인 화면",
-    "count": 12
-   },
-   {
-    "host": "www.yes24.com",
-    "result": "ok",
-    "why": "",
-    "count": 14
-   },
-   {
-    "host": "www.yes24.com",
-    "result": "unknown",
-    "why": "자동 접속 확인 화면",
-    "count": 1
+    "host": "nol.yanolja.com",
+    "result": "gone",
+    "why": "페이지 문구: 판매가 종료",
+    "count": 3
    },
    {
     "host": "www.11st.co.kr",
     "result": "skipped",
     "why": "판매처 robots.txt가 자동 접속을 막음",
     "count": 20
+   },
+   {
+    "host": "www.yes24.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
+   },
+   {
+    "host": "item.gmarket.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 102
    }
   ],
   "skippedByHost": [
@@ -124,19 +124,27 @@
   "cap": 33,
   "halted": false,
   "removed": 0,
-  "goneList": [],
+  "goneList": [
+   {
+    "name": "［얼리버드］ 해리포터 호그와트 특별전 · 더서울라이티움",
+    "why": "페이지 문구: 판매가 종료",
+    "streak": 0
+   },
+   {
+    "name": "모네 서거 100주년 〈MONET 100: 시대를 읽는 감각의 계보〉 · 신세계본점 더 헤리티지",
+    "why": "페이지 문구: 판매가 종료",
+    "streak": 0
+   },
+   {
+    "name": "BEAVER ROCKS 2026 · SETEC",
+    "why": "페이지 문구: 판매가 종료",
+    "streak": 0
+   }
+  ],
   "unknownByHost": [
    {
     "host": "www.gsshop.com",
     "count": 11
-   },
-   {
-    "host": "www.coupang.com",
-    "count": 20
-   },
-   {
-    "host": "item.gmarket.co.kr",
-    "count": 102
    },
    {
     "host": "ohou.se",
@@ -151,24 +159,12 @@
     "count": 20
    },
    {
-    "host": "www.yeogi.com",
-    "count": 9
-   },
-   {
-    "host": "nol.yanolja.com",
+    "host": "www.coupang.com",
     "count": 20
    },
    {
-    "host": "kmong.com",
-    "count": 16
-   },
-   {
-    "host": "www.spacecloud.kr",
-    "count": 12
-   },
-   {
-    "host": "www.yes24.com",
-    "count": 1
+    "host": "item.gmarket.co.kr",
+    "count": 102
    }
   ]
  },
@@ -191,7 +187,7 @@
     "(신선집중) 국내산 돈후지(뒷다리살) 제육용 1kg+1kg /한돈 돼지고기 뒷다리살 볶음용",
     "(1+1) 온플러그 USB 스마트탭 개별스위치 2구 + USB 2포트 3m 안전 멀티탭",
     "비상교육 한끝 오투 개념유형/개념연산 선택구매",
-    "26FW 라쿤 혼방 펄 레이스 풀오버 1종"
+    "안성탕면10입 +너구리5입+짜파게티5입 (총 20봉)"
    ],
    "added": 0
   },
