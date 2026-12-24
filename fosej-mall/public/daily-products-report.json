@@ -1,12 +1,125 @@
 {
  "day": "2026-12-24",
- "ranAt": "2026-12-24T05:39:41.409Z",
+ "ranAt": "2026-12-24T05:44:08.934Z",
  "apply": false,
  "linkCheck": {
   "checked": 331,
   "ok": 25,
   "gone": 0,
-  "unknown": 306,
+  "unknown": 246,
+  "skipped": 60,
+  "byHost": [
+   {
+    "host": "www.musinsa.com",
+    "result": "skipped",
+    "why": "판매처 robots.txt가 자동 접속을 막음",
+    "count": 20
+   },
+   {
+    "host": "www.gsshop.com",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 11
+   },
+   {
+    "host": "m.ssg.com",
+    "result": "skipped",
+    "why": "판매처 robots.txt가 자동 접속을 막음",
+    "count": 20
+   },
+   {
+    "host": "www.coupang.com",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 20
+   },
+   {
+    "host": "item.gmarket.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 102
+   },
+   {
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
+   },
+   {
+    "host": "www.oliveyoung.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 20
+   },
+   {
+    "host": "itempage3.auction.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 20
+   },
+   {
+    "host": "www.yeogi.com",
+    "result": "unknown",
+    "why": "자동 접속 확인 화면",
+    "count": 9
+   },
+   {
+    "host": "nol.yanolja.com",
+    "result": "unknown",
+    "why": "자동 접속 확인 화면",
+    "count": 20
+   },
+   {
+    "host": "kmong.com",
+    "result": "unknown",
+    "why": "자동 접속 확인 화면",
+    "count": 16
+   },
+   {
+    "host": "www.kurly.com",
+    "result": "ok",
+    "why": "",
+    "count": 11
+   },
+   {
+    "host": "www.spacecloud.kr",
+    "result": "unknown",
+    "why": "자동 접속 확인 화면",
+    "count": 12
+   },
+   {
+    "host": "www.yes24.com",
+    "result": "ok",
+    "why": "",
+    "count": 14
+   },
+   {
+    "host": "www.yes24.com",
+    "result": "unknown",
+    "why": "자동 접속 확인 화면",
+    "count": 1
+   },
+   {
+    "host": "www.11st.co.kr",
+    "result": "skipped",
+    "why": "판매처 robots.txt가 자동 접속을 막음",
+    "count": 20
+   }
+  ],
+  "skippedByHost": [
+   {
+    "host": "www.musinsa.com",
+    "count": 20
+   },
+   {
+    "host": "m.ssg.com",
+    "count": 20
+   },
+   {
+    "host": "www.11st.co.kr",
+    "count": 20
+   }
+  ],
   "removeCandidates": 0,
   "cap": 33,
   "halted": false,
@@ -14,11 +127,11 @@
   "goneList": [],
   "unknownByHost": [
    {
-    "host": "www.coupang.com",
-    "count": 20
+    "host": "www.gsshop.com",
+    "count": 11
    },
    {
-    "host": "www.11st.co.kr",
+    "host": "www.coupang.com",
     "count": 20
    },
    {
@@ -26,36 +139,24 @@
     "count": 102
    },
    {
-    "host": "m.ssg.com",
-    "count": 20
-   },
-   {
-    "host": "www.musinsa.com",
-    "count": 20
+    "host": "ohou.se",
+    "count": 15
    },
    {
     "host": "www.oliveyoung.co.kr",
     "count": 20
    },
    {
-    "host": "ohou.se",
-    "count": 15
-   },
-   {
     "host": "itempage3.auction.co.kr",
-    "count": 20
-   },
-   {
-    "host": "www.gsshop.com",
-    "count": 11
-   },
-   {
-    "host": "nol.yanolja.com",
     "count": 20
    },
    {
     "host": "www.yeogi.com",
     "count": 9
+   },
+   {
+    "host": "nol.yanolja.com",
+    "count": 20
    },
    {
     "host": "kmong.com",
@@ -75,7 +176,7 @@
   {
    "name": "11번가",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (This operation was aborted)",
+   "reason": "접속 제한 또는 응답 오류 (robots.txt가 자동 접속을 막음)",
    "candidates": 0,
    "picks": [],
    "added": 0
@@ -84,11 +185,11 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 53,
+   "candidates": 54,
    "picks": [
     "(신선집중) 부스러기없이 깨끗한 백진미채 1kg 대용량",
-    "(1+1) 온플러그 USB 스마트탭 개별스위치 2구 + USB 2포트 3m 안전 멀티탭",
     "(신선집중) 국내산 돈후지(뒷다리살) 제육용 1kg+1kg /한돈 돼지고기 뒷다리살 볶음용",
+    "(1+1) 온플러그 USB 스마트탭 개별스위치 2구 + USB 2포트 3m 안전 멀티탭",
     "비상교육 한끝 오투 개념유형/개념연산 선택구매",
     "26FW 라쿤 혼방 펄 레이스 풀오버 1종"
    ],
@@ -96,16 +197,10 @@
   },
   {
    "name": "SSG.COM",
-   "status": "ok",
-   "reason": "",
-   "candidates": 59,
-   "picks": [
-    "아이더 남여공용 숏패딩 POP UNI 푸퍼 다운 자켓 Black DUW26581 Z1_P434445216",
-    "라코스테 [여성] 26FW 하프기장 핸드메이드 코트 BF606E-56N 166 (네이비)",
-    "조이그라이슨 룬 숄더백 라지 LW6AB6750_10",
-    "CP컴퍼니 씨피컴퍼니 26FW 블랙 가먼트다잉 크롬-R 고글 후드 덕 다운 자켓 21CMOW011A 005904G 999",
-    "바버 [26FW] 남여공용 블랙 OS Transport 구스다운 푸퍼 (URJU6F020BK)"
-   ],
+   "status": "unavailable",
+   "reason": "접속 제한 또는 응답 오류 (robots.txt가 자동 접속을 막음)",
+   "candidates": 0,
+   "picks": [],
    "added": 0
   },
   {
@@ -119,7 +214,7 @@
   {
    "name": "롯데ON",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (HTTP 403)",
+   "reason": "접속 제한 또는 응답 오류 (fetch failed)",
    "candidates": 0,
    "picks": [],
    "added": 0
