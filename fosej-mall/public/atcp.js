@@ -19,6 +19,7 @@ function atcpPage(){
   (typeof atcpFlowPanel==='function'?atcpFlowPanel():'')+
   (typeof atcpDemoPanel==='function'?atcpDemoPanel():'')+
   (typeof atcpBoardPanel==='function'?atcpBoardPanel():'')+
+  (typeof atcpTestLogPanel==='function'?atcpTestLogPanel():'')+
   '<section class="panel"><h2>판매처·AI 연동 (준비 중)</h2>'+
   '<p>판매처의 판매자 AI와 구매자의 AI가 ATCP에서 서명된 메시지로 거래하는 기능을 준비하고 있습니다. 아직 등록을 받지 않습니다.</p><ul>'+
     '<li><strong>판매처 등록에 필요한 것:</strong> 사업자등록번호, 통신판매업 신고번호, 판매자 AI의 공개키. 운영자가 확인한 뒤 승인합니다.</li>'+

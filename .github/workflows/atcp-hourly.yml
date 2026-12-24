@@ -1,0 +1,42 @@
+# 매시간 ATCP 가상 거래 시험을 돌리고 결과를 atcp-tests/log.json에 쌓습니다.
+# 실제 돈, 실제 PG, 개인정보는 쓰지 않습니다. 비밀 키도 쓰지 않습니다.
+name: ATCP 가상 거래 매시간 시험
+
+on:
+  schedule:
+    - cron: '21 * * * *'   # 매시간 21분 (한국시간도 21분)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atcp-hourly
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 가상 거래 시험
+        id: run
+        run: node atcp-sim/hourly.js atcp-tests
+
+      - name: 기록 커밋
+        run: |
+          set -euo pipefail
+          git config user.name "atcp-test-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add atcp-tests
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "ATCP 시험 기록 ${{ steps.run.outputs.at }} · 회차 ${{ steps.run.outputs.run }} · 실패 ${{ steps.run.outputs.failed }}건"
+          for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done
+
+      - name: 실패 알림
+        if: steps.run.outputs.failed != '0'
+        run: |
+          echo "::error::이번 회차에서 실패한 경우가 ${{ steps.run.outputs.failed }}건 있습니다. atcp-tests/log.json을 확인하세요."
+          exit 1

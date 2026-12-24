@@ -42,6 +42,15 @@
       <p class="footnote">돈을 보관하고 지급하는 것은 PG 에스크로이고, ATCP는 확인과 기록을 맡습니다.</p></section>`;
   };
 
+  // 쪽 번호: 현재 쪽 주변 최대 10개와 처음·이전·다음·끝
+  function pager(cur, pages, attr) {
+    if (pages <= 1) return '';
+    const first = Math.max(1, Math.min(cur - 4, pages - 9)), last = Math.min(pages, first + 9);
+    const btn = (n, label, aria, on) => `<button type="button" class="button${on ? ' primary' : ''}" ${attr}="${n}" aria-label="${aria}"${on ? ' aria-current="page"' : ''}>${label}</button>`;
+    const nums = []; for (let n = first; n <= last; n++) nums.push(btn(n, n, n + '쪽', n === cur));
+    return `<p style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0">${cur > 1 ? btn(1, '처음', '첫 쪽') + btn(cur - 1, '이전', '이전 쪽') : ''}${nums.join('')}${cur < pages ? btn(cur + 1, '다음', '다음 쪽') + btn(pages, '끝', '마지막 쪽 ' + pages) : ''}</p>`;
+  }
+
   // ---------- 거래 게시판 ----------
   const demoTrades = []; // 이 브라우저, 이 화면을 연 동안만. 저장하거나 보내지 않는다.
   let anchors = null, anchorsError = false, page = 1;
@@ -73,7 +82,7 @@
     const total = rows.length;
     const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((page - 1) * PER + i)}</td><td>${r.kind}</td><td>${esc(r.date)}</td><td>${esc(r.what)}</td><td>${esc(r.state)}</td><td style="font-family:monospace">${esc(String(r.hash).slice(0, 12))}</td></tr>`).join('')
       : `<tr><td colspan="6">${anchorsError ? '공개 장부를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '기록을 불러오고 있습니다.'}</td></tr>`;
-    const nav = pages > 1 ? `<p style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0">${Array.from({ length: pages }, (_, i) => `<button type="button" class="button${i + 1 === page ? ' primary' : ''}" data-atcp-board-page="${i + 1}" aria-label="${i + 1}쪽"${i + 1 === page ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}</p>` : '';
+    const nav = pager(page, pages, 'data-atcp-board-page');
     return `<div class="notice"><strong>실제 ATCP 거래는 아직 없습니다.</strong> 결제 기능은 사업자 요건과 PG 계약 뒤에 열립니다. 지금 게시판에는 실제로 남은 공개 장부 기록과, 이 브라우저에서 직접 해 본 시험용 체험만 보입니다.</div>
       <div class="table-wrap"><table><thead><tr><th>번호</th><th>구분</th><th>일시</th><th>내용</th><th>상태</th><th>해시</th></tr></thead><tbody aria-live="polite">${body}</tbody></table></div>${nav}
       <p class="footnote">시험용 행은 이 화면을 닫으면 사라지고, 다른 방문자에게 보이지 않습니다. 공개 장부 기록은 매일 00:13에 GitHub에 남는 해시입니다. <a href="#security">장부 검증 보기</a></p>`;
@@ -84,6 +93,39 @@
     queueMicrotask(loadAnchors);
     return `<section class="panel" id="atcp-board"><h2>ATCP 거래 게시판</h2><div id="atcp-board-body">${boardBody()}</div></section>`;
   };
+
+  // ---------- 매시간 AI 거래 시험 기록 ----------
+  let tlog = null, tlogError = false, tpage = 1;
+  function loadTestLog() {
+    if (tlog || tlogError) return;
+    fetch('/atcp-tests/log.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw Error(); return r.json(); })
+      .then(d => { tlog = d && Array.isArray(d.rows) ? d : { rows: [] }; renderTestLog(); })
+      .catch(() => { tlogError = true; renderTestLog(); });
+  }
+  function testLogBody() {
+    if (!tlog) return `<p>${tlogError ? '시험 기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' : '시험 기록을 불러오고 있습니다.'}</p>`;
+    const rows = tlog.rows, total = rows.length;
+    const pages = Math.max(1, Math.ceil(total / PER)); if (tpage > pages) tpage = pages;
+    const shown = rows.slice((tpage - 1) * PER, tpage * PER);
+    const fails = rows.filter(r => r.result === '실패').length;
+    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
+      : '<tr><td colspan="8">아직 시험 기록이 없습니다.</td></tr>';
+    const nav = pager(tpage, pages, 'data-atcp-test-page');
+    return `<p>마지막 시험: <strong>${esc(tlog.updatedAt || '-')}</strong> (한국시간) · 누적 ${esc(tlog.runs || 0)}회차 · 기록 ${total}줄 · 실패 ${fails}줄</p>
+      <div class="table-wrap"><table><thead><tr><th>번호</th><th>구분</th><th>시각</th><th>회차</th><th>경우</th><th>결과</th><th>발견한 문제</th><th>고친 내용</th></tr></thead><tbody>${body}</tbody></table></div>${nav}`;
+  }
+  function renderTestLog() { const el = document.getElementById('atcp-tests-body'); if (el) el.innerHTML = testLogBody(); }
+  window.atcpTestLogPanel = function () {
+    queueMicrotask(loadTestLog);
+    return `<section class="panel" id="atcp-tests"><h2>AI 거래 시험 기록 (매시간)</h2>
+      <p>매시간 21분에 구매자 AI와 판매자 AI의 가상 거래를 여러 경우로 돌려 보고 결과를 남깁니다. 모두 시험용 가상 거래이며 실제 돈과 개인정보는 쓰지 않습니다. 최신 기록이 위에 있고, 10줄씩 나눠 보여 줍니다.</p>
+      <div id="atcp-tests-body">${testLogBody()}</div></section>`;
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-atcp-test-page]');
+    if (!b || !document.getElementById('atcp-tests')) return;
+    tpage = Number(b.getAttribute('data-atcp-test-page')) || 1; renderTestLog();
+  });
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-atcp-board-page]');
