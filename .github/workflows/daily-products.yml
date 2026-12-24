@@ -1,0 +1,50 @@
+# 매일 오전 6시(한국시간) 쇼핑몰 상품 링크를 점검하고, 판매처별 공개 인기 목록에서 새 상품을 5개씩 찾습니다.
+# - 이틀 연속 "상품 없음"으로 확인된 링크만 내림 후보가 되고, 내린 상품은 removed-products.json에 보관합니다.
+# - 하루에 내릴 상품이 전체의 10%를 넘으면 아무것도 바꾸지 않고 멈춥니다.
+# - fosej-mall/daily-products.config.json 의 apply 가 false 이면 점검과 보고만 하고 상품은 바꾸지 않습니다.
+# - 로그인, 회원가입, 비밀 키는 쓰지 않습니다.
+name: 매일 상품 점검과 신규 등록
+
+on:
+  schedule:
+    - cron: '0 21 * * *'   # UTC 21:00 = 한국시간 오전 6시
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-products
+  cancel-in-progress: false
+
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 링크 점검과 새 상품 찾기
+        id: run
+        run: node fosej-mall/tools/daily-products.cjs
+
+      - name: 상품 데이터 다시 만들기 (실제 반영일 때만)
+        if: steps.run.outputs.apply == 'true' && steps.run.outputs.halted == 'false'
+        run: python3 -I fosej-mall/tools/build-supabase-products.py fosej-mall/public/static-state.json fosej-mall/supabase/products.sql
+
+      - name: 결과 커밋
+        run: |
+          set -euo pipefail
+          git config user.name "fosej-products-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fosej-mall/public/daily-products-report.json
+          git add fosej-mall/public/link-check-state.json fosej-mall/public/removed-products.json fosej-mall/public/static-state.json fosej-mall/supabase/products.sql 2>/dev/null || true
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "상품 점검 ${{ steps.run.outputs.day }} · 내림 ${{ steps.run.outputs.removed }} · 새 상품 ${{ steps.run.outputs.added }} · 반영 ${{ steps.run.outputs.apply }}"
+          for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done
+
+      - name: 멈춤 알림
+        if: steps.run.outputs.halted == 'true'
+        run: |
+          echo "::error::내릴 상품이 하루 기준(10%)을 넘어 아무것도 바꾸지 않았습니다. daily-products-report.json을 확인하세요."
+          exit 1

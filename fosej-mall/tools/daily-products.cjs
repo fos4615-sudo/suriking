@@ -1,0 +1,167 @@
+'use strict';
+// 매일 06시(한국시간) GitHub 자동 실행: 상품 링크 점검과 판매처별 신규 상품 등록.
+// - 상품 정보는 판매처의 공개 페이지에서만 가져온다. 가입·로그인·제휴 신청은 하지 않는다.
+// - 링크가 이틀 연속 "상품 없음·판매 종료"로 확인된 상품만 내린다. 삭제하지 않고 removed-products.json으로 옮긴다.
+// - 판매처가 접속을 막거나 응답이 없는 경우는 실패로 세지 않는다.
+// - 하루에 전체의 10%가 넘게 내려야 하면 아무것도 내리지 않고 멈춘 뒤 알린다.
+// - daily-products.config.json 의 apply 가 false 면 점검과 후보만 기록하고 상품 목록은 바꾸지 않는다.
+// 사용법: node fosej-mall/tools/daily-products.cjs
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { SOURCES, identity, parse } = require('../daily-catalog.cjs');
+
+const ROOT = path.join(__dirname, '..');
+const PUB = path.join(ROOT, 'public');
+const F = {
+  config: path.join(ROOT, 'daily-products.config.json'),
+  state: path.join(PUB, 'static-state.json'),
+  check: path.join(PUB, 'link-check-state.json'),
+  removed: path.join(PUB, 'removed-products.json'),
+  report: path.join(PUB, 'daily-products-report.json'),
+};
+const UA = 'FOSEJMallLinkCheck/1.0 (+https://suriking.kr/about/)';
+const PER_SOURCE = 5, REMOVE_CAP = 0.10, TIMEOUT = 15000, HOST_GAP = 1200;
+const GONE = ['존재하지 않는 상품', '존재하지 않거나', '판매가 종료', '판매종료된', '판매 종료된', '판매중지', '판매 중지', '삭제된 상품', '상품이 없습니다', '상품 정보가 없습니다', '페이지를 찾을 수 없', '요청하신 페이지를 찾을 수', '판매하지 않는 상품'];
+const BLOCK = ['captcha', 'access denied', 'robot', '비정상적인 접근', '보안 확인', '접속이 원활하지'];
+
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1) + '\n');
+const now = new Date();
+const day = new Date(now.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function get(url) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), TIMEOUT);
+  try {
+    const r = await fetch(url, { redirect: 'follow', signal: ac.signal, headers: { 'user-agent': UA, 'accept-language': 'ko-KR,ko;q=0.9' } });
+    const buf = Buffer.from(await r.arrayBuffer());
+    const head = buf.subarray(0, 8192).toString('latin1').toLowerCase();
+    const enc = head.includes('euc-kr') || /auction\.co\.kr/.test(r.url) ? 'euc-kr' : 'utf-8';
+    return { status: r.status, finalUrl: r.url, html: new TextDecoder(enc).decode(buf.subarray(0, 3000000)) };
+  } finally { clearTimeout(t); }
+}
+
+// 상품 한 개의 연결 상태: ok | gone | unknown
+async function checkLink(p) {
+  try {
+    const r = await get(p.url);
+    if (r.status === 404 || r.status === 410) return { result: 'gone', why: 'HTTP ' + r.status };
+    if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) return { result: 'unknown', why: 'HTTP ' + r.status + ' (접속 제한·오류)' };
+    const low = r.html.toLowerCase();
+    if (BLOCK.some(w => low.includes(w))) return { result: 'unknown', why: '자동 접속 확인 화면' };
+    const hit = GONE.find(w => r.html.includes(w));
+    if (hit) return { result: 'gone', why: '페이지 문구: ' + hit };
+    if (r.status >= 200 && r.status < 300) return { result: 'ok', why: '' };
+    return { result: 'unknown', why: 'HTTP ' + r.status };
+  } catch (e) { return { result: 'unknown', why: e.name === 'AbortError' ? '응답 없음' : '연결 오류' }; }
+}
+
+async function linkCheck(products, checkState) {
+  const byHost = new Map();
+  for (const p of products.filter(x => x.status === 'approved')) {
+    let h = ''; try { h = new URL(p.url).hostname; } catch { continue; }
+    if (!byHost.has(h)) byHost.set(h, []); byHost.get(h).push(p);
+  }
+  const results = [];
+  await Promise.all([...byHost.values()].map(async list => {
+    for (const p of list) {
+      const r = await checkLink(p);
+      const prev = checkState[p.id] || { streak: 0 };
+      const streak = r.result === 'gone' ? (prev.lastDay === day ? prev.streak : prev.streak + 1) : r.result === 'ok' ? 0 : prev.streak;
+      checkState[p.id] = { streak, last: r.result, why: r.why, lastDay: day };
+      results.push({ id: p.id, name: p.name, url: p.url, ...r, streak });
+      await sleep(HOST_GAP);
+    }
+  }));
+  return results;
+}
+
+async function collectNew(products) {
+  const seen = new Set(products.map(p => identity(p.url)));
+  const out = [];
+  for (const s of SOURCES) {
+    const row = { id: s.id, name: s.name, status: 'ok', reason: '', candidates: 0, picks: [] };
+    try {
+      const r = await get(s.url);
+      if (r.status !== 200) throw Error('HTTP ' + r.status);
+      const items = parse(s, r.html).filter(c => c.url && c.name && !seen.has(identity(c.url)));
+      row.candidates = items.length;
+      for (const c of items.sort((a, b) => (a.rank || 999) - (b.rank || 999)).slice(0, PER_SOURCE)) {
+        seen.add(identity(c.url));
+        row.picks.push({ name: String(c.name).slice(0, 200), url: c.url, image: /^https:\/\//.test(c.image || '') ? c.image : '', rank: c.rank || null, price: c.price || null });
+      }
+      if (!items.length) { row.status = 'unavailable'; row.reason = '공개 목록에서 새 상품을 찾지 못함'; }
+    } catch (e) { row.status = 'unavailable'; row.reason = '접속 제한 또는 응답 오류 (' + (e.message || e.name) + ')'; }
+    out.push(row);
+    await sleep(HOST_GAP);
+  }
+  return out;
+}
+
+function toProduct(src, pick, ownerId) {
+  const at = now.toISOString();
+  return {
+    id: crypto.createHash('sha256').update(pick.url).digest('hex').slice(0, 32),
+    name: pick.name, category: `${src.name} · 인기 목록`, hubDomain: 'goods', url: pick.url,
+    images: pick.image ? [pick.image] : [], status: 'approved', ownerId, created: at, revision: 1, reviewedAt: '', reviewNote: '',
+    apiVerification: null,
+    autoImport: { day, source: src.id, sourceUrl: (SOURCES.find(s => s.id === src.id) || {}).url, rank: pick.rank, checkedAt: at },
+    sellingPrice: pick.price, priceLabel: null, priceRecordedAt: pick.price ? at : null,
+    description: `${day} ${src.name} 공개 베스트 목록 ${pick.rank || ''}번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.`.replace('  ', ' ')
+  };
+}
+
+async function main() {
+  const config = readJSON(F.config, { apply: false });
+  const state = readJSON(F.state, null);
+  if (!state || !Array.isArray(state.products)) throw new Error('상품 파일을 읽지 못함');
+  const checkState = readJSON(F.check, {});
+  const removedFile = readJSON(F.removed, { products: [] });
+  const products = state.products;
+  const total = products.filter(p => p.status === 'approved').length;
+
+  const links = await linkCheck(products, checkState);
+  const candidates = links.filter(r => r.streak >= 2);
+  const cap = Math.floor(total * REMOVE_CAP);
+  const halted = candidates.length > cap;
+  const sources = await collectNew(products);
+
+  let removed = [], added = [];
+  if (config.apply && !halted && candidates.length) {
+    const ids = new Set(candidates.map(c => c.id));
+    removed = products.filter(p => ids.has(p.id));
+    state.products = products.filter(p => !ids.has(p.id));
+    removedFile.products = removed.map(p => ({ ...p, removedAt: now.toISOString(), removedReason: (links.find(l => l.id === p.id) || {}).why })).concat(removedFile.products || []);
+    for (const id of ids) delete checkState[id];
+  }
+  if (config.apply) {
+    const ownerId = (products.find(p => p.ownerId) || {}).ownerId || '';
+    const fresh = [];
+    for (const s of sources) for (const pk of s.picks) fresh.push(toProduct(s, pk, ownerId));
+    const have = new Set(state.products.map(p => p.id));
+    added = fresh.filter(p => !have.has(p.id));
+    state.products = added.concat(state.products); // 새 상품을 맨 앞에
+    if (state.summary) state.summary.productCount = state.products.length;
+    if (state.preview) state.preview.productsRefreshedAt = day;
+  }
+
+  const report = {
+    day, ranAt: now.toISOString(), apply: !!config.apply,
+    linkCheck: { checked: links.length, ok: links.filter(r => r.result === 'ok').length, gone: links.filter(r => r.result === 'gone').length,
+      unknown: links.filter(r => r.result === 'unknown').length, removeCandidates: candidates.length, cap, halted, removed: removed.length,
+      goneList: links.filter(r => r.result === 'gone').map(r => ({ name: r.name, why: r.why, streak: r.streak })).slice(0, 200),
+      unknownByHost: Object.entries(links.filter(r => r.result === 'unknown').reduce((a, r) => { const h = new URL(r.url).hostname; a[h] = (a[h] || 0) + 1; return a; }, {})).map(([host, count]) => ({ host, count })) },
+    sources: sources.map(s => ({ name: s.name, status: s.status, reason: s.reason, candidates: s.candidates, picks: s.picks.map(p => p.name), added: config.apply ? s.picks.length : 0 })),
+    added: added.length, productCount: state.products.length
+  };
+  writeJSON(F.check, checkState);
+  writeJSON(F.report, report);
+  if (config.apply) { writeJSON(F.state, state); writeJSON(F.removed, removedFile); }
+
+  console.log(`${day} · ${config.apply ? '반영' : '점검만'} · 링크 ${report.linkCheck.checked}개 (정상 ${report.linkCheck.ok}, 없음 ${report.linkCheck.gone}, 확인불가 ${report.linkCheck.unknown}) · 내릴 후보 ${candidates.length}/${cap} · 내림 ${removed.length} · 새 상품 ${added.length}`);
+  for (const s of report.sources) console.log(` - ${s.name}: ${s.status} ${s.reason} 후보 ${s.candidates}, 고른 상품 ${s.picks.length}`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `halted=${halted}\napply=${!!config.apply}\nremoved=${removed.length}\nadded=${added.length}\nday=${day}\n`);
+  if (halted) console.log(`::error::내릴 후보 ${candidates.length}개가 하루 상한 ${cap}개(10%)를 넘어 아무것도 내리지 않고 멈췄습니다.`);
+}
+main().catch(e => { console.error(e); process.exit(1); });

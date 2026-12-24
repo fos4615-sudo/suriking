@@ -108,17 +108,17 @@
     const pages = Math.max(1, Math.ceil(total / PER)); if (tpage > pages) tpage = pages;
     const shown = rows.slice((tpage - 1) * PER, tpage * PER);
     const fails = rows.filter(r => r.result === '실패').length;
-    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
+    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.product ? esc(r.product) + (r.price ? ' · ' + Number(r.price).toLocaleString('ko-KR') + '원' : '') : '-'}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
       : '<tr><td colspan="8">아직 시험 기록이 없습니다.</td></tr>';
     const nav = pager(tpage, pages, 'data-atcp-test-page');
     return `<p>마지막 시험: <strong>${esc(tlog.updatedAt || '-')}</strong> (한국시간) · 누적 ${esc(tlog.runs || 0)}회차 · 기록 ${total}줄 · 실패 ${fails}줄</p>
-      <div class="table-wrap"><table><thead><tr><th>번호</th><th>구분</th><th>시각</th><th>회차</th><th>경우</th><th>결과</th><th>발견한 문제</th><th>고친 내용</th></tr></thead><tbody>${body}</tbody></table></div>${nav}`;
+      <div class="table-wrap"><table><thead><tr><th>번호</th><th>구분</th><th>시각</th><th>회차</th><th>경우</th><th>주문 상품</th><th>결과</th><th>발견한 문제</th><th>고친 내용</th></tr></thead><tbody>${body}</tbody></table></div>${nav}`;
   }
   function renderTestLog() { const el = document.getElementById('atcp-tests-body'); if (el) el.innerHTML = testLogBody(); }
   window.atcpTestLogPanel = function () {
     queueMicrotask(loadTestLog);
     return `<section class="panel" id="atcp-tests"><h2>AI 거래 시험 기록 (매시간)</h2>
-      <p>매시간 21분에 구매자 AI와 판매자 AI의 가상 거래를 여러 경우로 돌려 보고 결과를 남깁니다. 모두 시험용 가상 거래이며 실제 돈과 개인정보는 쓰지 않습니다. 최신 기록이 위에 있고, 10줄씩 나눠 보여 줍니다.</p>
+      <p>매시간 21분에 구매자 AI와 판매자 AI의 가상 거래를 여러 경우로 돌려 보고 결과를 남깁니다. 주문 상품은 쇼핑몰에 등록된 상품에서 고르고, 매일 새로 들어온 상품을 먼저 씁니다. 모두 시험용 가상 거래이며 실제 돈과 개인정보는 쓰지 않습니다. 최신 기록이 위에 있고, 10줄씩 나눠 보여 줍니다.</p>
       <div id="atcp-tests-body">${testLogBody()}</div></section>`;
   };
   document.addEventListener('click', (e) => {

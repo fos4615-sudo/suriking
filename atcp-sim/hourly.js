@@ -10,11 +10,23 @@ const { Agent } = require('./src/agent');
 
 const OUT = path.resolve(process.argv[2] || path.join(__dirname, '..', 'atcp-tests'));
 const KEEP = 2000, PER_RUN = 8;
+const STATE = path.resolve(process.argv[3] || path.join(__dirname, '..', 'fosej-mall', 'public', 'static-state.json'));
+
+// 쇼핑몰에 등록된 상품 가운데 가격이 있는 것. 매일 새로 들어온 상품(autoImport)을 먼저 쓴다.
+function loadProducts() {
+  try {
+    const st = JSON.parse(fs.readFileSync(STATE, 'utf8'));
+    const all = (st.products || []).filter(p => p && p.status === 'approved' && !p.soldOut && Number(p.sellingPrice) >= 1000 && Number(p.sellingPrice) <= 500000)
+      .map(p => ({ id: p.id, name: String(p.name || '').slice(0, 60), price: Math.round(Number(p.sellingPrice)), fresh: !!p.autoImport }));
+    const fresh = all.filter(p => p.fresh);
+    return { fresh, all };
+  } catch { return { fresh: [], all: [] }; }
+}
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const kst = (d) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 
-function world(r, opts = {}) {
+function world(r, opts = {}, product = null) {
   const T0 = 1798070400;
   const pg = new MockPG(); const carrier = new MockCarrier();
   const hub = new Hub({ pg, carrier });
@@ -24,12 +36,14 @@ function world(r, opts = {}) {
   sAI.id = hub.addAgent({ ownerId: seller.id, role: 'seller', publicKey: sAI.publicKey, now: T0 }).id;
   const buyer = hub.registerBuyer({ name: '시험 구매자', identityVerified: true, now: T0 });
   bAI.id = hub.addAgent({ ownerId: buyer.id, role: 'buyer', publicKey: bAI.publicKey, now: T0 }).id;
-  const maxPerOrder = 10000 * (2 + Math.floor(r() * 8));
+  // 상품이 있으면 그 가격이 한도 안에 들도록 위임장을 만든다
+  const maxPerOrder = product ? 10000 * (Math.ceil(product.price / 10000) + 1 + Math.floor(r() * 3)) : 10000 * (2 + Math.floor(r() * 8));
   const mandate = hub.createMandate({ buyerId: buyer.id, agentId: bAI.id, maxPerOrder, monthlyLimit: maxPerOrder * 2, allowedSellers: [seller.id],
     categories: ['생활용품'], expiresAt: T0 + 30 * DAY, autoConfirm: { enabled: true, coolOffSec: opts.coolOff || 0 }, now: T0 });
-  const amount = 1000 * (1 + Math.floor(r() * (maxPerOrder / 1000 - 1)));
-  const w = { T0, hub, pg, carrier, sAI, bAI, seller, buyer, mandate, amount, t: T0 + 100 };
-  w.order = (amt = amount, t = w.t) => hub.handle(bAI.msg('ORDER', { sellerId: seller.id, mandateId: mandate.id, item: '시험 상품', category: '생활용품', amount: amt }, t), t);
+  const amount = product ? product.price : 1000 * (1 + Math.floor(r() * (maxPerOrder / 1000 - 1)));
+  const item = product ? product.name : '시험 상품';
+  const w = { T0, hub, pg, carrier, sAI, bAI, seller, buyer, mandate, amount, product, t: T0 + 100 };
+  w.order = (amt = amount, t = w.t) => hub.handle(bAI.msg('ORDER', { sellerId: seller.id, mandateId: mandate.id, item, productId: product ? product.id : undefined, category: '생활용품', amount: amt }, t), t);
   w.s = (type, f, t) => hub.handle(sAI.msg(type, f, t), t);
   w.b = (type, f, t) => hub.handle(bAI.msg(type, f, t), t);
   return w;
@@ -138,12 +152,16 @@ function main() {
   // 이번 회차: 정상 거래는 꼭 넣고, 나머지는 겹치지 않게 무작위로
   const pick = ['normal', ...keys.filter(k => k !== 'normal').sort(() => r() - 0.5).slice(0, PER_RUN - 1)];
   const run = (log.runs || 0) + 1, at = kst(now), rows = [];
+  const { fresh, all } = loadProducts();
   for (const k of pick) {
     const [label, fn, opts] = CASES[k];
+    // 새로 등록된 상품을 4번 중 3번꼴로, 나머지는 기존 등록 상품에서 고른다
+    const pool = fresh.length && (r() < 0.75 || !all.length) ? fresh : all;
+    const product = pool.length ? pool[Math.floor(r() * pool.length)] : null;
     let result = '통과', problem = '';
-    try { const w = world(r, opts); fn(w, r); invariants(w); }
+    try { const w = world(r, opts, product); fn(w, r); invariants(w); }
     catch (e) { result = '실패'; problem = String(e.message || e).slice(0, 200); }
-    rows.push({ at, run, case: label, result, problem, fix: '', kind: '시험용 가상 거래' });
+    rows.push({ at, run, case: label, product: product ? product.name : '', price: product ? product.price : null, result, problem, fix: '', kind: '시험용 가상 거래' });
   }
   log.runs = run; log.updatedAt = at; log.seed = seed;
   log.rows = rows.reverse().concat(log.rows || []).slice(0, KEEP);
