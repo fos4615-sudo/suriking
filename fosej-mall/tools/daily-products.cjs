@@ -23,7 +23,9 @@ const F = {
 const UA = 'FOSEJMallLinkCheck/1.0 (+https://suriking.kr/about/)';
 const PER_SOURCE = 5, REMOVE_CAP = 0.10, TIMEOUT = 15000, HOST_GAP = 1200;
 const GONE = ['존재하지 않는 상품', '존재하지 않거나', '판매가 종료', '판매종료된', '판매 종료된', '판매중지', '판매 중지', '삭제된 상품', '상품이 없습니다', '상품 정보가 없습니다', '페이지를 찾을 수 없', '요청하신 페이지를 찾을 수', '판매하지 않는 상품'];
-const BLOCK = ['captcha', 'access denied', 'robot', '비정상적인 접근', '보안 확인', '접속이 원활하지'];
+const BLOCK = ['captcha', 'access denied', 'are you a robot', 'not a robot', 'verify you are human', 'cf-challenge', '로봇이 아닙니다', '비정상적인 접근', '보안 확인', '접속이 원활하지'];
+// 화면에 보이는 글자만 남긴다 (스크립트·스타일·태그 제거) — 스크립트 속 문구로 잘못 판단하지 않도록
+const visibleText = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJSON = (f, v) => fs.writeFileSync(f, JSON.stringify(v, null, 1) + '\n');
@@ -86,9 +88,9 @@ async function checkLink(p) {
     const r = await get(p.url);
     if (r.status === 404 || r.status === 410) return { result: 'gone', why: 'HTTP ' + r.status };
     if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) return { result: 'unknown', why: 'HTTP ' + r.status + ' (접속 제한·오류)' };
-    const low = r.html.toLowerCase();
+    const text = visibleText(r.html); const low = text.toLowerCase();
     if (BLOCK.some(w => low.includes(w))) return { result: 'unknown', why: '자동 접속 확인 화면' };
-    const hit = GONE.find(w => r.html.includes(w));
+    const hit = GONE.find(w => text.includes(w));
     if (hit) return { result: 'gone', why: '페이지 문구: ' + hit };
     if (r.status >= 200 && r.status < 300) return { result: 'ok', why: '' };
     return { result: 'unknown', why: 'HTTP ' + r.status };
@@ -103,13 +105,17 @@ async function linkCheck(products, checkState) {
   }
   const results = [];
   await Promise.all([...byHost.values()].map(async list => {
-    for (const p of list) {
-      const r = await checkLink(p);
+    const raw = [];
+    for (const p of list) { raw.push(await checkLink(p)); await sleep(HOST_GAP); }
+    // 같은 판매처 상품의 절반 넘게 '없음'이면 판매처 화면이 바뀐 것으로 보고 이날은 판단하지 않는다
+    const goneN = raw.filter(x => x.result === 'gone').length;
+    if (list.length >= 4 && goneN * 2 > list.length) for (const x of raw) if (x.result === 'gone') { x.result = 'unknown'; x.why = '같은 판매처 절반 넘게 없음으로 보여 판단 보류'; }
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i], r = raw[i];
       const prev = checkState[p.id] || { streak: 0 };
       const streak = r.result === 'gone' ? (prev.lastDay === day ? prev.streak : prev.streak + 1) : r.result === 'ok' ? 0 : prev.streak;
       checkState[p.id] = { streak, last: r.result, why: r.why, lastDay: day };
       results.push({ id: p.id, name: p.name, url: p.url, ...r, streak });
-      await sleep(HOST_GAP);
     }
   }));
   return results;
