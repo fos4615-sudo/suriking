@@ -53,7 +53,13 @@
   const steps = () => COMMON.concat(ENDINGS[st.scenario]);
 
   function reset(scenario) { st = { scenario: scenario || st.scenario, step: 0, rows: [], done: false, prev: '0'.repeat(16) }; }
-  function next() { const s = steps(); if (st.step < s.length) { s[st.step](); st.step++; } st.done = st.step >= s.length; }
+  function next() {
+    const s = steps(); if (st.step < s.length) { s[st.step](); st.step++; } st.done = st.step >= s.length;
+    if (st.done && !st.recorded && typeof window.atcpRecordDemoTrade === 'function') {
+      st.recorded = true; // 끝난 체험은 아래 게시판에 시험용으로 한 줄 남긴다(이 브라우저 안에서만)
+      window.atcpRecordDemoTrade({ scenario: SCENARIOS[st.scenario], result: st.rows[st.rows.length - 1].state, hash: st.prev });
+    }
+  }
 
   function body() {
     const s = steps();
@@ -77,7 +83,7 @@
 
   window.atcpDemoPanel = function () {
     reset('normal');
-    return `<section class="panel" id="atcp-demo"><h2>가상 거래 체험 (시험용)</h2><p>구매자 AI와 판매자 AI가 ATCP에서 거래하는 과정을 가상으로 따라가 봅니다.</p><div id="atcp-demo-body">${body()}</div></section>`;
+    return `<section class="panel" id="atcp-demo"><h2>가상 거래 체험 (시험용)</h2><p>구매자 AI와 판매자 AI가 ATCP에서 거래하는 과정을 가상으로 따라가 봅니다. 끝까지 보면 아래 거래 게시판에 시험용으로 한 줄 남습니다.</p><div id="atcp-demo-body">${body()}</div></section>`;
   };
 
   document.addEventListener('click', (e) => {
