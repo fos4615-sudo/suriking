@@ -1,6 +1,6 @@
 {
- "day": "2026-12-24",
- "ranAt": "2026-12-24T05:49:50.772Z",
+ "day": "2026-12-25",
+ "ranAt": "2026-12-24T22:56:05.866Z",
  "apply": false,
  "linkCheck": {
   "checked": 331,
@@ -22,16 +22,16 @@
     "count": 9
    },
    {
-    "host": "ohou.se",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 15
-   },
-   {
     "host": "www.kurly.com",
     "result": "ok",
     "why": "",
     "count": 11
+   },
+   {
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
    },
    {
     "host": "www.musinsa.com",
@@ -44,12 +44,6 @@
     "result": "skipped",
     "why": "판매처 robots.txt가 자동 접속을 막음",
     "count": 20
-   },
-   {
-    "host": "www.spacecloud.kr",
-    "result": "ok",
-    "why": "",
-    "count": 12
    },
    {
     "host": "www.oliveyoung.co.kr",
@@ -74,6 +68,12 @@
     "result": "ok",
     "why": "",
     "count": 16
+   },
+   {
+    "host": "www.spacecloud.kr",
+    "result": "ok",
+    "why": "",
+    "count": 12
    },
    {
     "host": "nol.yanolja.com",
@@ -128,17 +128,17 @@
    {
     "name": "［얼리버드］ 해리포터 호그와트 특별전 · 더서울라이티움",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 0
+    "streak": 1
    },
    {
     "name": "모네 서거 100주년 〈MONET 100: 시대를 읽는 감각의 계보〉 · 신세계본점 더 헤리티지",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 0
+    "streak": 1
    },
    {
     "name": "BEAVER ROCKS 2026 · SETEC",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 0
+    "streak": 1
    }
   ],
   "unknownByHost": [
@@ -181,13 +181,13 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 54,
+   "candidates": 55,
    "picks": [
-    "(신선집중) 부스러기없이 깨끗한 백진미채 1kg 대용량",
+    "카누 라떼 24T 2개 골라담기 /말차 바닐라 돌체 티라미수 밀크티 쇼콜라 오렌지",
+    "삼양 쇠고기면 20입 (5입 x 4개) /멀티팩",
+    "연육 85% 밀가루 없는 모듬 국대 어묵탕 230g X 5팩 (총 4종 어묵5팩+소스5팩)",
     "(신선집중) 국내산 돈후지(뒷다리살) 제육용 1kg+1kg /한돈 돼지고기 뒷다리살 볶음용",
-    "(1+1) 온플러그 USB 스마트탭 개별스위치 2구 + USB 2포트 3m 안전 멀티탭",
-    "비상교육 한끝 오투 개념유형/개념연산 선택구매",
-    "안성탕면10입 +너구리5입+짜파게티5입 (총 20봉)"
+    "(10켤레) 푸마 70%+15% 할인 크레오라 향균양말 스포츠양말 2세트 1000원 중복 추가할인"
    ],
    "added": 0
   },
