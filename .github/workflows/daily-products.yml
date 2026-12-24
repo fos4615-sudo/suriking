@@ -37,8 +37,9 @@ jobs:
           set -euo pipefail
           git config user.name "fosej-products-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add fosej-mall/public/daily-products-report.json
-          git add fosej-mall/public/link-check-state.json fosej-mall/public/removed-products.json fosej-mall/public/static-state.json fosej-mall/supabase/products.sql 2>/dev/null || true
+          for f in fosej-mall/public/daily-products-report.json fosej-mall/public/link-check-state.json fosej-mall/public/removed-products.json fosej-mall/public/static-state.json fosej-mall/supabase/products.sql; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "상품 점검 ${{ steps.run.outputs.day }} · 내림 ${{ steps.run.outputs.removed }} · 새 상품 ${{ steps.run.outputs.added }} · 반영 ${{ steps.run.outputs.apply }}"
           for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done

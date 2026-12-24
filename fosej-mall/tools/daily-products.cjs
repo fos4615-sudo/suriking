@@ -42,9 +42,47 @@ async function get(url) {
   } finally { clearTimeout(t); }
 }
 
-// 상품 한 개의 연결 상태: ok | gone | unknown
+// robots.txt: 판매처가 자동 접속을 막은 경로는 열지 않는다 (이 점검기 이름 또는 * 규칙).
+const robotsCache = new Map();
+async function robotsRules(origin) {
+  if (robotsCache.has(origin)) return robotsCache.get(origin);
+  let rules = null; // null = 읽지 못함 → 열지 않음
+  try {
+    const r = await get(origin + '/robots.txt');
+    if (r.status >= 400 && r.status < 500) rules = [];          // robots.txt 없음 = 제한 없음
+    else if (r.status === 200) {
+      const groups = []; let cur = null, lastUA = false;
+      for (const raw of r.html.split(/\r?\n/)) {
+        const line = raw.replace(/#.*/, '').trim(); const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i); if (!m) continue;
+        const k = m[1].toLowerCase(), v = m[2].trim();
+        if (k === 'user-agent') { if (!lastUA) { cur = { agents: [], rules: [] }; groups.push(cur); } cur.agents.push(v.toLowerCase()); lastUA = true; }
+        else { lastUA = false; if (cur && (k === 'allow' || k === 'disallow')) cur.rules.push({ allow: k === 'allow', path: v }); }
+      }
+      const mine = groups.filter(g => g.agents.some(a => a !== '*' && 'fosejmalllinkcheck'.startsWith(a)));
+      rules = (mine.length ? mine : groups.filter(g => g.agents.includes('*'))).flatMap(g => g.rules);
+    }
+  } catch { rules = null; }
+  robotsCache.set(origin, rules);
+  return rules;
+}
+function pathMatch(pattern, p) {
+  if (!pattern) return -1;
+  const end = pattern.endsWith('$'); const body = end ? pattern.slice(0, -1) : pattern;
+  const re = new RegExp('^' + body.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (end ? '$' : ''));
+  return re.test(p) ? body.length : -1;
+}
+async function robotsAllowed(url) {
+  const u = new URL(url); const rules = await robotsRules(u.origin);
+  if (rules === null) return false;
+  const p = u.pathname + u.search; let best = -1, allow = true;
+  for (const r of rules) { const n = pathMatch(r.path, p); if (n > best || (n === best && n >= 0 && r.allow)) { best = n; allow = r.allow || r.path === ''; } }
+  return allow;
+}
+
+// 상품 한 개의 연결 상태: ok | gone | unknown | skipped
 async function checkLink(p) {
   try {
+    if (!(await robotsAllowed(p.url))) return { result: 'skipped', why: '판매처 robots.txt가 자동 접속을 막음' };
     const r = await get(p.url);
     if (r.status === 404 || r.status === 410) return { result: 'gone', why: 'HTTP ' + r.status };
     if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) return { result: 'unknown', why: 'HTTP ' + r.status + ' (접속 제한·오류)' };
@@ -83,6 +121,7 @@ async function collectNew(products) {
   for (const s of SOURCES) {
     const row = { id: s.id, name: s.name, status: 'ok', reason: '', candidates: 0, picks: [] };
     try {
+      if (!(await robotsAllowed(s.url))) throw Error('robots.txt가 자동 접속을 막음');
       const r = await get(s.url);
       if (r.status !== 200) throw Error('HTTP ' + r.status);
       const items = parse(s, r.html).filter(c => c.url && c.name && !seen.has(identity(c.url)));
@@ -149,7 +188,11 @@ async function main() {
   const report = {
     day, ranAt: now.toISOString(), apply: !!config.apply,
     linkCheck: { checked: links.length, ok: links.filter(r => r.result === 'ok').length, gone: links.filter(r => r.result === 'gone').length,
-      unknown: links.filter(r => r.result === 'unknown').length, removeCandidates: candidates.length, cap, halted, removed: removed.length,
+      unknown: links.filter(r => r.result === 'unknown').length,
+      skipped: links.filter(r => r.result === 'skipped').length,
+      byHost: Object.values(links.reduce((a, r) => { const h = new URL(r.url).hostname; const k = h + '|' + r.result + '|' + r.why; a[k] = a[k] || { host: h, result: r.result, why: r.why, count: 0 }; a[k].count++; return a; }, {})),
+      skippedByHost: Object.entries(links.filter(r => r.result === 'skipped').reduce((a, r) => { const h = new URL(r.url).hostname; a[h] = (a[h] || 0) + 1; return a; }, {})).map(([host, count]) => ({ host, count })),
+      removeCandidates: candidates.length, cap, halted, removed: removed.length,
       goneList: links.filter(r => r.result === 'gone').map(r => ({ name: r.name, why: r.why, streak: r.streak })).slice(0, 200),
       unknownByHost: Object.entries(links.filter(r => r.result === 'unknown').reduce((a, r) => { const h = new URL(r.url).hostname; a[h] = (a[h] || 0) + 1; return a; }, {})).map(([host, count]) => ({ host, count })) },
     sources: sources.map(s => ({ name: s.name, status: s.status, reason: s.reason, candidates: s.candidates, picks: s.picks.map(p => p.name), added: config.apply ? s.picks.length : 0 })),
@@ -159,7 +202,7 @@ async function main() {
   writeJSON(F.report, report);
   if (config.apply) { writeJSON(F.state, state); writeJSON(F.removed, removedFile); }
 
-  console.log(`${day} · ${config.apply ? '반영' : '점검만'} · 링크 ${report.linkCheck.checked}개 (정상 ${report.linkCheck.ok}, 없음 ${report.linkCheck.gone}, 확인불가 ${report.linkCheck.unknown}) · 내릴 후보 ${candidates.length}/${cap} · 내림 ${removed.length} · 새 상품 ${added.length}`);
+  console.log(`${day} · ${config.apply ? '반영' : '점검만'} · 링크 ${report.linkCheck.checked}개 (정상 ${report.linkCheck.ok}, 없음 ${report.linkCheck.gone}, 확인불가 ${report.linkCheck.unknown}, robots로 건너뜀 ${report.linkCheck.skipped}) · 내릴 후보 ${candidates.length}/${cap} · 내림 ${removed.length} · 새 상품 ${added.length}`);
   for (const s of report.sources) console.log(` - ${s.name}: ${s.status} ${s.reason} 후보 ${s.candidates}, 고른 상품 ${s.picks.length}`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `halted=${halted}\napply=${!!config.apply}\nremoved=${removed.length}\nadded=${added.length}\nday=${day}\n`);
   if (halted) console.log(`::error::내릴 후보 ${candidates.length}개가 하루 상한 ${cap}개(10%)를 넘어 아무것도 내리지 않고 멈췄습니다.`);
