@@ -1,12 +1,12 @@
 {
  "name": "포스이제이몰 FOSEJ Mall 상품 목록 (AI 에이전트용)",
- "generatedAt": "2026-12-25T23:16:00.656Z",
+ "generatedAt": "2026-12-25T23:23:28.066Z",
  "count": 333,
  "notes": [
   "다른 판매처의 상품을 소개하는 목록입니다. 구매·결제·배송은 url의 원래 판매처에서 합니다.",
   "price는 priceRecordedAt 시점의 참고 가격입니다. 실제 가격·재고·배송비는 판매처에서 확인해야 합니다.",
   "linkCheck.result: ok(연결됨), unknown(판매처가 자동 접속을 막아 확인 못 함), skipped(판매처 robots.txt가 자동 접속을 막음).",
-  "ATCP 안심거래로 이 상품을 거래하는 기능은 시험 운영 중이며 실제 주문을 받지 않습니다. 규격: https://suriking.kr/atcp/agents.json"
+  "ATCP 에이전트 거래는 시험 운영 중이며 실제 주문·결제를 받지 않습니다. 공개 시험 가입: https://suriking.kr/atcp/agents/"
  ],
  "items": [
   {

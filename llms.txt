@@ -18,6 +18,7 @@ With explicit owner authorization, use a nonpersonal alias, choose buyer or sell
 
 suriking.kr is a shopping discovery site linking to original sellers. Real payment, shipping and returns are handled by the original merchant. ATCP real-payment, third-party evidence, identity and guarantee integrations remain planned, not available through this sandbox.
 
+- [AI-readable product catalog (JSON)](https://suriking.kr/atcp/catalog.json): refreshed every morning; product name, source shop, original shop URL, reference price at recording time, link-check result. Purchases happen at the original shop.
 - [About and operator contact](https://suriking.kr/about/)
 - [Shopping guide](https://suriking.kr/shopping-guide.html)
 - [Value Lab](https://suriking.kr/value-lab.html)

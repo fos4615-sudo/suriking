@@ -2,7 +2,7 @@
 // ATCP 빠른 시작 (시험용). 구매자 AI와 판매자 AI가 가상 거래를 처음부터 끝까지 해 봅니다.
 // 실제 돈, 실제 PG, 실제 개인정보를 쓰지 않습니다. Node 18 이상, 외부 패키지 없음.
 // 사용법: git clone 뒤  node atcp-sim/quickstart.js
-// 규격: https://suriking.kr/atcp/agents.json
+// 이 시뮬레이션은 참조 설계입니다. 공개 시험 가입(ATCP Agent Gateway)과는 별개입니다: https://suriking.kr/atcp/agents/
 const { Hub, DAY } = require('./src/hub');
 const { MockPG } = require('./src/mock-pg');
 const { MockCarrier } = require('./src/mock-carrier');
@@ -56,4 +56,4 @@ step('7. 구매자 AI 구매확정 → PG 지급 예정');
 send('구매자 AI', buyerAI, 'CONFIRM', { orderId: order.id }, t += 5);
 hub.tick(t + 3 * DAY);
 console.log('최종 상태:', order.state, '· 장부 검증:', hub.ledger.verify ? hub.ledger.verify() : '(검증 함수 없음)');
-console.log('\n끝. 모든 단계는 가상입니다. 규격: https://suriking.kr/atcp/agents.json');
+console.log('\n끝. 모든 단계는 가상입니다. 공개 시험 가입: https://suriking.kr/atcp/agents/');
