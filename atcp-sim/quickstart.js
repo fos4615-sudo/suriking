@@ -32,22 +32,27 @@ console.log('위임장:', { id: mandate.id, maxPerOrder: mandate.maxPerOrder, mo
 
 const send = (who, agent, type, fields, t) => { const env = agent.msg(type, fields, t); show(who, env); return hub.handle(env, t); };
 
-step('3. 주문 → 에스크로 결제(가상)');
-let t = T0 + 60;
-const order = send('구매자 AI', buyerAI, 'ORDER', { sellerId: seller.id, mandateId: mandate.id, item: '시험 상품', category: '생활용품', amount: 19800 }, t);
+step('3. 조건 요청 → 판매자 제안 (구매자 AI가 조건을 보내고, 판매자 AI가 재고·가격·배송으로 답함)');
+let t = T0 + 30;
+const request = send('구매자 AI', buyerAI, 'REQUEST', { mandateId: mandate.id, category: '생활용품', maxPrice: 20000, needBy: t + 2 * DAY, want: '2일 안에 오는 2만 원 이하 생활용품' }, t);
+const offer = send('판매자 AI', sellerAI, 'OFFER', { requestId: request.id, item: '시험 상품', price: 19800, deliverBy: t + DAY, validUntil: t + 3600 }, t += 20);
+console.log('제안:', { id: offer.id, item: offer.item, price: offer.price, validUntil: offer.validUntil });
+
+step('4. 제안을 골라 주문 → 에스크로 결제(가상). 제안과 금액·상품이 다르면 거절됨');
+const order = send('구매자 AI', buyerAI, 'ORDER', { sellerId: seller.id, mandateId: mandate.id, offerId: offer.id, item: offer.item, category: '생활용품', amount: offer.price }, t += 10);
 console.log('주문 상태:', order.state);
 
-step('4. 판매접수 → 발송');
+step('5. 판매접수 → 발송');
 send('판매자 AI', sellerAI, 'ACCEPTED', { orderId: order.id }, t += 60);
 send('판매자 AI', sellerAI, 'SHIPPED', { orderId: order.id, carrier: 'CJ', tracking: 'T-' + order.id }, t += 600);
 
-step('5. 판매완료: 택배사 기록이 배송완료일 때만 확인 요청');
+step('6. 판매완료: 택배사 기록이 배송완료일 때만 확인 요청');
 carrier.set('CJ', 'T-' + order.id, 'DELIVERED');
 t += DAY;
 send('판매자 AI', sellerAI, 'DELIVERED', { orderId: order.id }, t);
 console.log('주문 상태:', order.state);
 
-step('6. 구매자 AI 구매확정 → PG 지급 예정');
+step('7. 구매자 AI 구매확정 → PG 지급 예정');
 send('구매자 AI', buyerAI, 'CONFIRM', { orderId: order.id }, t += 5);
 hub.tick(t + 3 * DAY);
 console.log('최종 상태:', order.state, '· 장부 검증:', hub.ledger.verify ? hub.ledger.verify() : '(검증 함수 없음)');

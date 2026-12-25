@@ -32,12 +32,15 @@ jobs:
         if: steps.run.outputs.apply == 'true' && steps.run.outputs.halted == 'false'
         run: python3 -I fosej-mall/tools/build-supabase-products.py fosej-mall/public/static-state.json fosej-mall/supabase/products.sql
 
+      - name: AI 에이전트용 상품 목록 만들기
+        run: node fosej-mall/tools/build-agent-catalog.cjs
+
       - name: 결과 커밋
         run: |
           set -euo pipefail
           git config user.name "fosej-products-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in fosej-mall/public/daily-products-report.json fosej-mall/public/link-check-state.json fosej-mall/public/removed-products.json fosej-mall/public/static-state.json fosej-mall/supabase/products.sql; do
+          for f in atcp/catalog.json fosej-mall/public/daily-products-report.json fosej-mall/public/link-check-state.json fosej-mall/public/removed-products.json fosej-mall/public/static-state.json fosej-mall/supabase/products.sql; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi

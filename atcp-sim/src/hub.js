@@ -29,6 +29,7 @@ class Hub {
     this.deadlines = { acceptSec: 1 * DAY, shipSec: 2 * DAY, deliverSec: 7 * DAY, ...deadlines };
     this.sellers = new Map(); this.buyers = new Map(); this.agents = new Map();
     this.mandates = new Map(); this.orders = new Map(); this.nonces = new Set();
+    this.requests = new Map(); this.offers = new Map();
     this.ledger = new Ledger(); this.outbox = [];
   }
 
@@ -104,14 +105,68 @@ class Hub {
     if (!body.nonce || this.nonces.has(key)) fail('REPLAY', '이미 처리한 메시지');
     this.nonces.add(key);
     const handlers = {
-      buyer: { ORDER: this.onOrder, CONFIRM: this.onConfirm, DISPUTE: this.onDispute },
-      seller: { ACCEPTED: this.onAccepted, SHIPPED: this.onShipped, DELIVERED: this.onDelivered, CANCEL: this.onSellerCancel },
+      buyer: { REQUEST: this.onRequest, ORDER: this.onOrder, CONFIRM: this.onConfirm, DISPUTE: this.onDispute },
+      seller: { OFFER: this.onOffer, ACCEPTED: this.onAccepted, SHIPPED: this.onShipped, DELIVERED: this.onDelivered, CANCEL: this.onSellerCancel },
     };
     const fn = handlers[agent.role][body.type] || fail('BAD_TYPE', '이 AI가 보낼 수 없는 메시지');
     return fn.call(this, agent, body, now);
   }
 
+  // ---------- 조건 요청 → 판매자 제안 (에이전틱 커머스의 '조건 전달 → 재고·가격 응답 → 비교' 단계) ----------
+  checkMandate(agent, mandateId, now) {
+    const m = this.mandates.get(mandateId);
+    if (!m || m.agentId !== agent.id) fail('NO_MANDATE', '이 AI의 위임장이 아님');
+    if (m.revoked) fail('MANDATE_REVOKED', '취소된 위임장');
+    if (now > m.expiresAt) fail('MANDATE_EXPIRED', '위임장 기한 지남');
+    return m;
+  }
+
+  onRequest(agent, b, now) {
+    const m = this.checkMandate(agent, b.mandateId, now);
+    if (!(b.maxPrice > 0) || b.maxPrice > m.maxPerOrder) fail('OVER_LIMIT', '요청 상한이 위임장 1회 한도를 넘음');
+    if (m.categories.length && !m.categories.includes(b.category)) fail('NOT_ALLOWED', '맡기지 않은 품목');
+    const r = { id: id('req'), buyerAgent: agent.id, mandateId: m.id, category: b.category, maxPrice: b.maxPrice,
+      needBy: b.needBy || null, want: String(b.want || '').slice(0, 200), openUntil: now + DAY, createdAt: now };
+    this.requests.set(r.id, r);
+    this.ledger.append('REQUEST_OPENED', { request: r.id, category: r.category, maxPrice: r.maxPrice }, now);
+    for (const s of this.sellers.values()) {
+      if (s.status !== 'active' || !s.agentId) continue;
+      if (m.allowedSellers.length && !m.allowedSellers.includes(s.id)) continue;
+      this.outbox.push({ to: s.agentId, type: 'NEW_REQUEST', request: r.id, at: now, category: r.category, maxPrice: r.maxPrice, needBy: r.needBy, want: r.want });
+    }
+    return r;
+  }
+
+  onOffer(agent, b, now) {
+    const r = this.requests.get(b.requestId) || fail('BAD_OFFER', '없는 요청');
+    if (now > r.openUntil) fail('OFFER_EXPIRED', '마감된 요청');
+    const s = this.sellers.get(agent.ownerId);
+    if (!s || s.status !== 'active') fail('SELLER_NOT_ACTIVE', '승인된 판매처가 아님');
+    const m = this.mandates.get(r.mandateId);
+    if (m.allowedSellers.length && !m.allowedSellers.includes(s.id)) fail('NOT_ALLOWED', '맡기지 않은 판매처');
+    if (!(b.price > 0) || b.price > r.maxPrice) fail('OVER_LIMIT', '요청 상한보다 비싼 제안');
+    if (!b.item) fail('BAD_INPUT', '상품 이름 필요');
+    if (!(b.validUntil > now) || b.validUntil > now + DAY) fail('BAD_INPUT', '제안 유효 시간은 24시간 안');
+    const o = { id: id('off'), requestId: r.id, sellerId: s.id, sellerAgent: agent.id, item: String(b.item).slice(0, 200), price: b.price,
+      category: r.category, deliverBy: b.deliverBy || null, validUntil: b.validUntil, used: false, createdAt: now };
+    this.offers.set(o.id, o);
+    this.ledger.append('OFFER_MADE', { request: r.id, offer: o.id, seller: s.id, price: o.price }, now);
+    this.outbox.push({ to: r.buyerAgent, type: 'OFFER', request: r.id, offer: o.id, at: now, item: o.item, price: o.price, deliverBy: o.deliverBy, validUntil: o.validUntil });
+    return o;
+  }
+
   onOrder(agent, b, now) {
+    // 제안을 고른 주문이면 제안과 똑같은지 확인한다 (보여 준 그대로 결제)
+    let offer = null;
+    if (b.offerId) {
+      offer = this.offers.get(b.offerId) || fail('BAD_OFFER', '없는 제안');
+      const r = this.requests.get(offer.requestId);
+      if (r.buyerAgent !== agent.id || r.mandateId !== b.mandateId) fail('BAD_OFFER', '이 AI의 요청에 대한 제안이 아님');
+      if (offer.used) fail('BAD_OFFER', '이미 주문한 제안');
+      if (now > offer.validUntil) fail('OFFER_EXPIRED', '유효 시간이 지난 제안');
+      if (offer.sellerId !== b.sellerId || offer.price !== b.amount || offer.item !== b.item || offer.category !== b.category)
+        fail('OFFER_MISMATCH', '제안과 주문 내용이 다름');
+    }
     const m = this.mandates.get(b.mandateId);
     if (!m || m.agentId !== agent.id) fail('NO_MANDATE', '이 AI의 위임장이 아님');
     if (m.revoked) fail('MANDATE_REVOKED', '취소된 위임장');
@@ -123,12 +178,13 @@ class Hub {
     if (!s || s.status !== 'active') fail('SELLER_NOT_ACTIVE', '승인된 판매처가 아님');
     if (m.allowedSellers.length && !m.allowedSellers.includes(s.id)) fail('NOT_ALLOWED', '맡기지 않은 판매처');
     const o = { id: id('ord'), buyerId: m.buyerId, buyerAgent: agent.id, sellerId: s.id, mandateId: m.id,
-      item: b.item, category: b.category, amount: b.amount, state: 'CREATED', createdAt: now, times: { created: now } };
+      item: b.item, category: b.category, amount: b.amount, offerId: offer ? offer.id : null, state: 'CREATED', createdAt: now, times: { created: now } };
     // 실제로는 구매자가 PG 결제창이나 PG가 발급한 정기결제 키로 결제한다. ATCP는 돈을 받지 않는다.
     const p = this.pg.createPayment({ orderId: o.id, amount: o.amount, now });
     o.pgId = p.id; o.state = 'PAID'; o.times.paid = now;
     o.acceptBy = now + this.deadlines.acceptSec;
     m.spent += o.amount;
+    if (offer) offer.used = true;
     this.orders.set(o.id, o);
     this.log('ORDER_PAID', o, now, { amount: o.amount, item: o.item, mandate: m.id });
     this.notify(s.agentId, 'NEW_ORDER', o, now, { item: o.item, amount: o.amount, paid: true });

@@ -64,6 +64,7 @@ function invariants(w) {
     if (p.status === 'SETTLED' && (!o.times.verified || w.carrier.lookup(o.carrier, o.tracking) !== 'DELIVERED')) throw new Error('택배 기록 확인 없이 정산됨');
     if (o.state === 'REFUNDED' && p.status !== 'CANCELLED') throw new Error('ATCP는 환불, PG는 ' + p.status);
     if (o.state !== 'REFUNDED') spent += o.amount;
+    if (o.offerId) { const f = w.hub.offers.get(o.offerId); if (!f || f.price !== o.amount || f.item !== o.item) throw new Error('제안과 주문이 다름'); }
   }
   if (spent !== w.mandate.spent) throw new Error(`위임장 사용액 불일치 (${w.mandate.spent} ≠ ${spent})`);
 }
@@ -137,8 +138,36 @@ const CASES = {
     w.hub.approveSeller(s2.id, { by: 'admin', now: w.t });
     other.id = w.hub.addAgent({ ownerId: s2.id, role: 'seller', publicKey: other.publicKey, now: w.t }).id;
     expectError(() => w.hub.handle(other.msg('ACCEPTED', { orderId: o.id }, w.t + 1), w.t + 1), 'FORBIDDEN');
+  }],
+  offerFlow: ['조건 요청 → 판매자 제안 → 주문', (w) => {
+    const { off } = offerSetup(w);
+    const o = w.hub.handle(w.bAI.msg('ORDER', { sellerId: w.seller.id, mandateId: w.mandate.id, offerId: off.id, item: off.item, category: '생활용품', amount: off.price }, w.t + 120), w.t + 120);
+    ship(w, o, w.t + 130); w.carrier.set('CJ', 'T-' + o.id, 'DELIVERED');
+    const td = w.t + DAY; w.s('DELIVERED', { orderId: o.id }, td); w.b('CONFIRM', { orderId: o.id }, td + 3); w.hub.tick(td + 3 * DAY);
+    if (o.state !== 'SETTLED' || o.offerId !== off.id) throw new Error('제안대로 정산되지 않음 (' + o.state + ')');
+    expectError(() => w.hub.handle(w.bAI.msg('ORDER', { sellerId: w.seller.id, mandateId: w.mandate.id, offerId: off.id, item: off.item, category: '생활용품', amount: off.price }, td + 4 * DAY), td + 4 * DAY), 'BAD_OFFER');
+  }],
+  offerMismatch: ['제안과 다른 금액으로 주문', (w) => {
+    const { off } = offerSetup(w);
+    expectError(() => w.hub.handle(w.bAI.msg('ORDER', { sellerId: w.seller.id, mandateId: w.mandate.id, offerId: off.id, item: off.item, category: '생활용품', amount: off.price + 1000 }, w.t + 120), w.t + 120), 'OFFER_MISMATCH');
+  }],
+  offerExpired: ['유효 시간 지난 제안으로 주문', (w) => {
+    const { off } = offerSetup(w);
+    const t = off.validUntil + 10;
+    expectError(() => w.hub.handle(w.bAI.msg('ORDER', { sellerId: w.seller.id, mandateId: w.mandate.id, offerId: off.id, item: off.item, category: '생활용품', amount: off.price }, t), t), 'OFFER_EXPIRED');
+  }],
+  offerOverMax: ['요청 상한보다 비싼 판매자 제안', (w) => {
+    const req = w.hub.handle(w.bAI.msg('REQUEST', { mandateId: w.mandate.id, category: '생활용품', maxPrice: w.amount, want: '시험 요청' }, w.t), w.t);
+    expectError(() => w.s('OFFER', { requestId: req.id, item: w.product ? w.product.name : '시험 상품', price: w.amount + 1000, validUntil: w.t + 3600 }, w.t + 60), 'OVER_LIMIT');
   }]
 };
+function offerSetup(w) {
+  const req = w.hub.handle(w.bAI.msg('REQUEST', { mandateId: w.mandate.id, category: '생활용품', maxPrice: w.amount, want: '시험 요청' }, w.t), w.t);
+  const off = w.s('OFFER', { requestId: req.id, item: w.product ? w.product.name : '시험 상품', price: w.amount, deliverBy: w.t + 2 * DAY, validUntil: w.t + 3600 }, w.t + 60);
+  if (!w.hub.outbox.some(x => x.type === 'NEW_REQUEST' && x.request === req.id)) throw new Error('판매자 AI에 요청 알림이 가지 않음');
+  if (!w.hub.outbox.some(x => x.type === 'OFFER' && x.offer === off.id)) throw new Error('구매자 AI에 제안 알림이 가지 않음');
+  return { req, off };
+}
 
 function main() {
   const now = new Date();
