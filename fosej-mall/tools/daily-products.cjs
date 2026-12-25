@@ -124,6 +124,20 @@ async function linkCheck(products, checkState) {
   return results;
 }
 
+// 옥션 인기 목록의 판매가: 상품 칸에서 지운 줄(정가)과 할인율을 빼고, 처음 나오는 'N원'을 판매가로 본다.
+function auctionPrices(html) {
+  const map = new Map();
+  for (const m of html.matchAll(/<li\b[^>]*class="[^"]*box_best-item-wrap[^"]*"[^>]*data-id="([A-Za-z0-9]+)"[^>]*>([\s\S]*?)<\/li>/g)) {
+    const text = m[2].replace(/<(del|s|strike)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+class="[^"]*(?:origin|before|del|discount|rate|sale-rate)[^"]*"[^>]*>[\s\S]*?<\/[a-z]+>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/할인율\s*[\d.]+\s*%/g, ' ').replace(/\s+/g, ' ');
+    // 판매가는 정가보다 크지 않으므로, 남은 금액 중 가장 작은 값을 쓴다
+    const nums = [...text.matchAll(/([\d]{1,3}(?:,\d{3})+|\d{3,8})\s*원/g)].map(x => Number(x[1].replace(/,/g, ''))).filter(v => v >= 100);
+    const price = nums.length ? Math.min(...nums) : 0;
+    if (price >= 100 && price <= 50000000) map.set('auction:' + m[1], price);
+  }
+  return map;
+}
+
 async function collectNew(products) {
   const seen = new Set(products.map(p => identity(p.url)));
   const out = [];
@@ -133,7 +147,11 @@ async function collectNew(products) {
       if (!(await robotsAllowed(s.url))) throw Error('robots.txt가 자동 접속을 막음');
       const r = await get(s.url);
       if (r.status !== 200) throw Error('HTTP ' + r.status);
-      const items = parse(s, r.html).filter(c => c.url && c.name && !seen.has(identity(c.url)));
+      const prices = s.id === 'auction' ? auctionPrices(r.html) : new Map();
+      const all = parse(s, r.html).map(c => ({ ...c, price: c.price || prices.get(identity(c.url)) || null }));
+      row.listPrices = Object.fromEntries(all.filter(c => c.price).map(c => [identity(c.url), c.price]));
+      // 가격이 있는 상품만 새로 등록한다 (가격 없는 상품은 건너뛰고 다음 순위로)
+      const items = all.filter(c => c.url && c.name && c.price && !seen.has(identity(c.url)));
       row.candidates = items.length;
       for (const c of items.sort((a, b) => (a.rank || 999) - (b.rank || 999)).slice(0, PER_SOURCE)) {
         seen.add(identity(c.url));
@@ -185,6 +203,17 @@ async function main() {
     removedFile.products = removed.map(p => ({ ...p, removedAt: now.toISOString(), removedReason: (links.find(l => l.id === p.id) || {}).why })).concat(removedFile.products || []);
     for (const id of ids) delete checkState[id];
   }
+  // 이미 등록된 자동 등록 상품 중 가격이 빈 것은 오늘 공개 목록의 판매가로 채운다
+  let priced = [];
+  if (config.apply) {
+    const listPrices = Object.assign({}, ...sources.map(x => x.listPrices || {}));
+    for (const p of state.products) {
+      if (p.autoImport && !(Number(p.sellingPrice) > 0)) {
+        const v = listPrices[identity(p.url)];
+        if (v) { p.sellingPrice = v; p.priceRecordedAt = now.toISOString(); priced.push(p.name); }
+      }
+    }
+  }
   if (config.apply) {
     const ownerId = (products.find(p => p.ownerId) || {}).ownerId || '';
     const fresh = [];
@@ -206,7 +235,7 @@ async function main() {
       removeCandidates: candidates.length, cap, halted, removed: removed.length,
       goneList: links.filter(r => r.result === 'gone').map(r => ({ name: r.name, why: r.why, streak: r.streak })).slice(0, 200),
       unknownByHost: Object.entries(links.filter(r => r.result === 'unknown').reduce((a, r) => { const h = new URL(r.url).hostname; a[h] = (a[h] || 0) + 1; return a; }, {})).map(([host, count]) => ({ host, count })) },
-    sources: sources.map(s => ({ name: s.name, status: s.status, reason: s.reason, candidates: s.candidates, picks: s.picks.map(p => p.name), added: config.apply ? s.picks.length : 0 })),
+    pricedExisting: priced, sources: sources.map(s => ({ name: s.name, status: s.status, reason: s.reason, candidates: s.candidates, picks: s.picks.map(p => p.name), added: config.apply ? s.picks.length : 0 })),
     added: added.length, productCount: state.products.length
   };
   writeJSON(F.check, checkState);
