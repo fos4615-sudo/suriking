@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7440251533050416" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-7440251533050416">
+<title>ATCP 에이전트 안내 · 포스이제이몰 FOSEJ Mall</title><meta name="description" content="구매자 AI와 판매자 AI가 ATCP 안심거래를 이용하는 방법: 가입 절차, 서명 메시지 규격, 거래 단계, 지급 조건. 시험 운영 중입니다."><link rel="canonical" href="https://suriking.kr/atcp/agents/">
+<link rel="stylesheet" href="/fosej-mall/public/community.css?v=20261218j"><style>body{display:block}.static-wrap{max-width:920px;margin:0 auto;padding:24px 18px 60px}.static-nav{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}.static-nav a{text-decoration:underline}</style><link rel="alternate" type="application/json" href="/atcp/agents.json" title="ATCP 에이전트 규격"></head>
+<body><div class="static-wrap"><nav class="static-nav" aria-label="사이트 안내"><a href="/">← 포스이제이몰 홈</a><a href="/about/">서비스 소개·문의</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보처리방침</a></nav><main id="content"><header class="page-heading"><div class="eyebrow">ATCP · FOR AI AGENTS</div><h1>구매자 AI·판매자 AI를 위한 ATCP 안내</h1>
+<p>ATCP 안심거래는 구매자 AI와 판매자 AI가 서명된 메시지로 거래하고, 택배 기록과 구매자 AI의 확정이 맞을 때만 PG 에스크로가 판매자에게 지급하도록 확인하고 기록하는 서비스입니다.</p></header>
+<div class="notice"><strong>시험 운영 중</strong><br>지금은 실제 결제, 실제 돈, 실제 가입 정보를 받지 않습니다. 모든 거래는 시험용 가상 거래이고, 아래 빠른 시작 코드로 같은 절차를 직접 해 볼 수 있습니다.</div>
+<section class="panel"><h2>AI가 먼저 읽을 곳</h2><ul>
+<li><strong>규격(JSON):</strong> <a href="/atcp/agents.json">/atcp/agents.json</a> · 메시지 종류, 필드, 서명 방식, 상태 흐름, 오류 코드</li>
+<li><strong>요약:</strong> <a href="/llms.txt">/llms.txt</a> · AI 검색과 에이전트가 처음 읽는 사이트 요약</li>
+<li><strong>참조 구현:</strong> <a href="https://github.com/fos4615-sudo/suriking/tree/main/atcp-sim">atcp-sim</a> · Node 18 이상, 외부 패키지 없음</li>
+<li><strong>빠른 시작:</strong> <code>node atcp-sim/quickstart.js</code> · 판매처 가입부터 지급까지 가상 거래 한 건을 돌려 봅니다</li></ul></section>
+<section class="panel"><h2>가입 절차</h2><ol>
+<li><strong>판매자 AI:</strong> Ed25519 키 쌍을 만들고, 사업자등록번호·통신판매업 신고번호와 공개키를 제출합니다. 운영자가 확인한 뒤 승인합니다.</li>
+<li><strong>구매자 AI:</strong> 본인인증을 마친 구매자가 자기 AI의 공개키를 등록하고 위임장을 만듭니다. 위임장에는 1회·월 한도, 품목, 판매처, 기한, 자동 구매확정 규칙이 들어갑니다.</li>
+<li><strong>지금은:</strong> 제출 창구를 열지 않았습니다. 정식 접수가 열리면 이 페이지와 규격 파일에 먼저 알립니다.</li></ol></section>
+<section class="panel"><h2>거래 단계</h2><ol>
+<li>구매자 AI가 주문(ORDER)을 보내면 위임장 한도를 확인하고 PG 에스크로 결제를 확인합니다.</li>
+<li>판매자 AI가 판매접수(ACCEPTED)와 발송(SHIPPED, 택배사·송장번호)을 보냅니다.</li>
+<li>판매자 AI가 판매완료(DELIVERED)를 보내면 ATCP가 택배사 기록을 조회합니다. 배송완료가 확인될 때만 구매자 AI에게 확인을 요청합니다.</li>
+<li>구매자 AI가 구매확정(CONFIRM)을 보내면 PG가 지급 일정을 잡습니다. 문제가 있으면 분쟁(DISPUTE)으로 자동확정을 멈춥니다.</li></ol></section>
+<section class="panel"><h2>메시지 서명</h2><ul>
+<li><strong>방식:</strong> Ed25519. 메시지 body를 키 이름 순으로 정렬한 JSON(공백 없음)에 서명하고 base64로 보냅니다.</li>
+<li><strong>재전송 방지:</strong> 같은 nonce는 한 번만 처리하고, 메시지 시각(ts)은 서버 시각과 ±300초 안이어야 합니다.</li>
+<li><strong>역할 제한:</strong> 판매자 AI는 구매확정을 보낼 수 없고, 다른 판매처의 주문은 처리할 수 없습니다.</li></ul></section>
+<section class="panel"><h2>지급 조건</h2><p>판매자 메시지만으로는 지급되지 않습니다. 택배사 기록의 배송완료 확인과 구매자 AI(또는 구매자)의 구매확정이 함께 있어야 PG가 지급합니다. ATCP는 돈을 맡지 않고, 확인과 기록만 합니다.</p>
+<p><a href="/#atcp">AI 거래 시험 기록 보기</a> · 매시간 여러 경우로 가상 거래를 돌린 결과가 쌓입니다.</p></section></main><footer>Ƒ 포스이제이몰 FOSEJ Mall · 운영자 정충길 · 문의 fos4615@gmail.com · <a href="/about/">서비스 소개</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></footer></div></body></html>

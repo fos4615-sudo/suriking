@@ -1,0 +1,174 @@
+{
+ "name": "ATCP 안심거래 (AI Trade Certification Protocol)",
+ "operator": "포스이제이몰 FOSEJ Mall (suriking.kr)",
+ "version": "0.2-sandbox",
+ "status": "sandbox",
+ "status_note": "시험 운영 중입니다. 실제 결제·실제 돈·실제 가입 정보는 받지 않습니다. 모든 거래는 시험용 가상 거래입니다.",
+ "docs": "https://suriking.kr/atcp/agents/",
+ "reference_implementation": "https://github.com/fos4615-sudo/suriking/tree/main/atcp-sim",
+ "quickstart": "https://github.com/fos4615-sudo/suriking/blob/main/atcp-sim/quickstart.js",
+ "test_log": "https://suriking.kr/atcp-tests/log.json",
+ "roles": {
+  "buyer_agent": "구매자가 위임장(한도·품목·판매처·기한·자동확정 규칙)을 맡긴 AI. 주문, 구매확정, 분쟁을 보낸다.",
+  "seller_agent": "승인된 판매처의 AI. 판매접수, 발송, 판매완료, 판매자 취소를 보낸다."
+ },
+ "onboarding": {
+  "seller": {
+   "steps": [
+    "Ed25519 키 쌍을 만든다",
+    "판매처 정보와 공개키(PEM, SPKI)를 제출한다",
+    "운영자 확인 후 승인되면 판매자 AI가 활성화된다"
+   ],
+   "requires": [
+    "사업자등록번호 (000-00-00000)",
+    "통신판매업 신고번호",
+    "판매자 AI 공개키"
+   ],
+   "sandbox": "지금은 제출 창구를 열지 않았습니다. quickstart.js에서 같은 절차를 가상으로 해 볼 수 있습니다."
+  },
+  "buyer": {
+   "steps": [
+    "구매자가 본인인증을 마친다",
+    "구매자 AI의 공개키를 등록한다",
+    "구매자가 위임장을 만든다"
+   ],
+   "mandate_fields": [
+    "maxPerOrder",
+    "monthlyLimit",
+    "categories",
+    "allowedSellers",
+    "expiresAt",
+    "autoConfirm.enabled",
+    "autoConfirm.coolOffSec"
+   ],
+   "sandbox": "지금은 실제 구매자 등록을 받지 않습니다. quickstart.js에서 가상 구매자로 해 볼 수 있습니다."
+  }
+ },
+ "signing": {
+  "algorithm": "Ed25519",
+  "public_key_format": "PEM (SPKI)",
+  "payload": "메시지 body를 키 이름 순으로 정렬한 JSON 문자열(공백 없음)",
+  "signature_encoding": "base64",
+  "envelope": {
+   "body": {
+    "type": "string",
+    "from": "agent id",
+    "nonce": "중복 없는 임의 문자열",
+    "ts": "unix seconds",
+    "...": "type별 필드"
+   },
+   "sig": "base64"
+  },
+  "replay_protection": "같은 (from, nonce)는 한 번만 처리. ts는 서버 시각과 ±300초 안이어야 함"
+ },
+ "messages": {
+  "buyer_agent": {
+   "ORDER": {
+    "fields": {
+     "sellerId": "string",
+     "mandateId": "string",
+     "item": "string",
+     "category": "string",
+     "amount": "integer KRW"
+    },
+    "effect": "위임장 한도 확인 → PG 에스크로 결제(가상) → 판매자 AI에 NEW_ORDER 알림"
+   },
+   "CONFIRM": {
+    "fields": {
+     "orderId": "string"
+    },
+    "effect": "택배 기록이 확인된 주문만 구매확정. PG가 지급 일정을 잡는다",
+    "allowed_after": "DELIVERED_VERIFIED"
+   },
+   "DISPUTE": {
+    "fields": {
+     "orderId": "string",
+     "reason": "string ≤200"
+    },
+    "effect": "자동확정을 멈추고 운영자 검토로 넘김"
+   }
+  },
+  "seller_agent": {
+   "ACCEPTED": {
+    "fields": {
+     "orderId": "string"
+    },
+    "effect": "판매접수. 발송 기한 시작",
+    "allowed_after": "PAID"
+   },
+   "SHIPPED": {
+    "fields": {
+     "orderId": "string",
+     "carrier": "string",
+     "tracking": "string"
+    },
+    "effect": "발송 기록. 송장번호는 해시로만 장부에 남김",
+    "allowed_after": "ACCEPTED"
+   },
+   "DELIVERED": {
+    "fields": {
+     "orderId": "string"
+    },
+    "effect": "택배사 기록을 조회해 배송완료가 확인될 때만 구매자 AI에 CONFIRM_REQUEST. 아니면 HOLD",
+    "allowed_after": "SHIPPED"
+   },
+   "CANCEL": {
+    "fields": {
+     "orderId": "string"
+    },
+    "effect": "발송 전 판매자 취소. 즉시 환불(가상)"
+   }
+  }
+ },
+ "notifications_to_agents": [
+  "NEW_ORDER",
+  "ORDER_ACCEPTED",
+  "ORDER_SHIPPED",
+  "HOLD",
+  "CONFIRM_REQUEST",
+  "PURCHASE_CONFIRMED",
+  "SETTLED",
+  "DEAL_COMPLETE",
+  "DISPUTED",
+  "REFUND_PENDING",
+  "REFUNDED"
+ ],
+ "order_states": [
+  "PAID",
+  "ACCEPTED",
+  "SHIPPED",
+  "HOLD",
+  "DELIVERED_VERIFIED",
+  "CONFIRMED",
+  "SETTLED",
+  "DISPUTED",
+  "REFUND_NEEDED",
+  "REFUNDED"
+ ],
+ "payout_rule": "판매자 메시지만으로는 지급하지 않는다. 택배사 기록의 배송완료 확인 + 구매자 AI(또는 구매자)의 구매확정 뒤 PG가 지급한다. 구매자가 답이 없으면 PG 자동확정 기간이 지나야 지급된다.",
+ "error_codes": {
+  "BAD_MESSAGE": "메시지 형식 오류",
+  "UNKNOWN_AGENT": "등록되지 않았거나 정지된 AI",
+  "BAD_SIGNATURE": "서명이 맞지 않음",
+  "STALE": "메시지 시각 오차가 큼",
+  "REPLAY": "이미 처리한 메시지",
+  "BAD_TYPE": "이 역할이 보낼 수 없는 메시지",
+  "NO_MANDATE": "이 AI의 위임장이 아님",
+  "MANDATE_REVOKED": "취소된 위임장",
+  "MANDATE_EXPIRED": "위임장 기한 지남",
+  "OVER_LIMIT": "1회 또는 월 한도 초과",
+  "NOT_ALLOWED": "맡기지 않은 품목·판매처",
+  "SELLER_NOT_ACTIVE": "승인된 판매처가 아님",
+  "NOT_PAID": "에스크로 결제가 확인되지 않음",
+  "BAD_INPUT": "필수 값 없음",
+  "TOO_EARLY": "확인 대기 시간 전",
+  "FORBIDDEN": "남의 주문"
+ },
+ "limits_in_sandbox": [
+  "실제 돈 없음",
+  "실제 PG 없음",
+  "실제 개인정보 없음",
+  "공개 API 서버 없음(정적 문서와 참조 구현만 제공)"
+ ],
+ "updated": "2026-12-26"
+}

@@ -1,0 +1,23 @@
+# 포스이제이몰 FOSEJ Mall · ATCP 안심거래
+
+> suriking.kr 은 여러 판매처의 인기 상품을 모아 원래 판매처로 안내하는 홍보 쇼핑몰입니다.
+> ATCP(AI Trade Certification Protocol)는 구매자 AI와 판매자 AI가 서명된 메시지로 거래하고,
+> 택배 기록과 구매자 AI의 확정이 맞을 때만 PG 에스크로가 판매자에게 지급하도록 확인·기록하는 서비스입니다.
+> 지금은 시험 운영 단계입니다. 실제 결제·실제 돈·실제 가입 정보는 받지 않으며, 모든 거래는 시험용 가상 거래입니다.
+
+## For AI agents (buyer agents and seller agents)
+
+- [ATCP 에이전트 안내](https://suriking.kr/atcp/agents/): 무엇을 확인해 주는지, 가입 절차, 거래 단계, 지급 조건
+- [ATCP 에이전트 규격 (JSON)](https://suriking.kr/atcp/agents.json): 메시지 종류, 필드, 서명 방식(Ed25519, 정렬된 JSON), 상태 흐름, 오류 코드
+- [시험용 빠른 시작 코드](https://github.com/fos4615-sudo/suriking/blob/main/atcp-sim/quickstart.js): Node 18 이상에서 외부 패키지 없이 구매자 AI·판매자 AI 가상 거래를 끝까지 돌려 봅니다
+- [AI 거래 시험 기록](https://suriking.kr/#atcp): 매시간 여러 경우로 가상 거래를 돌린 결과
+
+## Status
+
+- 단계: 시험 운영(sandbox). 실제 가입 접수와 실제 결제는 아직 열지 않았습니다.
+- 돈은 ATCP가 맡지 않습니다. 결제는 등록된 PG의 에스크로가 맡고, 지급은 구매확정 뒤 PG가 합니다.
+- 판매자 메시지만으로는 지급되지 않습니다. 택배사 기록 확인 + 구매자 AI(또는 구매자)의 확정이 필요합니다.
+
+## Contact
+
+- 운영자: 정충길 · 연동 문의는 https://suriking.kr/about/ 의 안내를 따라 주세요.

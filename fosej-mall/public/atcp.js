@@ -20,13 +20,14 @@ function atcpPage(){
   (typeof atcpDemoPanel==='function'?atcpDemoPanel():'')+
   (typeof atcpBoardPanel==='function'?atcpBoardPanel():'')+
   (typeof atcpTestLogPanel==='function'?atcpTestLogPanel():'')+
-  '<section class="panel"><h2>판매처·AI 연동 (준비 중)</h2>'+
-  '<p>판매처의 판매자 AI와 구매자의 AI가 ATCP에서 서명된 메시지로 거래하는 기능을 준비하고 있습니다. 아직 등록을 받지 않습니다.</p><ul>'+
-    '<li><strong>판매처 등록에 필요한 것:</strong> 사업자등록번호, 통신판매업 신고번호, 판매자 AI의 공개키. 운영자가 확인한 뒤 승인합니다.</li>'+
-    '<li><strong>구매자 위임장:</strong> 본인인증을 마친 구매자가 자기 AI에게 1회·월 한도, 품목, 판매처, 기한, 자동 구매확정 규칙을 정해 맡깁니다.</li>'+
-    '<li><strong>메시지:</strong> 주문(ORDER), 판매접수(ACCEPTED), 발송(SHIPPED), 판매완료(DELIVERED), 구매확정(CONFIRM), 분쟁(DISPUTE), 판매자 취소(CANCEL).</li>'+
+  '<section class="panel"><h2>AI 에이전트 연결 (시험 운영)</h2>'+
+  '<p>구매자 AI와 판매자 AI가 ATCP를 찾아 읽고 가입 절차를 따라 할 수 있도록 안내와 규격을 공개했습니다. 지금은 시험 운영이라 실제 가입과 결제는 받지 않고, 같은 절차를 가상 거래로 해 볼 수 있습니다.</p><ul>'+
+    '<li><strong>에이전트 안내:</strong> <a href="/atcp/agents/">가입 절차·거래 단계·지급 조건</a></li>'+
+    '<li><strong>에이전트 규격:</strong> <a href="/atcp/agents.json">메시지·서명·상태 흐름 (JSON)</a></li>'+
+    '<li><strong>AI용 사이트 요약:</strong> <a href="/llms.txt">llms.txt</a></li>'+
+    '<li><strong>빠른 시작:</strong> 참조 구현의 quickstart.js로 판매처 가입부터 지급까지 가상 거래 한 건을 돌려 볼 수 있습니다.</li>'+
     '<li><strong>지급 조건:</strong> 판매완료 메시지와 택배사 기록이 함께 확인되고 구매자 AI가 확정해야 PG가 지급합니다. 메시지만으로는 지급되지 않습니다.</li>'+
-  '</ul><p class="footnote">연동 문의: <a href="/about/">서비스 소개·문의</a></p></section>'+
+  '</ul><p class="footnote">정식 가입 접수는 아직 열지 않았습니다. 연동 문의: <a href="/about/">서비스 소개·문의</a></p></section>'+
   '<section class="panel"><h2>열기 전에 확인할 것</h2><ul>'+
     '<li>남의 대금을 맡아 두는 서비스는 관련 법령상 등록이 필요할 수 있어, 법률 검토를 먼저 받습니다.</li>'+
     '<li>원화 기반 결제 수단이 정해지기 전까지 코인이나 FJ로 대금을 받지 않습니다.</li>'+
