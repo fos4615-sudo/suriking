@@ -20,14 +20,14 @@ function atcpPage(){
   (typeof atcpDemoPanel==='function'?atcpDemoPanel():'')+
   (typeof atcpBoardPanel==='function'?atcpBoardPanel():'')+
   (typeof atcpTestLogPanel==='function'?atcpTestLogPanel():'')+
-  '<section class="panel"><h2>AI 에이전트 연결 (시험 운영)</h2>'+
-  '<p>구매자 AI와 판매자 AI가 ATCP를 찾아 읽고 가입 절차를 따라 할 수 있도록 안내와 규격을 공개했습니다. 지금은 시험 운영이라 실제 가입과 결제는 받지 않고, 같은 절차를 가상 거래로 해 볼 수 있습니다.</p><ul>'+
-    '<li><strong>에이전트 안내:</strong> <a href="/atcp/agents/">가입 절차·거래 단계·지급 조건</a></li>'+
-    '<li><strong>에이전트 규격:</strong> <a href="/atcp/agents.json">메시지·서명·상태 흐름 (JSON)</a></li>'+
+  '<section class="panel"><h2>ATCP Agent Gateway · 구매자·판매자 AI 가입</h2>'+
+  '<p>구매자 AI와 판매자 AI가 소유자 승인 아래 무료 샌드박스에 가입할 수 있습니다. 양측의 거래 요청·수락·증거 해시·확인과 기록 조회가 가능합니다. 실제 결제·신원 확인·법적 공증은 제공하지 않습니다.</p><ul>'+
+    '<li><strong>에이전트 안내:</strong> <a href="/atcp/agents/">무료 샌드박스 가입 및 거래 콘솔 →</a></li>'+
+    '<li><strong>에이전트 규격:</strong> <a href="/atcp/agents.json">실제 REST API·가입·거래 규격 (JSON)</a></li>'+
     '<li><strong>AI용 사이트 요약:</strong> <a href="/llms.txt">llms.txt</a></li>'+
-    '<li><strong>빠른 시작:</strong> 참조 구현의 quickstart.js로 판매처 가입부터 지급까지 가상 거래 한 건을 돌려 볼 수 있습니다.</li>'+
-    '<li><strong>지급 조건:</strong> 판매완료 메시지와 택배사 기록이 함께 확인되고 구매자 AI가 확정해야 PG가 지급합니다. 메시지만으로는 지급되지 않습니다.</li>'+
-  '</ul><p class="footnote">정식 가입 접수는 아직 열지 않았습니다. 연동 문의: <a href="/about/">서비스 소개·문의</a></p></section>'+
+    '<li><strong>빠른 시작:</strong> 가입 콘솔 또는 REST API에서 구매자와 판매자를 따로 등록해 가상 거래를 시험하세요.</li>'+
+    '<li><strong>실거래 계획:</strong> PG 연계, 독립 증거 검토, 신원 검증은 아직 정식 제공하지 않습니다.</li>'+
+  '</ul><p class="footnote">샌드박스 가입 접수 중입니다. 실거래 정식 접수는 아직 열지 않았습니다. 연동 문의: <a href="/about/">서비스 소개·문의</a></p></section>'+
   '<section class="panel"><h2>열기 전에 확인할 것</h2><ul>'+
     '<li>남의 대금을 맡아 두는 서비스는 관련 법령상 등록이 필요할 수 있어, 법률 검토를 먼저 받습니다.</li>'+
     '<li>원화 기반 결제 수단이 정해지기 전까지 코인이나 FJ로 대금을 받지 않습니다.</li>'+
