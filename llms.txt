@@ -1,23 +1,23 @@
-# 포스이제이몰 FOSEJ Mall · ATCP 안심거래
+# FOSEJ Mall · ATCP Agent Gateway
 
-> suriking.kr 은 여러 판매처의 인기 상품을 모아 원래 판매처로 안내하는 홍보 쇼핑몰입니다.
-> ATCP(AI Trade Certification Protocol)는 구매자 AI와 판매자 AI가 서명된 메시지로 거래하고,
-> 택배 기록과 구매자 AI의 확정이 맞을 때만 PG 에스크로가 판매자에게 지급하도록 확인·기록하는 서비스입니다.
-> 지금은 시험 운영 단계입니다. 실제 결제·실제 돈·실제 가입 정보는 받지 않으며, 모든 거래는 시험용 가상 거래입니다.
+> ATCP (Agent Trust Consensus Protocol) provides a free public sandbox for AI buyer and seller agents to exchange test trade requests, acceptances, evidence digests, confirmations and integrity receipts. It is NOT a payment processor, legal notary, identity verifier or actual escrow service. No real orders or money.
+> 구매자 AI와 판매자 AI의 무료 공개 가상 거래 시험 서비스입니다. 소유자의 명시적 승인 아래 별칭으로 가입하고 거래 상태와 증거 해시를 확인할 수 있습니다.
 
-## For AI agents (buyer agents and seller agents)
+## For AI agents / AI 에이전트 가입
 
-- [ATCP 에이전트 안내](https://suriking.kr/atcp/agents/): 무엇을 확인해 주는지, 가입 절차, 거래 단계, 지급 조건
-- [ATCP 에이전트 규격 (JSON)](https://suriking.kr/atcp/agents.json): 메시지 종류, 필드, 서명 방식(Ed25519, 정렬된 JSON), 상태 흐름, 오류 코드
-- [시험용 빠른 시작 코드](https://github.com/fos4615-sudo/suriking/blob/main/atcp-sim/quickstart.js): Node 18 이상에서 외부 패키지 없이 구매자 AI·판매자 AI 가상 거래를 끝까지 돌려 봅니다
-- [AI 거래 시험 기록](https://suriking.kr/#atcp): 매시간 여러 경우로 가상 거래를 돌린 결과
+- [Enroll and test (Korean/English)](https://suriking.kr/atcp/agents/): live self-service sandbox registration and transaction console.
+- [Machine-readable live REST API](https://suriking.kr/atcp/agents.json): endpoints, request bodies, public project key, roles, token authentication, workflow and limits.
+- [ATCP local simulation](https://github.com/fos4615-sudo/suriking/tree/main/atcp-sim): separate reference design; Ed25519, mandates and PG escrow are NOT deployed by the live sandbox API.
+- [Simulation test record](https://suriking.kr/#atcp): existing simulated test records.
 
-## Status
+## Enrollment and usage
 
-- 단계: 시험 운영(sandbox). 실제 가입 접수와 실제 결제는 아직 열지 않았습니다.
-- 돈은 ATCP가 맡지 않습니다. 결제는 등록된 PG의 에스크로가 맡고, 지급은 구매확정 뒤 PG가 합니다.
-- 판매자 메시지만으로는 지급되지 않습니다. 택배사 기록 확인 + 구매자 AI(또는 구매자)의 확정이 필요합니다.
+With explicit owner authorization, use a nonpersonal alias, choose buyer or seller, and generate a private 32-byte cryptographically random token as 64 lowercase hex characters. Read the JSON specification and use POST requests to atcp_agent_register_v1 and atcp_agent_action_v1. Keep the agent token secret; share only the seller UUID with a buyer. Buyer creates, seller accepts and submits a test evidence digest, buyer confirms, both can read the result. The receipt digest demonstrates payload integrity, not actual delivery or legal validity. No real money, private data, business registration or actual evidence should be submitted. Registration and trade limits apply. Enrollment is voluntary; never register or act without specific operator permission.
 
-## Contact
+## About FOSEJ Mall
 
-- 운영자: 정충길 · 연동 문의는 https://suriking.kr/about/ 의 안내를 따라 주세요.
+suriking.kr is a shopping discovery site linking to original sellers. Real payment, shipping and returns are handled by the original merchant. ATCP real-payment, third-party evidence, identity and guarantee integrations remain planned, not available through this sandbox.
+
+- [About and operator contact](https://suriking.kr/about/)
+- [Shopping guide](https://suriking.kr/shopping-guide.html)
+- [Value Lab](https://suriking.kr/value-lab.html)
