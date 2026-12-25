@@ -44,7 +44,7 @@
   "reserve": 99999900000,
   "memberCoins": 100000,
   "memberCount": 1,
-  "productCount": 333
+  "productCount": 291
  },
  "transparency": {
   "totals": {
@@ -109,9 +109,9 @@
     "rank": 1,
     "checkedAt": "2026-12-25T22:54:43.469Z"
    },
-   "sellingPrice": null,
+   "sellingPrice": 23670,
    "priceLabel": null,
-   "priceRecordedAt": null,
+   "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "description": "2026-12-26 옥션 공개 베스트 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
   },
   {
@@ -137,9 +137,9 @@
     "rank": 3,
     "checkedAt": "2026-12-25T22:54:43.469Z"
    },
-   "sellingPrice": null,
+   "sellingPrice": 43220,
    "priceLabel": null,
-   "priceRecordedAt": null,
+   "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "description": "2026-12-26 옥션 공개 베스트 목록 3번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
   },
   {
@@ -165,9 +165,9 @@
     "rank": 4,
     "checkedAt": "2026-12-25T22:54:43.469Z"
    },
-   "sellingPrice": null,
+   "sellingPrice": 14330,
    "priceLabel": null,
-   "priceRecordedAt": null,
+   "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "description": "2026-12-26 옥션 공개 베스트 목록 4번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
   },
   {
@@ -193,9 +193,9 @@
     "rank": 6,
     "checkedAt": "2026-12-25T22:54:43.469Z"
    },
-   "sellingPrice": null,
+   "sellingPrice": 32000,
    "priceLabel": null,
-   "priceRecordedAt": null,
+   "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "description": "2026-12-26 옥션 공개 베스트 목록 6번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
   },
   {
@@ -221,9 +221,9 @@
     "rank": 7,
     "checkedAt": "2026-12-25T22:54:43.469Z"
    },
-   "sellingPrice": null,
+   "sellingPrice": 17900,
    "priceLabel": null,
-   "priceRecordedAt": null,
+   "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "description": "2026-12-26 옥션 공개 베스트 목록 7번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
   },
   {
@@ -281,35 +281,6 @@
    "sellingPrice": 10000,
    "priceLabel": null,
    "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "436502fb3f551ebbe2a048c203729650",
-   "name": "비비고 도톰동그랑땡 340g 2개 + 도톰 해물완자 340g 2개",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "description": "2026-12-16 G마켓 공개 베스트 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4661604426",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4661604426/still/300?ver=1779768316"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-15T22:48:32.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-16",
-    "source": "gmarket",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 1,
-    "checkedAt": "2026-12-15T22:48:32.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "일시품절 · 판매처에서 확인",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": true
   },
   {
    "id": "50c7a770927544f549ce2cde496d6810",
@@ -1122,31 +1093,6 @@
    "sellingPrice": 28900,
    "priceLabel": null,
    "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "2a22a5c28729b8313cd6dc17fcda5cdd",
-   "name": "설성목장 한우 진 사골곰탕 스틱 10개입x5개(총 50개입)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "description": "2026-12-16 G마켓 공개 베스트 목록 4번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4569505586",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4569505586/still/300?ver=1797338544"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-15T22:48:32.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-16",
-    "source": "gmarket",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 4,
-    "checkedAt": "2026-12-15T22:48:32.000Z"
-   }
   },
   {
    "id": "15dde3709f8eb341529ae449ac385d4c",
@@ -2520,35 +2466,6 @@
    "sellingPrice": 27900,
    "priceLabel": null,
    "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "dda680dd598464b59f592937edad5326",
-   "name": "(단하루 29900원) 벤트너 20인치 여행용 캐리어 기내용 기내반입 여행가방 가벼운 튼튼한 TSA락 마지막 물량",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "description": "2026-12-16 G마켓 공개 베스트 목록 9번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=1631634684",
-   "images": [
-    "https://gdimg.gmarket.co.kr/1631634684/still/300?ver=1797296928"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-15T22:48:32.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-16",
-    "source": "gmarket",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 9,
-    "checkedAt": "2026-12-15T22:48:32.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "일시품절 · 판매처에서 확인",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": true
   },
   {
    "id": "4b004d2ed41205e51d5977db479bdf09",
@@ -4567,35 +4484,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "676ca311f203c388229c0a64527c55d2",
-   "name": "CJ제일제당 T 비비고 왕교자1.05kg x3개 + 315g x1개(선택)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "description": "2026-12-16 G마켓 공개 베스트 목록 17번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4467917687",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4467917687/still/300?ver=1797347308"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-15T22:48:32.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-16",
-    "source": "gmarket",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 17,
-    "checkedAt": "2026-12-15T22:48:32.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "일시품절 · 판매처에서 확인",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": true
-  },
-  {
    "id": "e88cb48f6c1b8132135185a4de41a782",
    "name": "베네통 니트 집업 베스트 BAKVA156",
    "category": "SSG.COM · 인기 목록",
@@ -5412,93 +5300,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "8052099b6b036453134adca958c54adf",
-   "name": "［얼리버드］ 우피치미술관 특별전: 보티첼리 르네상스의 서막을 열다 · 예술의전당 한가람미술관 1층",
-   "category": "NOL 티켓 · 인기 목록",
-   "hubDomain": "leisure",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 NOL 티켓 공개 인기 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://nol.yanolja.com/ticket/products/26016249",
-   "images": [
-    "https://ticketimage.interpark.com/Play/image/large/26/26016249_p.gif"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "nolexhibit",
-    "sourceUrl": "https://nol.yanolja.com/ticket",
-    "rank": 1,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "좌석·회차별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "c9f7ffdcb17e7f4687ff2e94e8252e36",
-   "name": "힐튼 경주 · 경주, 경상",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/9854",
-   "images": [
-    "https://image.withstatic.com/83/142/160/7d8333172cc64112aa8d489e9dfdbd47.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 1,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "dbe5dc525f2ebbf6505dd6396fe04218",
-   "name": "강남150인치 대형스크린 55명 · 서울 역삼동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/56454",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/172129617_ea7eb6f2c9153898f7f02e620f21c706.JPG?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 1,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "4eb39b010cb8cf69038a9ca75ce842d3",
    "name": "앤커 사운드코어 P31i 노이즈캔슬링 무선 블루투스 이어폰 D1202",
    "category": "G마켓 · 인기 목록",
@@ -5641,64 +5442,6 @@
    },
    "sellingPrice": 14000,
    "priceLabel": "좌석·회차별 최저가",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "94ab5edae881fc16c1af02d6bc226b7d",
-   "name": "소노벨 비발디파크 B.C · 홍천, 강원",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 2번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/6576",
-   "images": [
-    "https://image.withstatic.com/giant/2026/12/03/16/16bbbd6c42fd42f285959ff33cd6c479.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 2,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "a2baaeeada7015ef2bc094d7c3b88ac7",
-   "name": "[가산,구로] ICR 평생교육원 · 서울 가산동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 2번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/76444",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/177978010_241099bc2142ece8926b23a3bb863460.jpg?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 2,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -5847,64 +5590,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "ec5a6b39c0817bb40bd996a00747d9a4",
-   "name": "뉴시즈 엘시티 레지던스 · 해운대, 부산",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 3번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/84285",
-   "images": [
-    "https://image.withstatic.com/307/32/89/9d573c474d9244588e52400d3fc145f2.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 3,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "35c8aa15f086eced04fdc6979213cd4b",
-   "name": "스페이스 무브[워크숍.세미나] · 서울 대방동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 3번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/80525",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/178851458_f519698fb31036748592634f9f95ceb2.jpg?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 3,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "ea2e6d80066f03fef4cd500686a84ea7",
    "name": "인텔 CPU 코어 i5-14세대 14400F (랩터레이크 리프레시) (벌크 병행)-CNE",
    "category": "G마켓 · 인기 목록",
@@ -6021,64 +5706,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "d4c01224b7ac975bac1276ea81de9c61",
-   "name": "의정부 케일라호텔 · 의정부, 경기",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 4번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/49868",
-   "images": [
-    "https://image.withstatic.com/195/133/80/da2eaf1cfba646ca9cfeb8d6bf9d6e5d.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 4,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "dbe6f8fdcf10cf6d6ea0b253594f7d83",
-   "name": "강남 논현역 강의실 앨고스튜디오 · 서울 논현동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 4번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/47771",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/169934077_43abcd31423c6393de5d6cf50d016f46.jpg?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 4,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "eddea02f28fe84aed3f286e5e6292f6a",
    "name": "(빅세일2.9만특가)일월 블랙 그라나이트 원적외선 탄소매트 싱글",
    "category": "G마켓 · 인기 목록",
@@ -6192,64 +5819,6 @@
    },
    "sellingPrice": 90000,
    "priceLabel": "좌석·회차별 최저가",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "cbb0bb968c922a729ff17183676beadd",
-   "name": "라카이 샌드파인 리조트 · 강릉, 강원",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 5번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/63519",
-   "images": [
-    "https://image.withstatic.com/476/402/460/a2cb4f989823416ba34326b7f098ead2.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 5,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "9325a1040b13204044b830aebf78fcf3",
-   "name": "[경복궁이 한눈에] 더 룸 탁트인 · 서울 사간동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 5번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/52438",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/168852729_a0ba12bb98085b56d81e826c9579c820.jpeg?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 5,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -6398,64 +5967,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "6034d62661db113a215480721d36902d",
-   "name": "해운대 썬클라우드 호텔 · 해운대, 부산",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 6번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/57942",
-   "images": [
-    "https://image.withstatic.com/441/144/58/1cf909be885c46a498d15c51ef827402.png"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 6,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "92164d58dbb9f7378f7ada74dd53907c",
-   "name": "교대역바로앞 로비까지전부단독사용 · 서울 서초동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 6번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/61495",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/172424922_00cd1611adf75e7d51ad0b59278134b2.png?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 6,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "1b93becdc08c728aa9dc72dfc9969c81",
    "name": "삼성전자 갤럭시탭 S10 플러스 WiFi전용 256GB 최종 97만대 + 문스톤그레이",
    "category": "G마켓 · 인기 목록",
@@ -6569,64 +6080,6 @@
    },
    "sellingPrice": 55000,
    "priceLabel": "좌석·회차별 최저가",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "466b8dcb4bf3308c1aff76e4aa776b81",
-   "name": "더위크앤 리조트 · 인천국제공항, 인천",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 7번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/66197",
-   "images": [
-    "https://image.withstatic.com/1/138/356/a9616db9108547abae94610a37fd354b.jpg"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 7,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "c194801d12665be9825b8adc9b33c02e",
-   "name": "[원더러스 역삼] 연말 파티 대관 · 서울 역삼동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 7번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/66213",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/179465909_65c9240c3653c9ca44694d64a8691e5a.jpg?type=m&w=600&h=600&autorotate=true&quality=70"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 7,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -6746,93 +6199,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "d1b1300f96bbc85379029d28f5241f36",
-   "name": "［얼리버드］ 한가람미술관 재개관 특별전 〈새로운 지평: 모네에서 몬드리안까지〉 · 예술의전당",
-   "category": "NOL 티켓 · 인기 목록",
-   "hubDomain": "leisure",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 NOL 티켓 공개 인기 목록 8번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://nol.yanolja.com/ticket/products/26016140",
-   "images": [
-    "https://ticketimage.interpark.com/Play/image/large/26/26016140_p.gif"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "nolexhibit",
-    "sourceUrl": "https://nol.yanolja.com/ticket",
-    "rank": 8,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "좌석·회차별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "f69f36e8ef317c34b56398a08a4c3e02",
-   "name": "세인트존스 호텔 · 강릉, 강원",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 8번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/48951",
-   "images": [
-    "https://image.withstatic.com/295/32/102/6f52bd9340b54ae8bc413e18ec7259e0.png"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 8,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "2bbe48189bf942ad2048fbf302331e32",
-   "name": "[스튜디오모노]아테네 50세미나룸 · 서울 논현동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 8번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/77854",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/179566123_da9dc7dbf737be6ff225c6d529168e00.jpg?type=w&w=320&quality=90&autorotate=true"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 8,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "8d66786a9bc24a094cea6c7323e56b4a",
    "name": "1+1 밸류엠 PD 22.5W 고속충전 C타입 케이블 일체형 미니 보조배터리 10000mAh 갤럭시 아이폰 기내반입",
    "category": "G마켓 · 인기 목록",
@@ -6946,93 +6312,6 @@
    },
    "sellingPrice": 80000,
    "priceLabel": "좌석·회차별 최저가",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "4bae5c32f7b840de4a891d7238b68d9a",
-   "name": "［얼리버드］ 극장 애니메이션 룩백전: 오시야마 키요타카 선의 감정 · 그라운드시소 이스트",
-   "category": "NOL 티켓 · 인기 목록",
-   "hubDomain": "leisure",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 NOL 티켓 공개 인기 목록 9번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://nol.yanolja.com/ticket/products/26016374",
-   "images": [
-    "https://ticketimage.interpark.com/Play/image/large/26/26016374_p.gif"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "nolexhibit",
-    "sourceUrl": "https://nol.yanolja.com/ticket",
-    "rank": 9,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "좌석·회차별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "364059f1e5bd2bc15a6bca5c37d61a83",
-   "name": "플라트 더 원 속초 자이엘라 더 비치 · 속초, 강원",
-   "category": "여기어때 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 여기어때 공개 인기 목록 9번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.yeogi.com/domestic-accommodations/88982",
-   "images": [
-    "https://image.withstatic.com/giant/2026/05/15/8d/8d7620a64055405aa6a8ec7ed548c0ee.png"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "yeogi",
-    "sourceUrl": "https://www.yeogi.com/",
-    "rank": 9,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·객실별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "1229e843be6bf8cd56da7b9654125b4e",
-   "name": "스페이스M_홍대 세미나 워크숍 · 서울 서교동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 9번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/2547",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/159223800_6134e26956a28f5d6e58ef2583c19511.JPG?type=w&w=320&quality=90&autorotate=true"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 9,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -7181,35 +6460,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "42cce6ac9128311c00888451b926f2d3",
-   "name": "패키지 런칭 초특가 _ 그린라운지 · 서울 중곡동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 10번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/53332",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/176741171_86ef3e3643d954a47761615dc5a1c91c.jpeg?type=w&w=320&quality=90&autorotate=true"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 10,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "b3377ff0a6bab1f2619f4b69876c2c17",
    "name": "쿠쿠 10인용 IH전기 압력밥솥 그레이스 화이트 CRP-JHPNL1010GPS",
    "category": "G마켓 · 인기 목록",
@@ -7297,35 +6547,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "fc909f0b44ee39309e74681388331d1e",
-   "name": "선릉역1분,주차O 워크토크 선릉점 · 서울 대치동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 11번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/43443",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/167722492_66afe413e41923c7d3599ea05ec3d11e.jpg?type=w&w=320&quality=90&autorotate=true"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 11,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "4d0400ccf008cc2be861b09aa1134cc9",
    "name": "로지텍코리아 로지텍 MK295 SILENT 무선 키보드 마우스 세트 +키스킨포함",
    "category": "G마켓 · 인기 목록",
@@ -7381,35 +6602,6 @@
    },
    "sellingPrice": 35000,
    "priceLabel": "기본 패키지 기준 ~부터",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "12207ee96b9a2be059fead18b75caf19",
-   "name": "모임공간 모락 합정 · 서울 서교동",
-   "category": "스페이스클라우드 · 인기 목록",
-   "hubDomain": "property",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 스페이스클라우드 공개 인기 목록 12번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://www.spacecloud.kr/space/30786",
-   "images": [
-    "https://formeqly4682.edge.naverncp.com/service/161354923_304dc63fc2cf1f0ed3e11c46231ed2ce.jpg?type=w&w=320&quality=90&autorotate=true"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "spacecloud",
-    "sourceUrl": "https://www.spacecloud.kr/",
-    "rank": 12,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "시간·인원별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -7877,36 +7069,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "30b7b141aebe6f5f52027e0fae97768a",
-   "name": "매직랩 프레스앤씰 PNS 점보형 3개 세트 코스트코 대용량 베스트 상품 무료배송",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 25번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4700704178",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4700704178/still/300?ver=1795069928"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 25,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "일시품절 · 판매처에서 확인",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": true
-  },
-  {
    "id": "837f9bdc51ced2ab12872c10c6072e89",
    "name": "밀워키 BLTRC18ACCY01 전산볼트 커터 인치 다이스 M18 BLTRC용",
    "category": "G마켓 · 인기 목록",
@@ -8050,36 +7212,6 @@
    "sellingPrice": 24400,
    "priceLabel": null,
    "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "7417d04b0dc3e08ce6dfdb0de41da647",
-   "name": "해피콜 라이트 IH 궁중팬 28cm",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "goods",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 31번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4922633021",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4922633021/still/300?ver=1797488419"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 31,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "일시품절 · 판매처에서 확인",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": true
   },
   {
    "id": "00bee8021110b5b97968cda73b71130b",
@@ -8514,35 +7646,6 @@
    },
    "sellingPrice": 56910,
    "priceLabel": null,
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "6f9d23b1c9cb4476b28909b9aba0b411",
-   "name": "보홀/6시간특가 렌트카 투어 기사포함 단독 차량 대여 (육상 데이 반딧불 항구 공항)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "tour",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 47번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4582474752",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4582474752/still/300?ver=1797478520"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 47,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
@@ -9068,35 +8171,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "868bbbfb3b15e787e3c975317cc1df19",
-   "name": "유니버셜 스튜디오 재팬 NO LIMIT 카운트다운 2027 파티 패스",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "leisure",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 66번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4916324844",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4916324844/still/300?ver=1797475044"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 66,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "c4e02dc838d4d87231df8676049cc9d6",
    "name": "소노벨 천안 소노호텔앤리조트 오션어드벤처 조식 패키지 워터파크 (충남) 룸온리 온라인 공식판매사",
    "category": "G마켓 · 인기 목록",
@@ -9213,35 +8287,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "9d5e902626da9cd4914f6be207325a99",
-   "name": "|강원 원주| 오크밸리리조트 밸리빌리지",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 71번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=1853506368",
-   "images": [
-    "https://gdimg.gmarket.co.kr/1853506368/still/300?ver=1797459543"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 71,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "93e74e526bc0db37c10f3e6bc93936a0",
    "name": "|강원 원주| 오크밸리리조트 힐스빌리지",
    "category": "G마켓 · 인기 목록",
@@ -9271,151 +8316,6 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   },
   {
-   "id": "a4b8d4685be6f1721c93505ef175c488",
-   "name": "| 보홀 | 헤난 리조트 알로나 비치",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 73번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=3206950174",
-   "images": [
-    "https://gdimg.gmarket.co.kr/3206950174/still/300?ver=1791313243"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 73,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "caf3597bbcbbe4b44189dd809aae6e4d",
-   "name": "|전북 호텔| 군산 호텔 은파팰리스 (군산)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 74번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=2839411020",
-   "images": [
-    "https://gdimg.gmarket.co.kr/2839411020/still/300?ver=1797408246"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 74,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "6ec327691dbf2e438132dbe6446d5f8b",
-   "name": "|강원 동해| 동해보양온천컨벤션호텔",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 75번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=1769279569",
-   "images": [
-    "https://gdimg.gmarket.co.kr/1769279569/still/300?ver=1797459501"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 75,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "fb19abe5ac2950a9c8af8e01dfe65ef8",
-   "name": "|전남광주통합 모텔| 순천 G7 비지니스 호텔 (순천)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 76번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=2839376698",
-   "images": [
-    "https://gdimg.gmarket.co.kr/2839376698/still/300?ver=1797484074"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 76,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "2c21f0e7f29741caf865316ff4efbf2d",
-   "name": "(충남) 롯데리조트부여 아쿠아가든 (9/1~12/31)",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 77번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4838532206",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4838532206/still/300?ver=1791249356"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 77,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
    "id": "b1b4f3f6287ba350b8d5b97a48bfa8d1",
    "name": "혜택가 65만원대 l 발리 에어텔 5/6일 림바 바이 아야나 리조트 (조식+편도픽업+여행자보험+웰컴스낵기프트)",
    "category": "G마켓 · 인기 목록",
@@ -9442,122 +8342,6 @@
    },
    "sellingPrice": 655180,
    "priceLabel": null,
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "07971c6fa5b18e38aa6f583a673e3708",
-   "name": "남규슈/가고시마 4일 자유여행 에어텔 코코호텔 가고시마 텐몬칸 세미더",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 79번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4835459454",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4835459454/still/300?ver=1797465223"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 79,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "4f2f79119b426191d814c7cd0b57ce5b",
-   "name": "| 고베 | 호텔 몬토레 고베",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 80번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4226566690",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4226566690/still/300?ver=1732234118"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 80,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "b87c1fc482373ab096fc90a6b221691c",
-   "name": "출발확정선착순10명특가이즈하라 시내 중심 호텔+티아라몰 쇼핑+라벤더비",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 81번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=4695336789",
-   "images": [
-    "https://gdimg.gmarket.co.kr/4695336789/still/300?ver=1797462701"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 81,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
-   "priceRecordedAt": "2026-12-17T14:39:41Z"
-  },
-  {
-   "id": "970cec17f0023bb2987c6f177ece1106",
-   "name": "| 후쿠오카 | 호텔 클리오 코트 하카타",
-   "category": "G마켓 · 인기 목록",
-   "hubDomain": "travel",
-   "hubDomainFixed": true,
-   "description": "2026-12-17 G마켓 공개 인기 목록 82번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
-   "url": "https://item.gmarket.co.kr/Item?goodscode=3200462143",
-   "images": [
-    "https://gdimg.gmarket.co.kr/3200462143/still/300?ver=1781599547"
-   ],
-   "status": "approved",
-   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
-   "created": "2026-12-17T07:08:33.000Z",
-   "revision": 1,
-   "reviewedAt": "",
-   "reviewNote": "",
-   "apiVerification": null,
-   "autoImport": {
-    "day": "2026-12-17",
-    "source": "gmcat",
-    "sourceUrl": "https://www.gmarket.co.kr/n/best",
-    "rank": 82,
-    "checkedAt": "2026-12-17T07:08:33.000Z"
-   },
-   "sellingPrice": null,
-   "priceLabel": "날짜·옵션별 요금",
    "priceRecordedAt": "2026-12-17T14:39:41Z"
   }
  ],
