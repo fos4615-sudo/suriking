@@ -1,7 +1,7 @@
 {
- "day": "2026-12-25",
- "ranAt": "2026-12-24T22:56:05.866Z",
- "apply": false,
+ "day": "2026-12-26",
+ "ranAt": "2026-12-25T22:54:43.469Z",
+ "apply": true,
  "linkCheck": {
   "checked": 331,
   "ok": 80,
@@ -46,13 +46,19 @@
     "count": 20
    },
    {
-    "host": "www.oliveyoung.co.kr",
+    "host": "www.spacecloud.kr",
+    "result": "ok",
+    "why": "",
+    "count": 12
+   },
+   {
+    "host": "itempage3.auction.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
    },
    {
-    "host": "itempage3.auction.co.kr",
+    "host": "www.oliveyoung.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
@@ -68,12 +74,6 @@
     "result": "ok",
     "why": "",
     "count": 16
-   },
-   {
-    "host": "www.spacecloud.kr",
-    "result": "ok",
-    "why": "",
-    "count": 12
    },
    {
     "host": "nol.yanolja.com",
@@ -120,25 +120,25 @@
     "count": 20
    }
   ],
-  "removeCandidates": 0,
+  "removeCandidates": 3,
   "cap": 33,
   "halted": false,
-  "removed": 0,
+  "removed": 3,
   "goneList": [
    {
     "name": "［얼리버드］ 해리포터 호그와트 특별전 · 더서울라이티움",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 1
+    "streak": 2
    },
    {
     "name": "모네 서거 100주년 〈MONET 100: 시대를 읽는 감각의 계보〉 · 신세계본점 더 헤리티지",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 1
+    "streak": 2
    },
    {
     "name": "BEAVER ROCKS 2026 · SETEC",
     "why": "페이지 문구: 판매가 종료",
-    "streak": 1
+    "streak": 2
    }
   ],
   "unknownByHost": [
@@ -151,11 +151,11 @@
     "count": 15
    },
    {
-    "host": "www.oliveyoung.co.kr",
+    "host": "itempage3.auction.co.kr",
     "count": 20
    },
    {
-    "host": "itempage3.auction.co.kr",
+    "host": "www.oliveyoung.co.kr",
     "count": 20
    },
    {
@@ -181,15 +181,15 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 55,
+   "candidates": 56,
    "picks": [
-    "카누 라떼 24T 2개 골라담기 /말차 바닐라 돌체 티라미수 밀크티 쇼콜라 오렌지",
-    "삼양 쇠고기면 20입 (5입 x 4개) /멀티팩",
-    "연육 85% 밀가루 없는 모듬 국대 어묵탕 230g X 5팩 (총 4종 어묵5팩+소스5팩)",
-    "(신선집중) 국내산 돈후지(뒷다리살) 제육용 1kg+1kg /한돈 돼지고기 뒷다리살 볶음용",
-    "(10켤레) 푸마 70%+15% 할인 크레오라 향균양말 스포츠양말 2세트 1000원 중복 추가할인"
+    "고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)",
+    "고소한 일품 구이용 삼겹살 5kg (500g x 10개 소분포장) 냉동",
+    "(신선집중)(감귤 생산 농가돕기) 제주농협 귤로장생 조생감귤 노지감귤 4.5kg (2S-L)",
+    "콜핑 FW 남성 여성 겨울 등산 경량 패딩 자켓 점퍼 덕다운 구스다운 기모 본딩 긴팔티 바지",
+    "(신선집중) 꼬소한 한입 삼겹살 500g x 4팩 (총 2kg) 4kg 이상 주문 시 1000원 할인"
    ],
-   "added": 0
+   "added": 5
   },
   {
    "name": "SSG.COM",
@@ -210,12 +210,12 @@
   {
    "name": "롯데ON",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (fetch failed)",
+   "reason": "접속 제한 또는 응답 오류 (HTTP 403)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 0,
- "productCount": 331
+ "added": 5,
+ "productCount": 333
 }

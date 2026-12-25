@@ -1,0 +1,97 @@
+{
+ "products": [
+  {
+   "id": "921458a20d12c66135e3f1273f783a47",
+   "name": "［얼리버드］ 해리포터 호그와트 특별전 · 더서울라이티움",
+   "category": "NOL 티켓 · 인기 목록",
+   "hubDomain": "leisure",
+   "hubDomainFixed": true,
+   "description": "2026-12-17 NOL 티켓 공개 인기 목록 4번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+   "url": "https://nol.yanolja.com/ticket/products/26015306",
+   "images": [
+    "https://ticketimage.interpark.com/Play/image/large/26/26015306_p.gif"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-17T07:08:33.000Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-17",
+    "source": "nolexhibit",
+    "sourceUrl": "https://nol.yanolja.com/ticket",
+    "rank": 4,
+    "checkedAt": "2026-12-17T07:08:33.000Z"
+   },
+   "sellingPrice": null,
+   "priceLabel": "좌석·회차별 요금",
+   "priceRecordedAt": "2026-12-17T14:39:41Z",
+   "removedAt": "2026-12-25T22:54:43.469Z",
+   "removedReason": "페이지 문구: 판매가 종료"
+  },
+  {
+   "id": "31b3d8510c6751f952742019e2a47c70",
+   "name": "모네 서거 100주년 〈MONET 100: 시대를 읽는 감각의 계보〉 · 신세계본점 더 헤리티지",
+   "category": "NOL 티켓 · 인기 목록",
+   "hubDomain": "leisure",
+   "hubDomainFixed": true,
+   "description": "2026-12-17 NOL 티켓 공개 인기 목록 5번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+   "url": "https://nol.yanolja.com/ticket/products/26016124",
+   "images": [
+    "https://ticketimage.interpark.com/Play/image/large/26/26016124_p.gif"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-17T07:08:33.000Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-17",
+    "source": "nolexhibit",
+    "sourceUrl": "https://nol.yanolja.com/ticket",
+    "rank": 5,
+    "checkedAt": "2026-12-17T07:08:33.000Z"
+   },
+   "sellingPrice": null,
+   "priceLabel": "좌석·회차별 요금",
+   "priceRecordedAt": "2026-12-17T14:39:41Z",
+   "removedAt": "2026-12-25T22:54:43.469Z",
+   "removedReason": "페이지 문구: 판매가 종료"
+  },
+  {
+   "id": "be92567ce922a558ec41d3160cc85039",
+   "name": "BEAVER ROCKS 2026 · SETEC",
+   "category": "NOL 티켓 · 인기 목록",
+   "hubDomain": "leisure",
+   "hubDomainFixed": true,
+   "description": "2026-12-17 NOL 티켓 공개 인기 목록 7번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+   "url": "https://nol.yanolja.com/ticket/products/26014698",
+   "images": [
+    "https://ticketimage.interpark.com/Play/image/large/26/26014698_p.gif"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-17T07:08:33.000Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-17",
+    "source": "nolexhibit",
+    "sourceUrl": "https://nol.yanolja.com/ticket",
+    "rank": 7,
+    "checkedAt": "2026-12-17T07:08:33.000Z"
+   },
+   "sellingPrice": null,
+   "priceLabel": "좌석·회차별 요금",
+   "priceRecordedAt": "2026-12-17T14:39:41Z",
+   "removedAt": "2026-12-25T22:54:43.469Z",
+   "removedReason": "페이지 문구: 판매가 종료"
+  }
+ ]
+}
