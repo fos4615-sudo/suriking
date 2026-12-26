@@ -2,6 +2,7 @@
 begin;
 update public.products set active = false;
 insert into public.products(id,name,url) values
+('f823858e21721b3f1cdaf1e9476384fb','(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F611150211'),
 ('0f955c67bed536a274e74304519abd53','고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F515316453'),
 ('1b83fdd3b33e9cb8c6a74de3ef4f350d','고소한 일품 구이용 삼겹살 5kg (500g x 10개 소분포장) 냉동','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F710408612'),
 ('09e242ad24e318bc321f1f583785ad16','(신선집중)(감귤 생산 농가돕기) 제주농협 귤로장생 조생감귤 노지감귤 4.5kg (2S-L)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=C469041944'),

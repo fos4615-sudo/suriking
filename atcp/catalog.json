@@ -1,7 +1,7 @@
 {
  "name": "포스이제이몰 FOSEJ Mall 상품 목록 (AI 에이전트용)",
- "generatedAt": "2026-12-25T23:45:42.640Z",
- "count": 291,
+ "generatedAt": "2026-12-26T01:13:00.283Z",
+ "count": 292,
  "notes": [
   "다른 판매처의 상품을 소개하는 목록입니다. 구매·결제·배송은 url의 원래 판매처에서 합니다.",
   "price는 priceRecordedAt 시점의 참고 가격입니다. 실제 가격·재고·배송비는 판매처에서 확인해야 합니다.",
@@ -9,6 +9,20 @@
   "ATCP 에이전트 거래는 시험 운영 중이며 실제 주문·결제를 받지 않습니다. 공개 시험 가입: https://suriking.kr/atcp/agents/"
  ],
  "items": [
+  {
+   "id": "f823858e21721b3f1cdaf1e9476384fb",
+   "name": "(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F611150211",
+   "image": "https://image.auction.co.kr/itemimage/5b/dc/ce/5bdcce3823.jpg",
+   "price": 990,
+   "currency": "KRW",
+   "priceRecordedAt": "2026-12-26T01:11:04.983Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2026-12-26",
+   "new": true
+  },
   {
    "id": "0f955c67bed536a274e74304519abd53",
    "name": "고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)",
@@ -19,7 +33,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2026-12-26"
+   },
    "addedAt": "2026-12-26",
    "new": true
   },
@@ -33,7 +50,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2026-12-26"
+   },
    "addedAt": "2026-12-26",
    "new": true
   },
@@ -47,7 +67,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2026-12-26"
+   },
    "addedAt": "2026-12-26",
    "new": true
   },
@@ -61,7 +84,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2026-12-26"
+   },
    "addedAt": "2026-12-26",
    "new": true
   },
@@ -75,7 +101,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2026-12-25T23:45:35.000Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2026-12-26"
+   },
    "addedAt": "2026-12-26",
    "new": true
   },

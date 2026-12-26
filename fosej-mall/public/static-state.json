@@ -44,7 +44,7 @@
   "reserve": 99999900000,
   "memberCoins": 100000,
   "memberCount": 1,
-  "productCount": 291
+  "productCount": 292
  },
  "transparency": {
   "totals": {
@@ -86,6 +86,34 @@
   }
  ],
  "products": [
+  {
+   "id": "f823858e21721b3f1cdaf1e9476384fb",
+   "name": "(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F611150211",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/dc/ce/5bdcce3823.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-26T01:11:04.983Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-26",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 23,
+    "checkedAt": "2026-12-26T01:11:04.983Z"
+   },
+   "sellingPrice": 990,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-26T01:11:04.983Z",
+   "description": "2026-12-26 옥션 공개 베스트 목록 23번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
   {
    "id": "0f955c67bed536a274e74304519abd53",
    "name": "고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)",

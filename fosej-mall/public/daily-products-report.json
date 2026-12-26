@@ -1,12 +1,12 @@
 {
  "day": "2026-12-26",
- "ranAt": "2026-12-25T22:54:43.469Z",
+ "ranAt": "2026-12-26T01:11:04.983Z",
  "apply": true,
  "linkCheck": {
-  "checked": 331,
-  "ok": 80,
-  "gone": 3,
-  "unknown": 188,
+  "checked": 291,
+  "ok": 56,
+  "gone": 0,
+  "unknown": 175,
   "skipped": 60,
   "byHost": [
    {
@@ -16,10 +16,10 @@
     "count": 11
    },
    {
-    "host": "www.yeogi.com",
-    "result": "ok",
-    "why": "",
-    "count": 9
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
    },
    {
     "host": "www.kurly.com",
@@ -28,10 +28,10 @@
     "count": 11
    },
    {
-    "host": "ohou.se",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 15
+    "host": "nol.yanolja.com",
+    "result": "ok",
+    "why": "",
+    "count": 14
    },
    {
     "host": "www.musinsa.com",
@@ -43,18 +43,6 @@
     "host": "m.ssg.com",
     "result": "skipped",
     "why": "판매처 robots.txt가 자동 접속을 막음",
-    "count": 20
-   },
-   {
-    "host": "www.spacecloud.kr",
-    "result": "ok",
-    "why": "",
-    "count": 12
-   },
-   {
-    "host": "itempage3.auction.co.kr",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
    },
    {
@@ -76,16 +64,10 @@
     "count": 16
    },
    {
-    "host": "nol.yanolja.com",
-    "result": "ok",
-    "why": "",
-    "count": 17
-   },
-   {
-    "host": "nol.yanolja.com",
-    "result": "gone",
-    "why": "페이지 문구: 판매가 종료",
-    "count": 3
+    "host": "itempage3.auction.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 25
    },
    {
     "host": "www.11st.co.kr",
@@ -103,7 +85,7 @@
     "host": "item.gmarket.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
-    "count": 102
+    "count": 84
    }
   ],
   "skippedByHost": [
@@ -120,27 +102,11 @@
     "count": 20
    }
   ],
-  "removeCandidates": 3,
-  "cap": 33,
+  "removeCandidates": 0,
+  "cap": 29,
   "halted": false,
-  "removed": 3,
-  "goneList": [
-   {
-    "name": "［얼리버드］ 해리포터 호그와트 특별전 · 더서울라이티움",
-    "why": "페이지 문구: 판매가 종료",
-    "streak": 2
-   },
-   {
-    "name": "모네 서거 100주년 〈MONET 100: 시대를 읽는 감각의 계보〉 · 신세계본점 더 헤리티지",
-    "why": "페이지 문구: 판매가 종료",
-    "streak": 2
-   },
-   {
-    "name": "BEAVER ROCKS 2026 · SETEC",
-    "why": "페이지 문구: 판매가 종료",
-    "streak": 2
-   }
-  ],
+  "removed": 0,
+  "goneList": [],
   "unknownByHost": [
    {
     "host": "www.gsshop.com",
@@ -151,10 +117,6 @@
     "count": 15
    },
    {
-    "host": "itempage3.auction.co.kr",
-    "count": 20
-   },
-   {
     "host": "www.oliveyoung.co.kr",
     "count": 20
    },
@@ -163,11 +125,16 @@
     "count": 20
    },
    {
+    "host": "itempage3.auction.co.kr",
+    "count": 25
+   },
+   {
     "host": "item.gmarket.co.kr",
-    "count": 102
+    "count": 84
    }
   ]
  },
+ "pricedExisting": [],
  "sources": [
   {
    "name": "11번가",
@@ -181,15 +148,11 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 56,
+   "candidates": 1,
    "picks": [
-    "고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)",
-    "고소한 일품 구이용 삼겹살 5kg (500g x 10개 소분포장) 냉동",
-    "(신선집중)(감귤 생산 농가돕기) 제주농협 귤로장생 조생감귤 노지감귤 4.5kg (2S-L)",
-    "콜핑 FW 남성 여성 겨울 등산 경량 패딩 자켓 점퍼 덕다운 구스다운 기모 본딩 긴팔티 바지",
-    "(신선집중) 꼬소한 한입 삼겹살 500g x 4팩 (총 2kg) 4kg 이상 주문 시 1000원 할인"
+    "(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가"
    ],
-   "added": 5
+   "added": 1
   },
   {
    "name": "SSG.COM",
@@ -210,12 +173,12 @@
   {
    "name": "롯데ON",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (HTTP 403)",
+   "reason": "접속 제한 또는 응답 오류 (fetch failed)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 5,
- "productCount": 333
+ "added": 1,
+ "productCount": 292
 }
