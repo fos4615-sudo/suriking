@@ -1,7 +1,7 @@
 'use strict';
 // ATCP 안심거래 소개 화면. 실제 대금을 받거나 보내는 기능은 없습니다.
 function atcpPage(){
-  return heading('ATCP · AI 거래 인증·검증','ATCP 안심거래 (시험 준비 중)','조건이 맞으면 자동으로 지급되고, 조건이 깨지면 자동으로 환불되는 안심거래를 준비하고 있습니다. 지금은 설계와 시험 단계이며 실제 거래 대금은 받지 않습니다.')+
+  return heading('ATCP · AI 거래 인증·검증','ATCP 안심거래','조건이 맞으면 자동으로 지급되고, 조건이 깨지면 자동으로 환불되는 안심거래를 준비하고 있습니다. 지금은 설계와 시험 단계이며 실제 거래 대금은 받지 않습니다.')+
   '<div class="notice"><strong>시험 준비 중입니다.</strong> 이 화면의 거래 기능은 아직 열려 있지 않습니다. 대금을 보내라는 안내를 받으시면 응하지 마시고 운영자에게 알려 주세요.</div>'+
   '<div class="stats">'+
     '<article class="stat accent"><span>단계</span><strong>설계·시험</strong><small>로컬 시험 9개 통과</small></article>'+
