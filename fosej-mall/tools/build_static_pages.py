@@ -6,7 +6,6 @@ import json,sys,os,re,html
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 V=re.search(r'community\.css\?v=([0-9a-z]+)',open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()).group(1)
 HEAD='''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7440251533050416" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-7440251533050416">
 <title>{title} · 포스이제이몰 FOSEJ Mall</title><meta name="description" content="{desc}"><link rel="canonical" href="https://suriking.kr/{slug}/">
 <link rel="stylesheet" href="/fosej-mall/public/community.css?v={v}"><style>body{{display:block}}.static-wrap{{max-width:920px;margin:0 auto;padding:24px 18px 60px}}.static-nav{{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}}.static-nav a{{text-decoration:underline}}</style></head>
