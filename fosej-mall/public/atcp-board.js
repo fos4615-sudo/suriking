@@ -108,7 +108,7 @@
     const pages = Math.max(1, Math.ceil(total / PER)); if (tpage > pages) tpage = pages;
     const shown = rows.slice((tpage - 1) * PER, tpage * PER);
     const fails = rows.filter(r => r.result === '실패').length;
-    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.product ? esc(r.product) + (r.price ? ' · ' + Number(r.price).toLocaleString('ko-KR') + '원' : '') : '-'}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
+    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${r.kind === '가입판 자체 점검' ? tag('가입판 자체 점검', '#d6ecff') : tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.product ? esc(r.product) + (r.price ? ' · ' + Number(r.price).toLocaleString('ko-KR') + '원' : '') : '-'}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
       : '<tr><td colspan="8">아직 시험 기록이 없습니다.</td></tr>';
     const nav = pager(tpage, pages, 'data-atcp-test-page');
     return `<p>마지막 시험: <strong>${esc(tlog.updatedAt || '-')}</strong> (한국시간) · 누적 ${esc(tlog.runs || 0)}회차 · 기록 ${total}줄 · 실패 ${fails}줄</p>

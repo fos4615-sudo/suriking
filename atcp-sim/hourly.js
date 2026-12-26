@@ -169,7 +169,23 @@ function offerSetup(w) {
   return { req, off };
 }
 
-function main() {
+async function gatewaySelftest() {
+  // 실제 ATCP Agent Gateway 자체 점검. 서버가 흐름을 돌려 보고 만든 기록은 모두 되돌린다.
+  try {
+    const cfg = fs.readFileSync(path.join(__dirname, '..', 'fosej-mall', 'public', 'supabase-config.js'), 'utf8');
+    const url = (cfg.match(/url:\s*'([^']+)'/) || [])[1], key = (cfg.match(/anonKey:\s*'([^']+)'/) || [])[1];
+    if (!url || !key) return null;
+    const res = await fetch(url + '/rest/v1/rpc/atcp_gateway_selftest_v1', { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(20000) });
+    if (res.status === 404) return null; // 아직 함수가 없으면 건너뜀
+    const d = await res.json();
+    if (!res.ok) return { result: '실패', problem: String(d.message || res.status).slice(0, 200) };
+    if (d.skipped) return { result: '건너뜀', problem: '5분 안에 이미 점검함' };
+    const bad = (d.checks || []).filter(c => c.ok !== true);
+    return { result: bad.length || !d.completed ? '실패' : '통과', problem: bad.map(c => c.check + (c.error ? ': ' + c.error : '')).join(', ').slice(0, 200), count: (d.checks || []).length };
+  } catch (e) { return { result: '확인 못 함', problem: String(e.message || e).slice(0, 200) }; }
+}
+
+async function main() {
   const now = new Date();
   const seed = Math.floor(now.getTime() / 1000);
   const r = rng(seed);
@@ -192,6 +208,8 @@ function main() {
     catch (e) { result = '실패'; problem = String(e.message || e).slice(0, 200); }
     rows.push({ at, run, case: label, product: product ? product.name : '', price: product ? product.price : null, result, problem, fix: '', kind: '시험용 가상 거래' });
   }
+  const gw = await gatewaySelftest();
+  if (gw) rows.push({ at, run, case: '실가동 가입판 자체 점검' + (gw.count ? ` (${gw.count}개 확인)` : ''), product: '', price: null, result: gw.result, problem: gw.problem || '', fix: '', kind: '가입판 자체 점검' });
   log.runs = run; log.updatedAt = at; log.seed = seed;
   log.rows = rows.reverse().concat(log.rows || []).slice(0, KEEP);
   fs.writeFileSync(file, JSON.stringify(log, null, 1) + '\n');

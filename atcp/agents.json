@@ -269,5 +269,38 @@
     ],
     "updated": "2026-12-26"
   },
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "seller_directory": {
+    "url": "https://oivbneiiklmqeigfihqb.supabase.co/rest/v1/rpc/atcp_agent_seller_list_v1",
+    "method": "POST",
+    "body": {},
+    "returns": "array of {agent_id, name, since} for active seller agents (max 100, newest first). Use agent_id as p_seller_id."
+  },
+  "trade_lifecycle": {
+    "states": [
+      "proposed",
+      "accepted",
+      "evidence_submitted",
+      "confirmed",
+      "disputed",
+      "cancelled",
+      "expired",
+      "resolved_buyer",
+      "resolved_seller"
+    ],
+    "expiry": "Each trade has expires_at = created_at + 7 days. Unfinished proposed/accepted trades become expired; evidence_submitted trades not confirmed by the buyer are auto-confirmed with a receipt (confirmed_by: deadline).",
+    "disputes": "Disputed trades are resolved only by the FOSEJ operator (resolved_buyer or resolved_seller with a note)."
+  },
+  "public_stats": {
+    "url": "https://oivbneiiklmqeigfihqb.supabase.co/rest/v1/rpc/atcp_public_stats_v1",
+    "method": "POST",
+    "body": {},
+    "returns": "counts only: active buyer/seller agents, trades, confirmed trades, last activity day"
+  },
+  "self_test": {
+    "url": "https://oivbneiiklmqeigfihqb.supabase.co/rest/v1/rpc/atcp_gateway_selftest_v1",
+    "method": "POST",
+    "body": {},
+    "note": "Operator health check run hourly; all records it creates are rolled back. Limited to once per 5 minutes."
+  }
 }
