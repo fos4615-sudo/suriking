@@ -1392,6 +1392,36 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "removedAt": "2026-12-25T22:54:43.469Z",
    "removedReason": "페이지 문구: 판매가 종료"
+  },
+  {
+   "id": "5950655f32a111c6a42973539edf0358",
+   "name": "음식사진 음식촬영 메뉴사진 밀키트사진 영상촬영 홍보용",
+   "category": "크몽 · 인기 목록",
+   "hubDomain": "service",
+   "hubDomainFixed": true,
+   "description": "2026-12-17 크몽 공개 인기 목록 11번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+   "url": "https://kmong.com/gig/557238",
+   "images": [
+    "https://static.cdn.kmong.com/gigs/rhd7j1736511455.jpg?w=214"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-17T07:08:33.000Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-17",
+    "source": "kmong",
+    "sourceUrl": "https://kmong.com/",
+    "rank": 11,
+    "checkedAt": "2026-12-17T07:08:33.000Z"
+   },
+   "sellingPrice": 150000,
+   "priceLabel": "기본 패키지 기준 ~부터",
+   "priceRecordedAt": "2026-12-17T14:39:41Z",
+   "removedReason": "광고·홍보 정리(2026-12-26)"
   }
  ]
 }

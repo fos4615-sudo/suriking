@@ -1,7 +1,7 @@
 {
  "name": "포스이제이몰 FOSEJ Mall 상품 목록 (AI 에이전트용)",
  "generatedAt": "2026-12-26T01:13:00.283Z",
- "count": 292,
+ "count": 291,
  "notes": [
   "다른 판매처의 상품을 소개하는 목록입니다. 구매·결제·배송은 url의 원래 판매처에서 합니다.",
   "price는 priceRecordedAt 시점의 참고 가격입니다. 실제 가격·재고·배송비는 판매처에서 확인해야 합니다.",
@@ -3894,23 +3894,6 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2026-12-26"
-   },
-   "addedAt": "2026-12-17",
-   "new": true
-  },
-  {
-   "id": "5950655f32a111c6a42973539edf0358",
-   "name": "음식사진 음식촬영 메뉴사진 밀키트사진 영상촬영 홍보용",
-   "source": "크몽",
-   "url": "https://kmong.com/gig/557238",
-   "image": "https://static.cdn.kmong.com/gigs/rhd7j1736511455.jpg?w=214",
-   "price": 150000,
-   "currency": "KRW",
-   "priceRecordedAt": "2026-12-17T14:39:41Z",
-   "soldOut": false,
-   "linkCheck": {
-    "result": "ok",
     "day": "2026-12-26"
    },
    "addedAt": "2026-12-17",

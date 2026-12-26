@@ -231,7 +231,6 @@ insert into public.products(id,name,url) values
 ('06d5643ecbcf1b77f72c68aa266b7af2','티보 에렘: 어느 마법 같은 하루 · 그라운드시소 한남','https://nol.yanolja.com/ticket/products/26015953'),
 ('b3377ff0a6bab1f2619f4b69876c2c17','쿠쿠 10인용 IH전기 압력밥솥 그레이스 화이트 CRP-JHPNL1010GPS','https://item.gmarket.co.kr/Item?goodscode=4389630351'),
 ('8586a40b17ebb1eaa450a22a39aaac00','[GS단독][빅] 엘로엘 파데프리 플러스 옐로우 빅 선쿠션 25g 본품2개+리필2개+클렌징티슈+퍼프2매 증정','https://www.gsshop.com/prd/prd.gs?prdid=1121830376'),
-('5950655f32a111c6a42973539edf0358','음식사진 음식촬영 메뉴사진 밀키트사진 영상촬영 홍보용','https://kmong.com/gig/557238'),
 ('4d0400ccf008cc2be861b09aa1134cc9','로지텍코리아 로지텍 MK295 SILENT 무선 키보드 마우스 세트 +키스킨포함','https://item.gmarket.co.kr/Item?goodscode=4212501999'),
 ('835559e72cf0abae9b3640f05c9056c3','빠르게 멋진 인쇄물 디자인해 드립니다.','https://kmong.com/gig/38814'),
 ('7dfe26fc20f53d4feafa11749731399c','77g 베베앙 고평량 로얄 플러스 물티슈 70매 20팩 캡형','https://item.gmarket.co.kr/Item?goodscode=3383368133'),
