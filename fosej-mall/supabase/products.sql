@@ -2,6 +2,8 @@
 begin;
 update public.products set active = false;
 insert into public.products(id,name,url) values
+('cb9d9373af37085ef79657663d7d07f2','금강만두 육개장 630g x5봉/ 부산명물 맛집 / 진한국물과 푸짐한 건더기 / 복수구매시 2000원 추가할인','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=C346632724'),
+('268a988001a3a5f7cc8a7651a7abcac9','(오늘한정 P당.600원대) 캐시10%+GS2천원+2/3구매사은품) 좋은느낌 입는오버 소/중/대 8PX4팩 (최신제조)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=B840642733'),
 ('f823858e21721b3f1cdaf1e9476384fb','(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F611150211'),
 ('0f955c67bed536a274e74304519abd53','고소하고 쫄깃한 오븐 초벌 돼지막창 1kg+1kg (총 2kg) (소스 2팩 증정)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F515316453'),
 ('1b83fdd3b33e9cb8c6a74de3ef4f350d','고소한 일품 구이용 삼겹살 5kg (500g x 10개 소분포장) 냉동','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F710408612'),

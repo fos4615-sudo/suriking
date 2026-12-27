@@ -1,12 +1,12 @@
 {
- "day": "2026-12-26",
- "ranAt": "2026-12-26T01:11:04.983Z",
+ "day": "2026-12-27",
+ "ranAt": "2026-12-27T00:48:22.722Z",
  "apply": true,
  "linkCheck": {
   "checked": 291,
-  "ok": 56,
+  "ok": 55,
   "gone": 0,
-  "unknown": 175,
+  "unknown": 176,
   "skipped": 60,
   "byHost": [
    {
@@ -46,6 +46,12 @@
     "count": 20
    },
    {
+    "host": "kmong.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
+   },
+   {
     "host": "www.oliveyoung.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
@@ -58,16 +64,10 @@
     "count": 20
    },
    {
-    "host": "kmong.com",
-    "result": "ok",
-    "why": "",
-    "count": 16
-   },
-   {
     "host": "itempage3.auction.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
-    "count": 25
+    "count": 26
    },
    {
     "host": "www.11st.co.kr",
@@ -126,7 +126,7 @@
    },
    {
     "host": "itempage3.auction.co.kr",
-    "count": 25
+    "count": 26
    },
    {
     "host": "item.gmarket.co.kr",
@@ -148,11 +148,12 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 1,
+   "candidates": 2,
    "picks": [
-    "(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가"
+    "금강만두 육개장 630g x5봉/ 부산명물 맛집 / 진한국물과 푸짐한 건더기 / 복수구매시 2000원 추가할인",
+    "(오늘한정 P당.600원대) 캐시10%+GS2천원+2/3구매사은품) 좋은느낌 입는오버 소/중/대 8PX4팩 (최신제조)"
    ],
-   "added": 1
+   "added": 2
   },
   {
    "name": "SSG.COM",
@@ -173,12 +174,12 @@
   {
    "name": "롯데ON",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (fetch failed)",
+   "reason": "접속 제한 또는 응답 오류 (HTTP 403)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 1,
- "productCount": 292
+ "added": 2,
+ "productCount": 293
 }

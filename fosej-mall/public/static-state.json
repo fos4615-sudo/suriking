@@ -44,7 +44,7 @@
   "reserve": 99999900000,
   "memberCoins": 100000,
   "memberCount": 1,
-  "productCount": 292
+  "productCount": 293
  },
  "transparency": {
   "totals": {
@@ -86,6 +86,62 @@
   }
  ],
  "products": [
+  {
+   "id": "cb9d9373af37085ef79657663d7d07f2",
+   "name": "금강만두 육개장 630g x5봉/ 부산명물 맛집 / 진한국물과 푸짐한 건더기 / 복수구매시 2000원 추가할인",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=C346632724",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/b4/63/5bb4630553.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-27T00:48:22.722Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-27",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 49,
+    "checkedAt": "2026-12-27T00:48:22.722Z"
+   },
+   "sellingPrice": 2000,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-27T00:48:22.722Z",
+   "description": "2026-12-27 옥션 공개 베스트 목록 49번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "268a988001a3a5f7cc8a7651a7abcac9",
+   "name": "(오늘한정 P당.600원대) 캐시10%+GS2천원+2/3구매사은품) 좋은느낌 입는오버 소/중/대 8PX4팩 (최신제조)",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=B840642733",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/dc/43/5bdc436aa3.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-27T00:48:22.722Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-27",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 59,
+    "checkedAt": "2026-12-27T00:48:22.722Z"
+   },
+   "sellingPrice": 600,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-27T00:48:22.722Z",
+   "description": "2026-12-27 옥션 공개 베스트 목록 59번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
   {
    "id": "f823858e21721b3f1cdaf1e9476384fb",
    "name": "(990원부터/20%추가할인)겨울 한파 두껍고 따뜻한 방한 스포츠 터치 장갑/ 연말 재고 땡처리 최저가",
@@ -8392,6 +8448,6 @@
  "preview": {
   "generatedAt": "2026-12-15T14:50:35.071Z",
   "note": "정적 미리보기 · 실제 회원·잔액·수입이 아닙니다.",
-  "productsRefreshedAt": "2026-12-26"
+  "productsRefreshedAt": "2026-12-27"
  }
 }
