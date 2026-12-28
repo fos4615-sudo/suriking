@@ -1,12 +1,12 @@
 {
- "day": "2026-12-27",
- "ranAt": "2026-12-27T00:48:22.722Z",
+ "day": "2026-12-28",
+ "ranAt": "2026-12-28T01:05:29.092Z",
  "apply": true,
  "linkCheck": {
-  "checked": 291,
-  "ok": 55,
-  "gone": 0,
-  "unknown": 176,
+  "checked": 293,
+  "ok": 54,
+  "gone": 1,
+  "unknown": 178,
   "skipped": 60,
   "byHost": [
    {
@@ -16,22 +16,28 @@
     "count": 11
    },
    {
-    "host": "ohou.se",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 15
-   },
-   {
     "host": "www.kurly.com",
     "result": "ok",
     "why": "",
     "count": 11
    },
    {
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
+   },
+   {
     "host": "nol.yanolja.com",
     "result": "ok",
     "why": "",
-    "count": 14
+    "count": 13
+   },
+   {
+    "host": "nol.yanolja.com",
+    "result": "gone",
+    "why": "페이지 문구: 판매가 종료",
+    "count": 1
    },
    {
     "host": "www.musinsa.com",
@@ -46,12 +52,6 @@
     "count": 20
    },
    {
-    "host": "kmong.com",
-    "result": "ok",
-    "why": "",
-    "count": 15
-   },
-   {
     "host": "www.oliveyoung.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
@@ -64,10 +64,16 @@
     "count": 20
    },
    {
+    "host": "kmong.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
+   },
+   {
     "host": "itempage3.auction.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
-    "count": 26
+    "count": 28
    },
    {
     "host": "www.11st.co.kr",
@@ -106,7 +112,13 @@
   "cap": 29,
   "halted": false,
   "removed": 0,
-  "goneList": [],
+  "goneList": [
+   {
+    "name": "대구간송미술관 특별전 〈겸재 정선〉 · 대구간송미술관",
+    "why": "페이지 문구: 판매가 종료",
+    "streak": 1
+   }
+  ],
   "unknownByHost": [
    {
     "host": "www.gsshop.com",
@@ -126,7 +138,7 @@
    },
    {
     "host": "itempage3.auction.co.kr",
-    "count": 26
+    "count": 28
    },
    {
     "host": "item.gmarket.co.kr",
@@ -148,12 +160,11 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 2,
+   "candidates": 1,
    "picks": [
-    "금강만두 육개장 630g x5봉/ 부산명물 맛집 / 진한국물과 푸짐한 건더기 / 복수구매시 2000원 추가할인",
-    "(오늘한정 P당.600원대) 캐시10%+GS2천원+2/3구매사은품) 좋은느낌 입는오버 소/중/대 8PX4팩 (최신제조)"
+    "(신선집중) 고기중독 삼겹살 2KG 통삼겹/수육용/구이용 (4kg 구매 시 3000원 추가할인)"
    ],
-   "added": 2
+   "added": 1
   },
   {
    "name": "SSG.COM",
@@ -174,12 +185,12 @@
   {
    "name": "롯데ON",
    "status": "unavailable",
-   "reason": "접속 제한 또는 응답 오류 (HTTP 403)",
+   "reason": "접속 제한 또는 응답 오류 (fetch failed)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 2,
- "productCount": 293
+ "added": 1,
+ "productCount": 294
 }
