@@ -20,7 +20,8 @@
   [/already registered/i,'이미 등록된 이메일입니다.'],[/Password should be|weak password/i,'비밀번호는 10자 이상으로, 추측하기 어렵게 입력해 주세요.'],[/rate limit|too many|security purposes/i,'요청이 많습니다. 1분쯤 뒤 다시 시도해 주세요.'],
   [/Database error saving new user/i,'가입을 처리하지 못했습니다. 동의 항목과 입력값을 확인해 주세요.'],[/should be different/i,'이전과 다른 비밀번호를 입력해 주세요.'],
   [/session missing|session not found|JWT expired/i,'로그인 상태가 끝났습니다. 다시 로그인하거나, 비밀번호 찾기를 다시 해 주세요.'],[/Failed to fetch|NetworkError|Load failed/i,'회원 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
-  [/invalid.*email|Unable to validate email/i,'이메일 주소를 확인해 주세요.']];
+  [/invalid.*email|Unable to validate email/i,'이메일 주소를 확인해 주세요.'],
+  [/permission denied|not authorized|insufficient privilege|42501/i,'이 정보를 볼 권한이 없습니다. 최종 관리자 계정으로 로그인해 주세요.']];
  const ko=e=>{const m=String(e&&e.message||e||'요청에 실패했습니다.');const hit=KO.find(([re])=>re.test(m));return Error(hit?hit[1]:m);};
  const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args||{});if(error)throw ko(error);return data;};
  const need=(c,m)=>{if(!c)throw Error(m);};
@@ -71,6 +72,7 @@
     case 'board/edit':return await rpc('fosej_board_edit',{p_id:body.id,p_title:body.title,p_body:body.body});
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
+    case 'products':case 'products/review':throw Error('상품 등록·수정은 지금 쇼핑몰 화면에서 저장하지 않습니다. 상품은 운영자가 상품 목록 파일로 따로 반영합니다.');
     case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
     case 'witness/log':return await rpc('fosej_witness_log');
     case 'witness/set':return await rpc('fosej_witness_set',{p_on:!!body.on});
