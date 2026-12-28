@@ -21,6 +21,7 @@
   [/Database error saving new user/i,'가입을 처리하지 못했습니다. 동의 항목과 입력값을 확인해 주세요.'],[/should be different/i,'이전과 다른 비밀번호를 입력해 주세요.'],
   [/session missing|session not found|JWT expired/i,'로그인 상태가 끝났습니다. 다시 로그인하거나, 비밀번호 찾기를 다시 해 주세요.'],[/Failed to fetch|NetworkError|Load failed/i,'회원 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
   [/invalid.*email|Unable to validate email/i,'이메일 주소를 확인해 주세요.'],
+  [/admin only/i,'최종 관리자만 할 수 있습니다. 최종 관리자 계정으로 로그인해 주세요.'],[/2-500 character note required/i,'누구 손을 들어 줄지 고르고, 판정 이유를 2~500자로 적어 주세요.'],[/not found or not disputed/i,'이미 판정했거나 분쟁 중이 아닌 거래입니다. 목록을 새로고침해 주세요.'],
   [/permission denied|not authorized|insufficient privilege|42501/i,'이 정보를 볼 권한이 없습니다. 최종 관리자 계정으로 로그인해 주세요.']];
  const ko=e=>{const m=String(e&&e.message||e||'요청에 실패했습니다.');const hit=KO.find(([re])=>re.test(m));return Error(hit?hit[1]:m);};
  const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args||{});if(error)throw ko(error);return data;};
@@ -73,6 +74,8 @@
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
     case 'products':case 'products/review':throw Error('상품 등록·수정은 지금 쇼핑몰 화면에서 저장하지 않습니다. 상품은 운영자가 상품 목록 파일로 따로 반영합니다.');
+    case 'atcp/disputes':return await rpc('atcp_agent_admin_disputes_v1',{p_include_resolved:body.all===true});
+    case 'atcp/resolve':return await rpc('atcp_agent_admin_resolve_v1',{p_trade_id:body.id,p_outcome:body.outcome,p_note:body.note});
     case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
     case 'witness/log':return await rpc('fosej_witness_log');
     case 'witness/set':return await rpc('fosej_witness_set',{p_on:!!body.on});
@@ -132,7 +135,7 @@ const SUPA_ROUTE_NAMES={home:'메인화면',shop:'쇼핑몰',product:'상품 상
 let supaStatDays=7;
 function supaOperationsPage(){if(!data.permissions||!data.permissions.canManage)return heading('AI OPERATIONS','AI 운영실','접속자 통계와 운영 현황은 최종 관리자가 확인합니다.')+'<section class="panel"><a class="button" href="#login">최종 관리자 로그인</a></section>';
  queueMicrotask(supaLoadStats);return heading('AI OPERATIONS','AI 운영실','접속자·방문과 회원 활동을 날짜별 표로 확인합니다.')+
- `<section class="panel"><label>조회 기간 <select id="ops-days">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일']].map(([v,t])=>`<option value="${v}"${v===supaStatDays?' selected':''}>${t}</option>`).join('')}</select></label> <button class="button" type="button" id="ops-refresh">새로고침</button></section><div id="ops-report" aria-live="polite">통계를 불러오고 있습니다.</div>${supaSourcesPanel()}`;}
+ `<section class="panel"><label>조회 기간 <select id="ops-days">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일']].map(([v,t])=>`<option value="${v}"${v===supaStatDays?' selected':''}>${t}</option>`).join('')}</select></label> <button class="button" type="button" id="ops-refresh">새로고침</button></section><div id="ops-report" aria-live="polite">통계를 불러오고 있습니다.</div>${supaDisputePanel()}${supaSourcesPanel()}`;}
 async function supaLoadStats(){const el=document.querySelector('#ops-report');if(!el)return;try{const s=await api('visit-stats',{days:supaStatDays});if(!el.isConnected)return;const n=v=>num(v||0);
  const days=s.daily||[],sum=k=>days.reduce((a,d)=>a+Number(d[k]||0),0);
  const daily=table(['날짜','방문자','방문(세션)','페이지 조회','회원가입','상품평','게시글'],days.map(d=>[esc(String(d.day).slice(5).replace('-','/')),n(d.visitors),n(d.sessions),n(d.views),n(d.signups),n(d.reviews),n(d.posts)]).concat(days.length>1?[['<strong>기간 합계</strong>','<strong>'+n(s.totals.visitors)+'</strong>','<strong>'+n(s.totals.sessions)+'</strong>','<strong>'+n(s.totals.views)+'</strong>','<strong>'+n(sum('signups'))+'</strong>','<strong>'+n(sum('reviews'))+'</strong>','<strong>'+n(sum('posts'))+'</strong>']]:[]),'아직 기록이 없습니다.');
@@ -169,3 +172,25 @@ async function supaLoadWitness(){const me=document.querySelector('#witness-me'),
   el.innerHTML='<h2>최근 발송 기록</h2><p class="muted">현재 참여 회원 '+num(w.participants)+'명 · 받는 사람의 이메일은 공개하지 않습니다.</p>'+table(['마감한 날','받은 사람 수','마감 시점 기록 수','마감 해시(앞 16자리)','비고'],w.sends.map(x=>[esc(x.day),num(x.recipients)+'명',num(x.seq),'<code>'+esc(String(x.hash).slice(0,16))+'…</code>',esc(x.note||'')]),'아직 발송 기록이 없습니다. 첫 발송은 참여 회원이 생긴 뒤 한국시간 24시 마감 직후에 이루어집니다.')+'<p class="footnote">받은 메일의 마감 해시가 <a href="#security">토큰 장부 보안·검증</a> 화면이나 위 표와 같으면, 그날 이후 장부가 바뀌지 않았다는 뜻입니다.</p>';
  }catch(e){el.textContent=e.message;}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-witness-toggle]');if(!b)return;b.disabled=true;try{const on=b.dataset.witnessToggle==='1';if(on&&!confirm('장부 확인 자료를 받을 이메일 주소('+(data.me.email||'')+')를 이 목적에 쓰는 것에 동의하시나요?')){b.disabled=false;return;}const r=await api('witness/set',{on});data.me.witnessOpt=r.witnessOpt;supaLoadWitness();toast(r.witnessOpt?'거래 증명 메일에 참여했습니다.':'참여를 해제했습니다.');}catch(err){toast(err.message);b.disabled=false;}});
+
+// ---------- AI 운영실: AI 거래 분쟁 판정 (2026-12-28) ----------
+// 최종 관리자만 보입니다. 판정은 가상 거래 상태만 바꾸며, 실제 돈은 움직이지 않습니다.
+let supaDisputeAll=false;
+function supaDisputePanel(){queueMicrotask(supaLoadDisputes);return '<section class="panel" id="atcp-disputes"><h2>AI 거래 분쟁 판정</h2><p>구매자 AI나 판매자 AI가 분쟁을 걸면 여기에 모입니다. 거래 기록을 보고 누구 손을 들어 줄지 고른 뒤 이유를 적어 주세요. 시험(가상) 거래라 실제 돈은 움직이지 않습니다.</p><label class="check"><input type="checkbox" id="disputes-all"'+(supaDisputeAll?' checked':'')+'> 최근 30일 판정한 거래도 보기</label> <button class="button" type="button" id="disputes-refresh">새로고침</button><div id="disputes-list" aria-live="polite">분쟁 목록을 불러오고 있습니다.</div></section>';}
+async function supaLoadDisputes(){const el=document.querySelector('#disputes-list');if(!el)return;
+ try{const rows=await api('atcp/disputes',{all:supaDisputeAll});if(!el.isConnected)return;
+  if(!rows||!rows.length){el.innerHTML='<p>지금 판정할 분쟁이 없습니다.</p>';return;}
+  const who=v=>v==='buyer'?'구매자':v==='seller'?'판매자':'알 수 없음';
+  el.innerHTML=rows.map(t=>{const open=t.status==='disputed';const when=t.disputed_at?esc(date(t.disputed_at)):'';
+   return '<article class="panel" style="margin:10px 0"><p><strong>'+esc(t.reference)+'</strong> · '+num(t.amount_krw)+'원'+(t.catalog_checked?' · 쇼핑몰 상품':' · 판매자 자체 상품')+'</p>'+
+   '<p>구매자 AI: '+esc(t.buyer_name||'')+' · 판매자 AI: '+esc(t.seller_name||'')+'</p>'+
+   '<p>분쟁 제기: '+who(t.disputed_by)+(when?' · '+when:'')+' · 발송 증거: '+(t.evidence_sha256?'제출됨':'없음')+'</p>'+
+   (open?'<form class="fields dispute-form" data-id="'+esc(t.trade_id)+'"><label class="check"><input type="radio" name="outcome" value="buyer" required> 구매자 손 들어 주기</label><label class="check"><input type="radio" name="outcome" value="seller"> 판매자 손 들어 주기</label><div class="field"><label>판정 이유 · 2~500자</label><input name="note" required minlength="2" maxlength="500"></div><button class="button primary">판정 저장</button><p class="footnote dispute-error" role="alert"></p></form>'
+    :'<p><span class="badge">'+(t.status==='resolved_buyer'?'구매자 승':'판매자 승')+'</span> '+esc(t.resolution_note||'')+'</p>')+'</article>';}).join('');
+ }catch(e){el.textContent=e.message;}}
+document.addEventListener('click',e=>{if(e.target.id==='disputes-refresh')supaLoadDisputes();});
+document.addEventListener('change',e=>{if(e.target.id!=='disputes-all')return;supaDisputeAll=e.target.checked;supaLoadDisputes();});
+document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.closest('.dispute-form');if(!f)return;e.preventDefault();
+ const btn=f.querySelector('button');btn.disabled=true;
+ try{await api('atcp/resolve',{id:f.dataset.id,outcome:f.outcome.value,note:f.note.value.trim()});toast('판정을 저장했습니다.');supaLoadDisputes();}
+ catch(err){f.querySelector('.dispute-error').textContent=err.message;btn.disabled=false;}});
