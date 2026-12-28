@@ -7,12 +7,12 @@
 
   // ---------- 흐름도 ----------
   const box = (n, who, text, tone) => {
-    const bg = tone === 'money' ? '#fff4d6' : tone === 'check' ? '#e8f4d8' : tone === 'warn' ? '#fde6df' : '#ffffff';
-    return `<li style="list-style:none;background:${bg};border:1px solid #d5dacb;border-radius:12px;padding:12px 14px;color:#182027">
-      <div style="font-size:12px;color:#4d5a52;font-weight:700">${n}. ${esc(who)}</div><div style="font-size:15px">${esc(text)}</div></li>`;
+    const bg = tone === 'money' ? '#fff4d6' : tone === 'check' ? '#d8f4f3' : tone === 'warn' ? '#fde6df' : '#ffffff';
+    return `<li style="list-style:none;background:${bg};border:1px solid #cadbda;border-radius:12px;padding:12px 14px;color:#182727">
+      <div style="font-size:12px;color:#446362;font-weight:700">${n}. ${esc(who)}</div><div style="font-size:15px">${esc(text)}</div></li>`;
   };
-  const arrow = '<li aria-hidden="true" style="list-style:none;text-align:center;color:#6b7d55;font-size:20px;line-height:1">↓</li>';
-  const side = (title, items) => `<div style="border:1px dashed #c96a4a;border-radius:12px;padding:12px 14px;background:#fff8f5;color:#182027">
+  const arrow = '<li aria-hidden="true" style="list-style:none;text-align:center;color:#557d7c;font-size:20px;line-height:1">↓</li>';
+  const side = (title, items) => `<div style="border:1px dashed #c96a4a;border-radius:12px;padding:12px 14px;background:#fff8f5;color:#182727">
       <div style="font-weight:700;margin-bottom:4px">${esc(title)}</div><ol style="margin:0;padding-left:18px">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ol></div>`;
 
   window.atcpFlowPanel = function () {
@@ -71,12 +71,12 @@
   }
 
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const tag = (text, bg) => `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:${bg};color:#182027">${esc(text)}</span>`;
+  const tag = (text, bg) => `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:${bg};color:#182727">${esc(text)}</span>`;
 
   function boardBody() {
     const rows = [];
     demoTrades.forEach(t => rows.push({ kind: tag('시험용', '#ffe7a3'), date: fmt(t.at), what: `가상 거래 체험 · ${t.scenario}`, state: t.result, hash: t.hash }));
-    (anchors || []).forEach(a => rows.push({ kind: tag('공개 장부', '#d8efc0'), date: a.date + ' 00:13', what: `회원 장부 일일 공개 기록 · 누적 ${a.records}건`, state: a.ok ? '검증 통과' : '확인 필요', hash: a.hash }));
+    (anchors || []).forEach(a => rows.push({ kind: tag('공개 장부', '#c2edec'), date: a.date + ' 00:13', what: `회원 장부 일일 공개 기록 · 누적 ${a.records}건`, state: a.ok ? '검증 통과' : '확인 필요', hash: a.hash }));
     const pages = Math.max(1, Math.ceil(rows.length / PER)); if (page > pages) page = pages;
     const shown = rows.slice((page - 1) * PER, page * PER);
     const total = rows.length;
@@ -108,7 +108,7 @@
     const pages = Math.max(1, Math.ceil(total / PER)); if (tpage > pages) tpage = pages;
     const shown = rows.slice((tpage - 1) * PER, tpage * PER);
     const fails = rows.filter(r => r.result === '실패').length;
-    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${r.kind === '가입판 자체 점검' ? tag('가입판 자체 점검', '#d6ecff') : tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.product ? esc(r.product) + (r.price ? ' · ' + Number(r.price).toLocaleString('ko-KR') + '원' : '') : '-'}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
+    const body = shown.length ? shown.map((r, i) => `<tr><td>${total - ((tpage - 1) * PER + i)}</td><td>${r.kind === '가입판 자체 점검' ? tag('가입판 자체 점검', '#dff6f5') : tag('시험용 가상 거래', '#ffe7a3')}</td><td>${esc(r.at)}</td><td>${esc(r.run)}회</td><td>${esc(r.case)}</td><td>${r.product ? esc(r.product) + (r.price ? ' · ' + Number(r.price).toLocaleString('ko-KR') + '원' : '') : '-'}</td><td>${r.result === '실패' ? '<strong style="color:#b3261e">실패</strong>' : esc(r.result)}</td><td>${esc(r.problem || '-')}</td><td>${esc(r.fix || '-')}</td></tr>`).join('')
       : '<tr><td colspan="8">아직 시험 기록이 없습니다.</td></tr>';
     const nav = pager(tpage, pages, 'data-atcp-test-page');
     return `<p>마지막 시험: <strong>${esc(tlog.updatedAt || '-')}</strong> (한국시간) · 누적 ${esc(tlog.runs || 0)}회차 · 기록 ${total}줄 · 실패 ${fails}줄</p>
