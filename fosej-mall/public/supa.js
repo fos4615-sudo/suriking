@@ -30,6 +30,8 @@
  async function state(){
   await ready;const r=await rpc('fosej_state');const s=structuredClone(window.FOSEJ_STATIC);
   Object.assign(s,{me:r.me,permissions:r.permissions,members:r.members,transfers:r.transfers,signupTier:r.signupTier,rewards:r.rewards,passwordReset:{available:true},visitRewards:r.visitRewards||null,setupNeeded:false});
+  // 회원이 등록한 상품(승인된 것 + 본인 것, 관리자는 전부)을 쇼핑몰 목록에 합친다 (12/28)
+  try{const mp=await rpc('fosej_member_products_v1');if(Array.isArray(mp)){const have=new Set(s.products.map(p=>p.id));s.products=s.products.concat(mp.filter(p=>!have.has(p.id)));}}catch{}
   if(r.audit)s.audit=r.audit;s.summary={...s.summary,memberCount:r.memberCount,memberCoins:r.memberCoins};return s;
  }
  // 방문 기록: 브라우저 무작위 ID와 화면 이름만 보냄(개인정보·IP 없음). '추적 안 함' 설정이면 보내지 않음.
@@ -73,7 +75,8 @@
     case 'board/edit':return await rpc('fosej_board_edit',{p_id:body.id,p_title:body.title,p_body:body.body});
     case 'board/view':{let v='';try{v=localStorage.getItem('fosej_board_viewer')||'';if(!/^[a-f0-9]{32}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('fosej_board_viewer',v);}}catch{}return await rpc('fosej_board_view',{p_id:body.id,p_viewer:v});}
     case 'board/file':return await rpc('fosej_board_file',{p_post:body.post,p_file:body.file});
-    case 'products':case 'products/review':throw Error('상품 등록·수정은 지금 쇼핑몰 화면에서 저장하지 않습니다. 상품은 운영자가 상품 목록 파일로 따로 반영합니다.');
+    case 'products':{const own=(data.products||[]).find(p=>p.id===body.id);if(body.id&&!(own&&own.memberProductId))throw Error('운영자가 등록한 상품은 상품 목록 파일로만 고칠 수 있습니다.');const price=Number(String(body.sellingPrice||'').replace(/[^0-9]/g,''));need(price>0,'판매 가격을 원 단위로 입력해 주세요. 가격이 있어야 등록할 수 있습니다.');const r=await rpc('fosej_member_product_submit',{p_id:own?own.memberProductId:null,p_name:body.name,p_url:body.url,p_price:price,p_description:[body.category,body.description].filter(Boolean).join(' · '),p_images:(body.images||[]).slice(0,2)});return r;}
+    case 'products/review':{const p=(data.products||[]).find(x=>x.id===body.id);need(p&&p.memberProductId,'회원이 등록한 상품만 여기에서 검토합니다.');return await rpc('fosej_member_product_review',{p_id:p.memberProductId,p_approve:body.approve===true,p_note:body.note||''});}
     case 'atcp/disputes':return await rpc('atcp_agent_admin_disputes_v1',{p_include_resolved:body.all===true});
     case 'atcp/resolve':return await rpc('atcp_agent_admin_resolve_v1',{p_trade_id:body.id,p_outcome:body.outcome,p_note:body.note});
     case 'visit-stats':return await rpc('fosej_visit_stats',{p_days:Number(body.days)||7});
