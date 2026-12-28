@@ -153,7 +153,12 @@ async function collectNew(products) {
       // 가격이 있는 상품만 새로 등록한다 (가격 없는 상품은 건너뛰고 다음 순위로)
       const items = all.filter(c => c.url && c.name && c.price && !seen.has(identity(c.url)));
       row.candidates = items.length;
-      for (const c of items.sort((a, b) => (a.rank || 999) - (b.rank || 999)).slice(0, PER_SOURCE)) {
+      // 고르는 순서(다니엘 12/28): 1순위 인기상품(공개 인기 목록 순위가 높은 것), 2순위 저가상품.
+      // 인기 상위 3개를 먼저 고르고, 남은 후보 중 가장 싼 상품으로 5개를 채운다.
+      const byRank = items.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
+      const popular = byRank.slice(0, Math.min(3, PER_SOURCE));
+      const cheap = byRank.slice(popular.length).sort((a, b) => a.price - b.price || (a.rank || 999) - (b.rank || 999)).slice(0, PER_SOURCE - popular.length);
+      for (const c of popular.concat(cheap)) {
         seen.add(identity(c.url));
         row.picks.push({ name: String(c.name).slice(0, 200), url: c.url, image: /^https:\/\//.test(c.image || '') ? c.image : '', rank: c.rank || null, price: c.price || null });
       }
@@ -219,8 +224,8 @@ async function main() {
     const fresh = [];
     for (const s of sources) for (const pk of s.picks) fresh.push(toProduct(s, pk, ownerId));
     const have = new Set(state.products.map(p => p.id));
-    added = fresh.filter(p => !have.has(p.id));
-    state.products = added.concat(state.products); // 새 상품을 맨 앞에
+    added = fresh.filter(p => !have.has(p.id)).sort((a, b) => (Number(a.sellingPrice) || Infinity) - (Number(b.sellingPrice) || Infinity));
+    state.products = added.concat(state.products); // 새 상품을 맨 앞에, 그 안에서는 낮은 가격 먼저
     if (state.summary) state.summary.productCount = state.products.length;
     if (state.preview) state.preview.productsRefreshedAt = day;
   }

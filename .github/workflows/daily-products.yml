@@ -7,7 +7,7 @@ name: 매일 상품 점검과 신규 등록
 
 on:
   schedule:
-    - cron: '13 21 * * *'  # UTC 21:13 = 한국시간 오전 6시 13분 (정각은 GitHub가 자주 건너뛰어 피함)
+    - cron: '3 20 * * *'   # UTC 20:03 = 한국시간 오전 5시 3분 (다니엘 12/28 요청, 정각은 GitHub가 자주 건너뛰어 피함)
   workflow_dispatch: {}
 
 permissions:

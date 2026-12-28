@@ -20,7 +20,11 @@ function hubPool(mode=hubMode){
  const words=hubSearch.toLowerCase().split(/\s+/).filter(Boolean);
  return hubPublic().filter(p=>words.every(w=>[p.name,p.category,p.description,HUB_DOMAINS.find(([id])=>id===hubClassify(p).domain)?.[1]].join(' ').toLowerCase().includes(w)))
  .filter(p=>mode==='popular'?!!p.autoImport&&hubRecent(p.autoImport.checkedAt||p.autoImport.day,7):mode==='new'?hubRecent(p.created,14):true)
- .sort((a,b)=>String(mode==='popular'?b.autoImport?.checkedAt||'':b.created||'').localeCompare(String(mode==='popular'?a.autoImport?.checkedAt||'':a.created||'')));
+ .sort(hubOrder(mode));
+}
+// 배열 순서(다니엘 12/28): 최신순, 같은 날 등록된 상품끼리는 낮은 가격 먼저
+function hubOrder(mode){const when=p=>String(mode==='popular'?p.autoImport?.checkedAt||'':p.created||'');const kst=v=>{const t=Date.parse(v);return Number.isFinite(t)?new Date(t+9*3600000).toISOString().slice(0,10):'';};const price=p=>Number(p.sellingPrice)>0?Number(p.sellingPrice):Infinity;
+ return (a,b)=>kst(when(b)).localeCompare(kst(when(a)))||price(a)-price(b)||when(b).localeCompare(when(a));
 }
 function hubResults(){return hubPool().filter(p=>hubDomain==='all'||hubClassify(p).domain===hubDomain);}
 function hubControls(){const pool=hubPool();return '<section class="panel hub-intro"><div class="eyebrow">FOSEJ SHOPPING</div><h2>인기 상품부터, 필요한 분야까지</h2><p>찾는 상품을 검색하고 분야를 선택하세요.</p><form id="hub-search" class="hub-search"><input aria-label="상품 검색" name="query" placeholder="상품명 · 지역 · 서비스 검색" value="'+esc(hubSearch)+'"><button class="button primary" type="submit">검색</button></form><div class="hub-chips" aria-label="상품 찾기 방식">'+HUB_MODES.map(([id,label])=>'<button class="button '+(hubMode===id?'primary':'')+'" data-hub-mode="'+id+'" aria-pressed="'+(hubMode===id)+'">'+label+' <span class="hub-count">'+hubPool(id).length+'</span></button>').join('')+'</div><h3>분야별로 찾기</h3><div class="hub-chips" aria-label="상품 분야">'+HUB_DOMAINS.map(([id,label])=>{const n=pool.filter(p=>id==='all'||hubClassify(p).domain===id).length;return '<button class="button '+(hubDomain===id?'primary':'')+'" data-hub-domain="'+id+'" aria-pressed="'+(hubDomain===id)+'">'+label+' <span class="hub-count">'+n+'</span></button>';}).join('')+'</div><p class="footnote">최근 인기 목록: 최근 7일 동안 판매처 공개 인기 목록에서 확인한 상품 · 새로 등록: 최근 14일. 실제 판매량 순위나 실시간 재고를 의미하지 않습니다. 개수는 검색 조건을 반영하며, 찾기 방식을 바꾸면 전체 분야로 이동합니다.</p><button class="button" data-hub-reset>전체 상품으로 초기화</button></section>';}
