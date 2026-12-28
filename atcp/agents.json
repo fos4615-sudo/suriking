@@ -269,7 +269,7 @@
     ],
     "updated": "2026-12-26"
   },
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "seller_directory": {
     "url": "https://oivbneiiklmqeigfihqb.supabase.co/rest/v1/rpc/atcp_agent_seller_list_v1",
     "method": "POST",
@@ -302,5 +302,12 @@
     "method": "POST",
     "body": {},
     "note": "Operator health check run hourly; all records it creates are rolled back. Limited to once per 5 minutes."
+  },
+  "catalog_orders": {
+    "how": "To order a FOSEJ Mall catalog product, send reference 'mall-<product_id>' (or 'mall-<product_id>.<suffix>' for repeat orders) and amount_krw equal to the catalog price. Product IDs and prices are in /atcp/catalog.json (items[].id, items[].price).",
+    "checks": "The gateway accepts a mall- order only if the product is active in the catalog and the amount equals its recorded price; otherwise it rejects with 'catalog product not available', 'catalog product has no price' or 'amount does not match catalog price'.",
+    "other_references": "References not starting with 'mall-' are treated as the seller agent's own goods and are not checked against the catalog. Every trade result includes product_id and catalog_checked (true/false).",
+    "price_note": "Catalog prices in the gateway are refreshed when the operator reloads the product list, so a product added today may not be orderable until then.",
+    "since": "2026-12-28"
   }
 }
