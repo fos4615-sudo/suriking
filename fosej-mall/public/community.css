@@ -73,3 +73,14 @@ button:focus-visible,a:focus-visible{outline-color:#51ccc8}
 .brand-icon{background:#6ccbc4;color:#0b3b3a}
 #fo-podcast button,#fo-podcast [style*="border-radius:50%"]{background:#6ccbc4!important}
 body{background:#fbfefe}
+
+/* 왼쪽 메뉴: 옅은 검정 (다니엘 12/28) — 선택 메뉴는 청록 강조 유지 */
+.sidebar{background:#2b2f33;color:#d5dadd;border-right:1px solid #2b2f33}
+.brand{color:#ffffff}.brand small{color:#b9c1c6}.brand-ko{color:#9fe3de}
+.brand-icon{background:#6ccbc4;color:#0b3b3a}
+.nav-label,.sidebar .eyebrow{color:#8f999f}
+nav a{color:#e6eaec}
+nav a:hover{background:#3a3f44;color:#ffffff}
+nav a.active{background:#3a4447;color:#8fe0da;font-weight:700;box-shadow:inset 3px 0 0 #6ccbc4}
+.sidebar-foot{color:#aab3b8}.sidebar-foot strong{color:#8fe0da}
+.sidebar .menu-toggle{background:#3a3f44;color:#ffffff;border-color:#4a5056}
