@@ -54,6 +54,7 @@ nav a.active{background:#e3f2fd;color:#0f5fa6;font-weight:700;box-shadow:inset 3
 .menu-toggle{border-color:#a9d6f5}
 .topbar{background:#fff;border-bottom:1px solid #a9d6f5}
 .panel,.stat,.card,article.panel{border-color:#b9ddf6}
+.product-art{background:#f4f9fd}
 button:focus-visible,a:focus-visible{outline-color:#3d9be0}
 .button.primary,button.primary,.primary{background:#1b7fd1;border-color:#1b7fd1;color:#fff}
 .button.primary:hover,button.primary:hover{background:#1366b0;border-color:#1366b0}
