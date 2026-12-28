@@ -21,6 +21,8 @@ const F = {
   report: path.join(PUB, 'daily-products-report.json'),
 };
 const UA = 'FOSEJMallLinkCheck/1.0 (+https://suriking.kr/about/)';
+// 판매처는 매일 처음 상태로 다시 확인한다 (다니엘 12/28): 그날 robots.txt가 허용하고 접속되면 추가,
+// 금지·거부되면 그날만 건너뛰고 기록. 막힌 곳을 우회하거나 억지로 접속하지 않는다.
 const PER_SOURCE = 5, REMOVE_CAP = 0.10, TIMEOUT = 15000, HOST_GAP = 1200;
 const GONE = ['존재하지 않는 상품', '존재하지 않거나', '판매가 종료', '판매종료된', '판매 종료된', '판매중지', '판매 중지', '삭제된 상품', '상품이 없습니다', '상품 정보가 없습니다', '페이지를 찾을 수 없', '요청하신 페이지를 찾을 수', '판매하지 않는 상품'];
 const BLOCK = ['captcha', 'access denied', 'are you a robot', 'not a robot', 'verify you are human', 'cf-challenge', '로봇이 아닙니다', '비정상적인 접근', '보안 확인', '접속이 원활하지'];
@@ -46,12 +48,14 @@ async function get(url) {
 
 // robots.txt: 판매처가 자동 접속을 막은 경로는 열지 않는다 (이 점검기 이름 또는 * 규칙).
 const robotsCache = new Map();
+const robotsWhy = new Map(); // 규칙 파일을 읽지 못한 이유 (차단과 구분하기 위해)
 async function robotsRules(origin) {
   if (robotsCache.has(origin)) return robotsCache.get(origin);
-  let rules = null; // null = 읽지 못함 → 열지 않음
+  let rules = null; // null = 읽지 못함 → 열지 않음 (이유는 robotsWhy에 남김)
   try {
     const r = await get(origin + '/robots.txt');
     if (r.status >= 400 && r.status < 500) rules = [];          // robots.txt 없음 = 제한 없음
+    else if (r.status !== 200) robotsWhy.set(origin, 'HTTP ' + r.status);
     else if (r.status === 200) {
       const groups = []; let cur = null, lastUA = false;
       for (const raw of r.html.split(/\r?\n/)) {
@@ -63,7 +67,7 @@ async function robotsRules(origin) {
       const mine = groups.filter(g => g.agents.some(a => a !== '*' && 'fosejmalllinkcheck'.startsWith(a)));
       rules = (mine.length ? mine : groups.filter(g => g.agents.includes('*'))).flatMap(g => g.rules);
     }
-  } catch { rules = null; }
+  } catch (e) { rules = null; robotsWhy.set(origin, e.name === 'AbortError' ? '응답 없음' : '연결 오류'); }
   robotsCache.set(origin, rules);
   return rules;
 }
@@ -72,6 +76,12 @@ function pathMatch(pattern, p) {
   const end = pattern.endsWith('$'); const body = end ? pattern.slice(0, -1) : pattern;
   const re = new RegExp('^' + body.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (end ? '$' : ''));
   return re.test(p) ? body.length : -1;
+}
+// 'allow' | 'deny'(규칙상 금지) | 'unread'(규칙 파일을 읽지 못함 — 일시 오류일 수 있어 이번엔 열지 않음)
+async function robotsCheck(url) {
+  const u = new URL(url); const rules = await robotsRules(u.origin);
+  if (rules === null) return 'unread';
+  return (await robotsAllowed(url)) ? 'allow' : 'deny';
 }
 async function robotsAllowed(url) {
   const u = new URL(url); const rules = await robotsRules(u.origin);
@@ -84,7 +94,9 @@ async function robotsAllowed(url) {
 // 상품 한 개의 연결 상태: ok | gone | unknown | skipped
 async function checkLink(p) {
   try {
-    if (!(await robotsAllowed(p.url))) return { result: 'skipped', why: '판매처 robots.txt가 자동 접속을 막음' };
+    const rb = await robotsCheck(p.url);
+    if (rb === 'deny') return { result: 'skipped', why: '판매처 robots.txt가 자동 접속을 막음' };
+    if (rb === 'unread') return { result: 'unknown', why: 'robots.txt를 읽지 못함 (' + (robotsWhy.get(new URL(p.url).origin) || '오류') + ')' };
     const r = await get(p.url);
     if (r.status === 404 || r.status === 410) return { result: 'gone', why: 'HTTP ' + r.status };
     if (r.status === 401 || r.status === 403 || r.status === 429 || r.status >= 500) return { result: 'unknown', why: 'HTTP ' + r.status + ' (접속 제한·오류)' };
@@ -144,9 +156,12 @@ async function collectNew(products) {
   for (const s of SOURCES) {
     const row = { id: s.id, name: s.name, status: 'ok', reason: '', candidates: 0, picks: [] };
     try {
-      if (!(await robotsAllowed(s.url))) throw Error('robots.txt가 자동 접속을 막음');
+      const rb = await robotsCheck(s.url);
+      if (rb === 'deny') { row.status = 'blocked'; row.reason = '오늘 차단: 판매처 robots.txt가 자동 접속을 금지 (내일 다시 확인)'; out.push(row); await sleep(HOST_GAP); continue; }
+      if (rb === 'unread') throw Object.assign(Error('robots.txt를 읽지 못함 (' + (robotsWhy.get(new URL(s.url).origin) || '오류') + ')'), { kind: 'temporary' });
       const r = await get(s.url);
-      if (r.status !== 200) throw Error('HTTP ' + r.status);
+      if (r.status === 401 || r.status === 403) throw Object.assign(Error('판매처가 접속을 거부 (HTTP ' + r.status + ')'), { kind: 'refused' });
+      if (r.status !== 200) throw Object.assign(Error('HTTP ' + r.status), { kind: 'temporary' });
       const prices = s.id === 'auction' ? auctionPrices(r.html) : new Map();
       const all = parse(s, r.html).map(c => ({ ...c, price: c.price || prices.get(identity(c.url)) || null }));
       row.listPrices = Object.fromEntries(all.filter(c => c.price).map(c => [identity(c.url), c.price]));
@@ -163,7 +178,11 @@ async function collectNew(products) {
         row.picks.push({ name: String(c.name).slice(0, 200), url: c.url, image: /^https:\/\//.test(c.image || '') ? c.image : '', rank: c.rank || null, price: c.price || null });
       }
       if (!items.length) { row.status = 'unavailable'; row.reason = '공개 목록에서 새 상품을 찾지 못함'; }
-    } catch (e) { row.status = 'unavailable'; row.reason = '접속 제한 또는 응답 오류 (' + (e.message || e.name) + ')'; }
+    } catch (e) {
+      const msg = e.name === 'AbortError' ? '응답 없음' : (e.message === 'fetch failed' ? '연결 오류' : (e.message || e.name));
+      if (e.kind === 'refused') { row.status = 'refused'; row.reason = '접속 거부: ' + msg; }
+      else { row.status = 'error'; row.reason = '일시 오류: ' + msg; }
+    }
     out.push(row);
     await sleep(HOST_GAP);
   }
