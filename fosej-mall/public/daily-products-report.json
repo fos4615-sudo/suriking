@@ -1,12 +1,12 @@
 {
  "day": "2026-12-28",
- "ranAt": "2026-12-28T01:33:14.427Z",
+ "ranAt": "2026-12-28T01:37:18.116Z",
  "apply": true,
  "linkCheck": {
   "checked": 294,
-  "ok": 41,
-  "gone": 0,
-  "unknown": 193,
+  "ok": 54,
+  "gone": 1,
+  "unknown": 179,
   "skipped": 60,
   "byHost": [
    {
@@ -22,28 +22,28 @@
     "count": 11
    },
    {
-    "host": "nol.yanolja.com",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 14
-   },
-   {
     "host": "ohou.se",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 15
    },
    {
+    "host": "nol.yanolja.com",
+    "result": "ok",
+    "why": "",
+    "count": 13
+   },
+   {
+    "host": "nol.yanolja.com",
+    "result": "gone",
+    "why": "페이지 문구: 판매가 종료",
+    "count": 1
+   },
+   {
     "host": "www.musinsa.com",
     "result": "skipped",
     "why": "판매처 robots.txt가 자동 접속을 막음",
     "count": 20
-   },
-   {
-    "host": "kmong.com",
-    "result": "ok",
-    "why": "",
-    "count": 15
    },
    {
     "host": "m.ssg.com",
@@ -56,6 +56,12 @@
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
+   },
+   {
+    "host": "kmong.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
    },
    {
     "host": "www.coupang.com",
@@ -106,15 +112,17 @@
   "cap": 29,
   "halted": false,
   "removed": 0,
-  "goneList": [],
+  "goneList": [
+   {
+    "name": "대구간송미술관 특별전 〈겸재 정선〉 · 대구간송미술관",
+    "why": "페이지 문구: 판매가 종료",
+    "streak": 1
+   }
+  ],
   "unknownByHost": [
    {
     "host": "www.gsshop.com",
     "count": 11
-   },
-   {
-    "host": "nol.yanolja.com",
-    "count": 14
    },
    {
     "host": "ohou.se",

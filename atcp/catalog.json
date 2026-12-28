@@ -1,6 +1,6 @@
 {
  "name": "포스이제이몰 FOSEJ Mall 상품 목록 (AI 에이전트용)",
- "generatedAt": "2026-12-28T01:35:14.280Z",
+ "generatedAt": "2026-12-28T01:39:18.513Z",
  "count": 294,
  "notes": [
   "다른 판매처의 상품을 소개하는 목록입니다. 구매·결제·배송은 url의 원래 판매처에서 합니다.",
@@ -3233,7 +3233,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3301,7 +3301,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3318,7 +3318,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "gone",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3386,7 +3386,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3403,7 +3403,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3471,7 +3471,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3539,7 +3539,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3607,7 +3607,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3624,7 +3624,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3692,7 +3692,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3760,7 +3760,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3828,7 +3828,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3896,7 +3896,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
@@ -3913,7 +3913,7 @@
    "priceRecordedAt": "2026-12-17T14:39:41Z",
    "soldOut": false,
    "linkCheck": {
-    "result": "unknown",
+    "result": "ok",
     "day": "2026-12-28"
    },
    "addedAt": "2026-12-17",
