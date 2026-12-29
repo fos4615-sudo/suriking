@@ -1,6 +1,37 @@
 {
  "products": [
   {
+   "id": "65939d664f16377b221a4d054ea00507",
+   "name": "대구간송미술관 특별전 〈겸재 정선〉 · 대구간송미술관",
+   "category": "NOL 티켓 · 인기 목록",
+   "hubDomain": "leisure",
+   "hubDomainFixed": true,
+   "description": "2026-12-17 NOL 티켓 공개 인기 목록 2번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요.",
+   "url": "https://nol.yanolja.com/ticket/products/26011790",
+   "images": [
+    "https://ticketimage.interpark.com/Play/image/large/26/26011790_p.gif"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-17T07:08:33.000Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-17",
+    "source": "nolexhibit",
+    "sourceUrl": "https://nol.yanolja.com/ticket",
+    "rank": 2,
+    "checkedAt": "2026-12-17T07:08:33.000Z"
+   },
+   "sellingPrice": 14000,
+   "priceLabel": "좌석·회차별 최저가",
+   "priceRecordedAt": "2026-12-17T14:39:41Z",
+   "removedAt": "2026-12-29T02:45:28.359Z",
+   "removedReason": "페이지 문구: 판매가 종료"
+  },
+  {
    "id": "436502fb3f551ebbe2a048c203729650",
    "name": "비비고 도톰동그랑땡 340g 2개 + 도톰 해물완자 340g 2개",
    "category": "G마켓 · 인기 목록",
