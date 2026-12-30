@@ -3,6 +3,11 @@ begin;
 update public.products set active = false;
 alter table public.products add column if not exists price_krw integer;
 insert into public.products(id,name,url,price_krw) values
+('cf60284a3e332eb3835770def81b7e7f','(전상품990원+무료배송)1+1 초강력 접착 양면 만능테이프 외 300종/ 물가안정 프로젝트 최저가 골라담기','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E771815656',990),
+('927b7334ef6ec4d82cc339966541b9e7','춘천양념 닭갈비 600g x 4팩(총2.4kg)/ 닭다리순살/ 2개 구매시 3000원 추가할인','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=D558280599',3000),
+('6563d2a4ae1d0fa571e846ef4d672fba','최초가69900원26FW 울모달 블렌드 시어 터틀 4종','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F690989438',69900),
+('3bbc4733a20b34830c8e3c386198a636','(창고대방출) HEAD 헤드 남녀 방수/발수 방한화 쿠셔닝 운동화 러닝화 26시즌 홈쇼핑상품 택가 149000원','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F713249910',149000),
+('cbb94852438406d4618e8cc5bbf084b3','라렌느라렌느라렌느 모달 스킨 요술티셔츠 패키지(4종)_667105','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F679871530',667105),
 ('fa5d2f3e48755465f8d699912af490fd','티뷰/샐리 FW BEST 인기 9950원부터 여성 가디건/원피스/팬츠/자켓/코트 외 150종','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E280553843',9950),
 ('29a6d4ba66771726db08913d327aca5e','(NS홈쇼핑)정성곳간 뼈없는 갈비탕 800gX8팩35674756','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F472636678',35674756),
 ('cc5417348abb4dabf8adba86ec17f2c1','(신선집중) 고기중독 삼겹살 2KG 통삼겹/수육용/구이용 (4kg 구매 시 3000원 추가할인)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F539874075',3000),

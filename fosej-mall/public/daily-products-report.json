@@ -1,18 +1,24 @@
 {
- "day": "2026-12-29",
- "ranAt": "2026-12-29T02:45:28.359Z",
+ "day": "2026-12-30",
+ "ranAt": "2026-12-30T01:11:30.253Z",
  "apply": true,
  "linkCheck": {
-  "checked": 294,
+  "checked": 295,
   "ok": 54,
-  "gone": 1,
-  "unknown": 199,
+  "gone": 0,
+  "unknown": 201,
   "skipped": 40,
   "byHost": [
    {
     "host": "www.gsshop.com",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
+    "count": 11
+   },
+   {
+    "host": "www.kurly.com",
+    "result": "ok",
+    "why": "",
     "count": 11
    },
    {
@@ -28,18 +34,6 @@
     "count": 13
    },
    {
-    "host": "nol.yanolja.com",
-    "result": "gone",
-    "why": "페이지 문구: 판매가 종료",
-    "count": 1
-   },
-   {
-    "host": "www.kurly.com",
-    "result": "ok",
-    "why": "",
-    "count": 11
-   },
-   {
     "host": "www.musinsa.com",
     "result": "skipped",
     "why": "판매처 robots.txt가 자동 접속을 막음",
@@ -52,16 +46,16 @@
     "count": 20
    },
    {
-    "host": "www.oliveyoung.co.kr",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 20
-   },
-   {
     "host": "kmong.com",
     "result": "ok",
     "why": "",
     "count": 15
+   },
+   {
+    "host": "www.oliveyoung.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 20
    },
    {
     "host": "www.coupang.com",
@@ -70,16 +64,16 @@
     "count": 20
    },
    {
-    "host": "itempage3.auction.co.kr",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 29
-   },
-   {
     "host": "www.11st.co.kr",
     "result": "unknown",
     "why": "robots.txt를 읽지 못함 (응답 없음)",
     "count": 20
+   },
+   {
+    "host": "itempage3.auction.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 31
    },
    {
     "host": "www.yes24.com",
@@ -104,17 +98,11 @@
     "count": 20
    }
   ],
-  "removeCandidates": 1,
+  "removeCandidates": 0,
   "cap": 29,
   "halted": false,
-  "removed": 1,
-  "goneList": [
-   {
-    "name": "대구간송미술관 특별전 〈겸재 정선〉 · 대구간송미술관",
-    "why": "페이지 문구: 판매가 종료",
-    "streak": 2
-   }
-  ],
+  "removed": 0,
+  "goneList": [],
   "unknownByHost": [
    {
     "host": "www.gsshop.com",
@@ -133,12 +121,12 @@
     "count": 20
    },
    {
-    "host": "itempage3.auction.co.kr",
-    "count": 29
-   },
-   {
     "host": "www.11st.co.kr",
     "count": 20
+   },
+   {
+    "host": "itempage3.auction.co.kr",
+    "count": 31
    },
    {
     "host": "item.gmarket.co.kr",
@@ -160,12 +148,15 @@
    "name": "옥션",
    "status": "ok",
    "reason": "",
-   "candidates": 2,
+   "candidates": 5,
    "picks": [
-    "티뷰/샐리 FW BEST 인기 9950원부터 여성 가디건/원피스/팬츠/자켓/코트 외 150종",
-    "(NS홈쇼핑)정성곳간 뼈없는 갈비탕 800gX8팩35674756"
+    "라렌느라렌느라렌느 모달 스킨 요술티셔츠 패키지(4종)_667105",
+    "최초가69900원26FW 울모달 블렌드 시어 터틀 4종",
+    "(창고대방출) HEAD 헤드 남녀 방수/발수 방한화 쿠셔닝 운동화 러닝화 26시즌 홈쇼핑상품 택가 149000원",
+    "(전상품990원+무료배송)1+1 초강력 접착 양면 만능테이프 외 300종/ 물가안정 프로젝트 최저가 골라담기",
+    "춘천양념 닭갈비 600g x 4팩(총2.4kg)/ 닭다리순살/ 2개 구매시 3000원 추가할인"
    ],
-   "added": 2
+   "added": 5
   },
   {
    "name": "SSG.COM",
@@ -185,13 +176,13 @@
   },
   {
    "name": "롯데ON",
-   "status": "error",
-   "reason": "일시 오류: 연결 오류",
+   "status": "refused",
+   "reason": "접속 거부: 판매처가 접속을 거부 (HTTP 403)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 2,
- "productCount": 295
+ "added": 5,
+ "productCount": 300
 }

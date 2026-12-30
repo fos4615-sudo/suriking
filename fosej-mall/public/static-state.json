@@ -44,7 +44,7 @@
   "reserve": 99999900000,
   "memberCoins": 100000,
   "memberCount": 1,
-  "productCount": 295
+  "productCount": 300
  },
  "transparency": {
   "totals": {
@@ -86,6 +86,146 @@
   }
  ],
  "products": [
+  {
+   "id": "cf60284a3e332eb3835770def81b7e7f",
+   "name": "(전상품990원+무료배송)1+1 초강력 접착 양면 만능테이프 외 300종/ 물가안정 프로젝트 최저가 골라담기",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E771815656",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5a/ab/56/5aab56a013.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-30T01:11:30.253Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-30",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 13,
+    "checkedAt": "2026-12-30T01:11:30.253Z"
+   },
+   "sellingPrice": 990,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-30T01:11:30.253Z",
+   "description": "2026-12-30 옥션 공개 베스트 목록 13번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "927b7334ef6ec4d82cc339966541b9e7",
+   "name": "춘천양념 닭갈비 600g x 4팩(총2.4kg)/ 닭다리순살/ 2개 구매시 3000원 추가할인",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=D558280599",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/f2/39/5bf2394113.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-30T01:11:30.253Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-30",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 38,
+    "checkedAt": "2026-12-30T01:11:30.253Z"
+   },
+   "sellingPrice": 3000,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-30T01:11:30.253Z",
+   "description": "2026-12-30 옥션 공개 베스트 목록 38번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "6563d2a4ae1d0fa571e846ef4d672fba",
+   "name": "최초가69900원26FW 울모달 블렌드 시어 터틀 4종",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F690989438",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5a/63/0b/5a630bcf63.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-30T01:11:30.253Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-30",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 10,
+    "checkedAt": "2026-12-30T01:11:30.253Z"
+   },
+   "sellingPrice": 69900,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-30T01:11:30.253Z",
+   "description": "2026-12-30 옥션 공개 베스트 목록 10번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "3bbc4733a20b34830c8e3c386198a636",
+   "name": "(창고대방출) HEAD 헤드 남녀 방수/발수 방한화 쿠셔닝 운동화 러닝화 26시즌 홈쇼핑상품 택가 149000원",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F713249910",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/dc/dd/5bdcddf043.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-30T01:11:30.253Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-30",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 11,
+    "checkedAt": "2026-12-30T01:11:30.253Z"
+   },
+   "sellingPrice": 149000,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-30T01:11:30.253Z",
+   "description": "2026-12-30 옥션 공개 베스트 목록 11번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "cbb94852438406d4618e8cc5bbf084b3",
+   "name": "라렌느라렌느라렌느 모달 스킨 요술티셔츠 패키지(4종)_667105",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F679871530",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5a/1f/de/5a1fdec833.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2026-12-30T01:11:30.253Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2026-12-30",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 9,
+    "checkedAt": "2026-12-30T01:11:30.253Z"
+   },
+   "sellingPrice": 667105,
+   "priceLabel": null,
+   "priceRecordedAt": "2026-12-30T01:11:30.253Z",
+   "description": "2026-12-30 옥션 공개 베스트 목록 9번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
   {
    "id": "fa5d2f3e48755465f8d699912af490fd",
    "name": "티뷰/샐리 FW BEST 인기 9950원부터 여성 가디건/원피스/팬츠/자켓/코트 외 150종",
@@ -8503,6 +8643,6 @@
  "preview": {
   "generatedAt": "2026-12-15T14:50:35.071Z",
   "note": "정적 미리보기 · 실제 회원·잔액·수입이 아닙니다.",
-  "productsRefreshedAt": "2026-12-29"
+  "productsRefreshedAt": "2026-12-30"
  }
 }
