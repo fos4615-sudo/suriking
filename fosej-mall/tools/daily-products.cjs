@@ -136,15 +136,14 @@ async function linkCheck(products, checkState) {
   return results;
 }
 
-// 옥션 인기 목록의 판매가: 상품 칸에서 지운 줄(정가)과 할인율을 빼고, 처음 나오는 'N원'을 판매가로 본다.
+// 옥션 인기 목록의 판매가: 상품 칸의 판매가 자리(text__normal-price)만 읽는다.
+// 상품 이름 속 숫자("…8팩35674756", "3000원 추가할인")가 가격으로 잘못 들어가지 않게, 이름은 절대 가격 후보로 쓰지 않는다. (12/31 수정)
 function auctionPrices(html) {
   const map = new Map();
   for (const m of html.matchAll(/<li\b[^>]*class="[^"]*box_best-item-wrap[^"]*"[^>]*data-id="([A-Za-z0-9]+)"[^>]*>([\s\S]*?)<\/li>/g)) {
-    const text = m[2].replace(/<(del|s|strike)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+class="[^"]*(?:origin|before|del|discount|rate|sale-rate)[^"]*"[^>]*>[\s\S]*?<\/[a-z]+>/gi, ' ')
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/할인율\s*[\d.]+\s*%/g, ' ').replace(/\s+/g, ' ');
-    // 판매가는 정가보다 크지 않으므로, 남은 금액 중 가장 작은 값을 쓴다
-    const nums = [...text.matchAll(/([\d]{1,3}(?:,\d{3})+|\d{3,8})\s*원/g)].map(x => Number(x[1].replace(/,/g, ''))).filter(v => v >= 100);
-    const price = nums.length ? Math.min(...nums) : 0;
+    const hit = m[2].match(/class="[^"]*text__normal-price[^"]*"[^>]*>\s*([\d,]+)\s*</);
+    if (!hit) continue; // 판매가 자리를 못 찾으면 가격 없이 두고, 가격 없는 상품은 등록하지 않는다
+    const price = Number(hit[1].replace(/,/g, ''));
     if (price >= 100 && price <= 50000000) map.set('auction:' + m[1], price);
   }
   return map;
@@ -166,7 +165,9 @@ async function collectNew(products) {
       const all = parse(s, r.html).map(c => ({ ...c, price: c.price || prices.get(identity(c.url)) || null }));
       row.listPrices = Object.fromEntries(all.filter(c => c.price).map(c => [identity(c.url), c.price]));
       // 가격이 있는 상품만 새로 등록한다 (가격 없는 상품은 건너뛰고 다음 순위로)
-      const items = all.filter(c => c.url && c.name && c.price && !seen.has(identity(c.url)));
+      // 가격이 상품 이름 속 숫자와 똑같으면 이름을 잘못 읽은 것으로 보고 뺀다
+      const nameNum = c => new Set((String(c.name).replace(/,/g, '').match(/\d{3,}/g) || []).map(Number));
+      const items = all.filter(c => c.url && c.name && c.price && !nameNum(c).has(Number(c.price)) && !seen.has(identity(c.url)));
       row.candidates = items.length;
       // 고르는 순서(다니엘 12/28): 1순위 인기상품(공개 인기 목록 순위가 높은 것), 2순위 저가상품.
       // 인기 상위 3개를 먼저 고르고, 남은 후보 중 가장 싼 상품으로 5개를 채운다.
