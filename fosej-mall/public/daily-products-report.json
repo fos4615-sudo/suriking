@@ -1,12 +1,12 @@
 {
- "day": "2026-12-30",
- "ranAt": "2026-12-30T01:11:30.253Z",
+ "day": "2026-12-31",
+ "ranAt": "2026-12-31T00:53:27.652Z",
  "apply": true,
  "linkCheck": {
-  "checked": 295,
+  "checked": 300,
   "ok": 54,
   "gone": 0,
-  "unknown": 201,
+  "unknown": 206,
   "skipped": 40,
   "byHost": [
    {
@@ -22,16 +22,16 @@
     "count": 11
    },
    {
-    "host": "ohou.se",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 15
-   },
-   {
     "host": "nol.yanolja.com",
     "result": "ok",
     "why": "",
     "count": 13
+   },
+   {
+    "host": "ohou.se",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 15
    },
    {
     "host": "www.musinsa.com",
@@ -70,16 +70,16 @@
     "count": 20
    },
    {
-    "host": "itempage3.auction.co.kr",
-    "result": "unknown",
-    "why": "HTTP 403 (접속 제한·오류)",
-    "count": 31
-   },
-   {
     "host": "www.yes24.com",
     "result": "ok",
     "why": "",
     "count": 15
+   },
+   {
+    "host": "itempage3.auction.co.kr",
+    "result": "unknown",
+    "why": "HTTP 403 (접속 제한·오류)",
+    "count": 36
    },
    {
     "host": "item.gmarket.co.kr",
@@ -99,7 +99,7 @@
    }
   ],
   "removeCandidates": 0,
-  "cap": 29,
+  "cap": 30,
   "halted": false,
   "removed": 0,
   "goneList": [],
@@ -126,7 +126,7 @@
    },
    {
     "host": "itempage3.auction.co.kr",
-    "count": 31
+    "count": 36
    },
    {
     "host": "item.gmarket.co.kr",
@@ -146,17 +146,11 @@
   },
   {
    "name": "옥션",
-   "status": "ok",
-   "reason": "",
-   "candidates": 5,
-   "picks": [
-    "라렌느라렌느라렌느 모달 스킨 요술티셔츠 패키지(4종)_667105",
-    "최초가69900원26FW 울모달 블렌드 시어 터틀 4종",
-    "(창고대방출) HEAD 헤드 남녀 방수/발수 방한화 쿠셔닝 운동화 러닝화 26시즌 홈쇼핑상품 택가 149000원",
-    "(전상품990원+무료배송)1+1 초강력 접착 양면 만능테이프 외 300종/ 물가안정 프로젝트 최저가 골라담기",
-    "춘천양념 닭갈비 600g x 4팩(총2.4kg)/ 닭다리순살/ 2개 구매시 3000원 추가할인"
-   ],
-   "added": 5
+   "status": "unavailable",
+   "reason": "공개 목록에서 새 상품을 찾지 못함",
+   "candidates": 0,
+   "picks": [],
+   "added": 0
   },
   {
    "name": "SSG.COM",
@@ -176,13 +170,13 @@
   },
   {
    "name": "롯데ON",
-   "status": "refused",
-   "reason": "접속 거부: 판매처가 접속을 거부 (HTTP 403)",
+   "status": "error",
+   "reason": "일시 오류: 연결 오류",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 5,
+ "added": 0,
  "productCount": 300
 }
