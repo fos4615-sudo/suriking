@@ -70,6 +70,10 @@
     case 'redemptions/settings':return await rpc('fosej_admin_configure_redeem',{p_enabled:body.enabled===true,p_budget:body.monthlyBudget,p_confirm:body.confirmFunded===true});
     case 'members/status':return await rpc('fosej_admin_member_status',{p_id:body.id,p_status:body.status});
     case 'ledger-proof':return await rpc('fosej_ledger_proof',{p_full:body.full===true});
+    case 'ledger/tx':return await rpc('fosej_ledger_tx',{p_seq:Number(body.seq)});
+    case 'ledger/recent':return await rpc('fosej_ledger_recent',{p_limit:Number(body.limit)||20});
+    case 'ledger/reconcile':return await rpc('fosej_ledger_reconcile');
+    case 'ledger/mine':return await rpc('fosej_my_ledger');
     case 'board/posts':return await rpc('fosej_board_add',{p_title:body.title,p_body:body.body,p_files:body.files||[],p_request:body.requestId});
     case 'board/delete':return await rpc('fosej_board_remove',{p_id:body.id});
     case 'board/edit':return await rpc('fosej_board_edit',{p_id:body.id,p_title:body.title,p_body:body.body});
@@ -94,6 +98,12 @@ const SUPA_PROOF_FORMAT='FOSEJ-SUPABASE-CHAIN-1';
 async function supaSha256(text){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function supaSecurityPage(){queueMicrotask(supaLoadProof);return heading('LEDGER INTEGRITY','토큰 장부 보안·검증','suriking.kr의 모든 FJ 거래는 SHA-256 해시로 한 줄씩 이어 기록됩니다. 보관한 검증 자료와 비교하면 과거 기록의 변경·삭제·후퇴를 확인할 수 있습니다.')+
  `<div class="stats"><article class="stat accent"><span>장부 검증</span><strong id="sp-status">확인 중…</strong><small id="sp-time"></small></article><article class="stat"><span>연결된 거래 기록</span><strong id="sp-records">-</strong><small>FJ 지급·차감 1건마다 1줄</small></article><article class="stat"><span>연결 방식</span><strong>SHA-256</strong><small>앞 기록의 해시를 다음 기록에 포함</small></article><article class="stat"><span>기록 수정</span><strong>DB에서 차단</strong><small>바로잡을 때는 반대 거래로 기록</small></article></div>
+ <section class="panel" id="lv-panel"><h2>거래 번호로 조회</h2><p>장부의 거래 번호를 넣으면, 서버가 그 거래의 앞 기록 연결과 내용 지문을 처음부터 다시 계산해 맞는지 알려 줍니다. 회원은 이름 대신 M-로 시작하는 가명으로만 보입니다.</p>
+ <form id="lv-form" class="inline-form"><label for="lv-seq">거래 번호</label><input id="lv-seq" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 3" required><button class="button primary" type="submit">조회</button></form><div id="lv-result" role="status"></div></section>
+ <section class="panel"><h2>잔액 대조</h2><p>회원들이 가진 FJ 잔액의 합과 장부에 적힌 거래의 합이 같은지 확인합니다. 회원별 숫자는 내보내지 않고, 어긋난 회원 수만 보여 줍니다.</p><div class="stats" id="lv-reconcile"><article class="stat"><span>확인 중…</span></article></div></section>
+ <section class="panel"><h2>최근 거래</h2><p>최근 20건입니다. 번호를 누르면 위에서 바로 조회합니다.</p><div id="lv-recent">불러오는 중…</div></section>
+ <section class="panel" id="lv-mine-panel"><h2>내 거래 영수증</h2><p>로그인한 회원은 자기 거래의 원재료를 받아, 이 브라우저에서 지문과 연결을 직접 다시 계산해 볼 수 있습니다. 결과 파일은 내 컴퓨터에만 저장됩니다.</p>
+ <button class="button primary" type="button" data-lv-mine>내 영수증 불러와 직접 계산</button> <button class="button" type="button" data-lv-mine-save hidden>영수증 파일 저장</button><div id="lv-mine" role="status"></div></section>
  <section class="panel"><h2>회원도 검증 자료를 보관할 수 있습니다.</h2><p>개인정보 없는 해시 자료를 내려받아 PC나 저장장치에 보관하세요. 나중에 보관한 파일을 아래에서 선택하면, 그때까지의 기록이 지금 장부에 그대로 남아 있는지 이 브라우저에서 직접 다시 계산해 확인합니다.</p>
  <button class="button primary" type="button" data-supa-proof>현재 검증 자료 다운로드</button>
  <div class="field"><label for="saved-proof">이전에 보관한 검증 자료 비교</label><input id="saved-proof" type="file" accept="application/json,.json"><p id="proof-result" role="status"></p></div>
@@ -101,7 +111,7 @@ function supaSecurityPage(){queueMicrotask(supaLoadProof);return heading('LEDGER
  <section class="panel"><h2>GitHub 외부 기록 대조</h2><p>매일 00:13(한국시간)에 그날의 기록 수와 마지막 해시를 GitHub 저장소에 자동으로 커밋합니다. GitHub 커밋 시각이 외부 증거가 되므로, 회원이 자료를 내려받아 두지 않아도 그 뒤 과거 기록이 바뀌면 아래 대조에서 드러납니다.</p><p id="sp-anchor" role="status">외부 기록을 확인하고 있습니다…</p><p><a class="button" href="https://github.com/fos4615-sudo/suriking/commits/main/ledger-anchors" target="_blank" rel="noopener noreferrer">GitHub에서 날짜별 기록 보기 ↗</a></p></section>
  <section class="panel"><h2>현재 적용한 보호</h2><p>FJ 거래가 생길 때마다 데이터베이스가 그 거래의 요약 해시를 만들고, 바로 앞 기록의 해시와 함께 다시 해시하여 연결 기록에 붙입니다. 연결 기록과 거래 기록은 회원은 물론 관리자 화면에서도 고치거나 지울 수 없게 막았고, 검증할 때마다 처음부터 끝까지 다시 계산합니다.</p><p>회원 ID는 해시값으로만, 거래 내용은 요약 해시로만 들어가므로 검증 자료에는 이름·이메일 같은 개인정보가 없습니다.</p></section>
  <section class="panel"><h2>알아 두실 한계</h2><p>데이터베이스 운영 권한을 가진 사람이 보호 장치를 끄고 연결 전체를 새로 쓰는 경우까지 막지는 못합니다. 그런 재작성은 회원이 미리 보관한 검증 자료와 비교해야 드러나므로, 자료를 가끔 내려받아 두시기를 권합니다.</p><p>해시 연결은 기록이 바뀌지 않았음을 확인할 뿐, 실제 입금·구매 사실을 보증하지는 않습니다.</p></section>`;}
-async function supaLoadProof(){const st=document.querySelector('#sp-status');if(!st)return;try{const p=await api('ledger-proof');if(!document.querySelector('#sp-status'))return;
+async function supaLoadProof(){const st=document.querySelector('#sp-status');if(!st)return;lvLoad();try{const p=await api('ledger-proof');if(!document.querySelector('#sp-status'))return;
  st.textContent=p.verified?'확인 완료':'확인 필요';document.querySelector('#sp-time').textContent=date(p.generatedAt);document.querySelector('#sp-records').textContent=num(p.records)+'건';document.querySelector('#sp-head').textContent=p.head.hash;document.querySelector('#sp-problem').textContent=p.problem||'';supaAnchorCheck(p);}
  catch(e){st.textContent='확인 실패';document.querySelector('#sp-problem').textContent=e.message;}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-supa-proof]');if(!b)return;b.disabled=true;try{const p=await api('ledger-proof');delete p.chain;p.site=location.origin;
@@ -197,3 +207,30 @@ document.addEventListener('submit',async e=>{const f=e.target.closest&&e.target.
  const btn=f.querySelector('button');btn.disabled=true;
  try{await api('atcp/resolve',{id:f.dataset.id,outcome:f.outcome.value,note:f.note.value.trim()});toast('판정을 저장했습니다.');supaLoadDisputes();}
  catch(err){f.querySelector('.dispute-error').textContent=err.message;btn.disabled=false;}});
+
+// ---------- 장부 조회 4가지 (12/31): 거래 번호 조회 · 잔액 대조 · 최근 거래(가명) · 내 영수증 ----------
+const lvOk=v=>v?'<span class="ok-text">맞음</span>':'<strong class="error">어긋남</strong>';
+const lvAmt=v=>(Number(v)>0?'+':'')+num(v)+' FJ';
+async function lvLoad(){
+ try{const r=await api('ledger/reconcile');const el=document.querySelector('#lv-reconcile');if(el)el.innerHTML=`<article class="stat accent"><span>대조 결과</span><strong>${r.ok?'일치':'확인 필요'}</strong><small>${esc(date(r.checkedAt))}</small></article><article class="stat"><span>회원 잔액 합계</span><strong>${esc(num(r.balanceTotal))} FJ</strong><small>회원 ${esc(num(r.members))}명</small></article><article class="stat"><span>장부 거래 합계</span><strong>${esc(num(r.ledgerTotal))} FJ</strong><small>모든 지급·차감의 합</small></article><article class="stat"><span>어긋난 회원</span><strong>${esc(num(r.mismatchedMembers))}명</strong><small>0명이어야 정상</small></article>`;}
+ catch(e){const el=document.querySelector('#lv-reconcile');if(el)el.innerHTML=`<p class="error">${esc(e.message)}</p>`;}
+ try{const list=await api('ledger/recent',{limit:20});const el=document.querySelector('#lv-recent');if(el)el.innerHTML=table(['번호','시각','종류','금액','회원(가명)','지문 앞자리'],(list||[]).map(x=>[`<button class="button small" type="button" data-lv-seq="${esc(x.seq)}">${esc(x.seq)}</button>`,esc(date(x.at)),esc(x.kind),esc(lvAmt(x.amount)),esc(x.member),`<code>${esc(x.hash)}…</code>`]),'아직 거래가 없습니다.');}
+ catch(e){const el=document.querySelector('#lv-recent');if(el)el.innerHTML=`<p class="error">${esc(e.message)}</p>`;}
+}
+async function lvLookup(seq){const out=document.querySelector('#lv-result');if(!out)return;out.textContent='계산 중…';
+ try{const t=await api('ledger/tx',{seq});if(!t.found){out.innerHTML='<p class="error">그 번호의 거래가 없습니다. 장부에는 1번부터 기록되어 있습니다.</p>';return;}
+  out.innerHTML=table(['항목','값'],[['거래 번호',esc(t.seq)],['기록 시각',esc(date(t.at))],['종류',esc(t.kind)],['금액',t.amount==null?'-':esc(lvAmt(t.amount))],['회원(가명)',esc(t.member||'-')],['앞 기록과 연결',lvOk(t.linkOk)],['거래 내용 지문',lvOk(t.entryOk)],['이 거래의 지문',`<code>${esc(t.hash)}</code>`],['앞 기록 지문',`<code>${esc(t.prev)}</code>`],['지금 맨 끝 기록',esc(t.head.seq)+'번 · <code>'+esc(String(t.head.hash).slice(0,16))+'…</code>']]);}
+ catch(e){out.innerHTML=`<p class="error">${esc(e.message)}</p>`;}}
+document.addEventListener('submit',e=>{if(e.target.id!=='lv-form')return;e.preventDefault();const v=document.querySelector('#lv-seq').value;if(v)lvLookup(v);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lv-seq]');if(!b)return;const i=document.querySelector('#lv-seq');if(i)i.value=b.dataset.lvSeq;lvLookup(b.dataset.lvSeq);document.querySelector('#lv-panel')?.scrollIntoView({behavior:'smooth',block:'start'});});
+let lvMineData=null;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv-mine]');if(!b)return;const out=document.querySelector('#lv-mine');b.disabled=true;out.textContent='불러와서 계산하는 중…';
+ try{const m=await api('ledger/mine');let good=0;const rows=[];
+  for(const x of m.items||[]){const entry=await supaSha256([x.id,x.userHash,x.amount,x.title,x.kind,x.related,x.day,x.createdAt].join('|'));const hash=await supaSha256(x.prev+'|'+x.seq+'|'+entry);const ok=entry===x.entry&&hash===x.hash;if(ok)good++;
+   rows.push([esc(x.seq),esc(date(x.createdAt)),esc(x.title),esc(lvAmt(x.amount)),lvOk(ok)]);}
+  lvMineData={format:'FOSEJ-MY-LEDGER-1',savedAt:new Date().toISOString(),site:location.origin,...m};
+  const n=(m.items||[]).length,match=Number(m.balance)===Number(m.ledgerSum);
+  out.innerHTML=`<div class="stats"><article class="stat accent"><span>직접 계산 결과</span><strong>${good===n?'모두 맞음':'확인 필요'}</strong><small>${esc(num(good))} / ${esc(num(n))}건 일치</small></article><article class="stat"><span>내 가명</span><strong>${esc(m.member)}</strong><small>공개 목록에 보이는 이름</small></article><article class="stat"><span>내 잔액 · 장부 합계</span><strong>${esc(num(m.balance))} · ${esc(num(m.ledgerSum))}</strong><small>${match?'같음':'다름, 문의해 주세요'}</small></article></div>`+table(['번호','시각','내용','금액','내 브라우저 계산'],rows,'아직 FJ 거래가 없습니다.');
+  const sv=document.querySelector('[data-lv-mine-save]');if(sv)sv.hidden=false;}
+ catch(err){out.innerHTML=`<p class="error">${esc(err.message)}</p>`;}finally{b.disabled=false;}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-lv-mine-save]')||!lvMineData)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lvMineData,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='fosej-my-ledger-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('내 영수증 파일을 저장했습니다.');});
