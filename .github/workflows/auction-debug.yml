@@ -14,8 +14,8 @@ jobs:
           node -e "
           (async()=>{const r=await fetch('https://corners.auction.co.kr/corner/categorybest.aspx',{headers:{'user-agent':'FOSEJMallLinkCheck/1.0 (+https://suriking.kr/about/)','accept-language':'ko-KR'}});
           const html=new TextDecoder('euc-kr').decode(Buffer.from(await r.arrayBuffer()));
-          const out=[];for(const m of html.matchAll(/<li\b[^>]*class=\"[^\"]*box_best-item-wrap[^\"]*\"[^>]*data-id=\"([A-Za-z0-9]+)\"[^>]*>([\s\S]*?)<\/li>/g)){out.push(m[1]+'\n'+m[2].replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\s+/g,' '));if(out.length>=60)break;}
-          require('fs').writeFileSync('auction-blocks.txt',out.join('\n=====\n'));console.log(r.status,out.length);})()"
+          const out={};for(const m of html.matchAll(/<li\b[^>]*class=\"[^\"]*box_best-item-wrap[^\"]*\"[^>]*data-id=\"([A-Za-z0-9]+)\"[^>]*>([\s\S]*?)<\/li>/g)){const p=m[2].match(/class=\"text__normal-price\"[^>]*>\s*([\d,]+)\s*</);const t=m[2].match(/text__item-title[^>]*>\s*<a[^>]*>([^<]*)</);out[m[1]]={price:p?Number(p[1].replace(/,/g,'')):null,name:t?t[1]:''};}
+          require('fs').writeFileSync('auction-blocks.txt',JSON.stringify(out));console.log(r.status,Object.keys(out).length);})()"
       - run: |
           git config user.name dbg; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p tmp-debug && mv auction-blocks.txt tmp-debug/ && git add tmp-debug && git commit -m "옥션 블록 덤프 [skip ci]" && git push origin HEAD:auction-debug
