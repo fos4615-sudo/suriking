@@ -3,6 +3,8 @@ name: 옥션 가격 점검(임시)
 on:
   push:
     branches: [auction-debug]
+permissions:
+  contents: write
 jobs:
   dump:
     runs-on: ubuntu-latest
@@ -14,5 +16,6 @@ jobs:
           const html=new TextDecoder('euc-kr').decode(Buffer.from(await r.arrayBuffer()));
           const out=[];for(const m of html.matchAll(/<li\b[^>]*class=\"[^\"]*box_best-item-wrap[^\"]*\"[^>]*data-id=\"([A-Za-z0-9]+)\"[^>]*>([\s\S]*?)<\/li>/g)){out.push(m[1]+'\n'+m[2].replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\s+/g,' '));if(out.length>=60)break;}
           require('fs').writeFileSync('auction-blocks.txt',out.join('\n=====\n'));console.log(r.status,out.length);})()"
-      - uses: actions/upload-artifact@v4
-        with: { name: auction-blocks, path: auction-blocks.txt, retention-days: 1 }
+      - run: |
+          git config user.name dbg; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p tmp-debug && mv auction-blocks.txt tmp-debug/ && git add tmp-debug && git commit -m "옥션 블록 덤프 [skip ci]" && git push origin HEAD:auction-debug
