@@ -1,9 +1,10 @@
 'use strict';
 // Draft privacy policy and terms (2026-12-15). Marked as drafts until a lawyer reviews them; [ ] items need the operator's decision.
 const LEGAL_DRAFT='<div class="notice"><strong>2026년 12월 18일 시행 · 테스트 운영 기간</strong><br>운영자가 작성했으며, 정식 오픈 전 법률 검토를 거쳐 보완할 수 있습니다. 바뀌면 시행 전에 공지합니다.</div>';
+const PRIVACY_CHANGE='<div class="notice"><strong>변경 예고 · 2026년 12월 31일 공지, 2027년 1월 30일 시행</strong><br>탈퇴할 때 FJ 거래 기록을 다루는 방식이 바뀝니다. 시행일부터는 탈퇴하면 이름·이메일·비밀번호 같은 회원 정보와 상품평·게시글은 지우고, FJ 거래 기록(일시·종류·수량·사유·해시)만 이름·이메일 없이 M-로 시작하는 가명으로 남깁니다. 공개 장부에는 가명 뒤에 ‘탈퇴’라고만 표시하며, 남은 기록으로 탈퇴한 회원을 다시 찾아내려 하지 않습니다. 장부의 위변조 검증이 끊기지 않게 하기 위한 변경입니다.</div>';
 const legalSection=(title,body)=>`<section class="panel"><h2>${title}</h2>${body}</section>`;
 function privacyPage(){
- return heading('PRIVACY','개인정보처리방침','FOSEJ Mall이 어떤 개인정보를 왜 받고, 얼마나 보관하며, 어떻게 지키는지 알려 드립니다.')+LEGAL_DRAFT+
+ return heading('PRIVACY','개인정보처리방침','FOSEJ Mall이 어떤 개인정보를 왜 받고, 얼마나 보관하며, 어떻게 지키는지 알려 드립니다.')+LEGAL_DRAFT+PRIVACY_CHANGE+
  legalSection('1. 처리하는 개인정보와 목적',table(['구분','항목','목적','보관 기간'],[
   ['회원가입(필수)','이름, 이메일, 비밀번호(암호화 저장)','회원 식별, 로그인, 공지','탈퇴 시까지'],
   ['추천(선택)','추천인 회원','추천 관계 기록, 부정 추천 확인','탈퇴 시까지'],
@@ -18,7 +19,7 @@ function privacyPage(){
  legalSection('5. 회원의 권리','<p>언제든 자신의 개인정보 열람, 정정, 삭제, 처리 정지와 탈퇴를 요청할 수 있습니다. 아래 책임자에게 이메일로 요청하시면 10일 이내에 처리합니다.</p>')+
  legalSection('6. 안전하게 지키는 방법','<ul><li>회원 데이터는 Supabase(서울 리전)에 암호화해 저장하고, 데이터베이스 표는 직접 읽을 수 없도록 막아 두었습니다.</li><li>비밀번호는 원문을 저장하지 않습니다(Supabase 인증의 단방향 암호화).</li><li>FJ 장부는 SHA-256 해시로 한 줄씩 이어 기록해 변경·삭제를 확인할 수 있습니다.</li><li>HTTPS 전송, 로그인 시도 횟수 제한</li><li>최종 관리자만 이메일 등 상세 정보를 볼 수 있습니다.</li><li>장애에 대비해 매일 1회 최종 관리자의 개인 컴퓨터에 백업하며, 백업은 외부에 공개하거나 다른 곳에 제공하지 않습니다.</li></ul>')+
  legalSection('7. 개인정보 보호책임자','<p>성명 정충길(FOSEJ몰 운영자) · 이메일 fos4615@gmail.com</p><p class="footnote">개인정보 침해 신고: 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118)</p>')+
- legalSection('8. 시행과 변경','<p>이 방침은 2026년 12월 18일부터 적용합니다. 내용이 바뀌면 시행 7일 전(회원에게 불리한 변경은 30일 전)에 공지합니다.</p>');
+ legalSection('8. 시행과 변경','<p>이 방침은 2026년 12월 18일부터 적용합니다. 내용이 바뀌면 시행 7일 전(회원에게 불리한 변경은 30일 전)에 공지합니다. 2026년 12월 31일에 공지한 변경(탈퇴 후 FJ 거래 기록 가명 보관)은 2027년 1월 30일부터 적용합니다.</p>');
 }
 function termsPage(){
  return heading('TERMS','이용약관','FOSEJ Mall을 이용하는 기본 약속입니다.')+LEGAL_DRAFT+
