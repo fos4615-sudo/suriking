@@ -14,8 +14,9 @@ jobs:
           node -e "
           (async()=>{const r=await fetch('https://corners.auction.co.kr/corner/categorybest.aspx',{headers:{'user-agent':'FOSEJMallLinkCheck/1.0 (+https://suriking.kr/about/)','accept-language':'ko-KR'}});
           const html=new TextDecoder('euc-kr').decode(Buffer.from(await r.arrayBuffer()));
-          const out={};for(const m of html.matchAll(/<li\b[^>]*class=\"[^\"]*box_best-item-wrap[^\"]*\"[^>]*data-id=\"([A-Za-z0-9]+)\"[^>]*>([\s\S]*?)<\/li>/g)){const p=m[2].match(/class=\"text__normal-price\"[^>]*>\s*([\d,]+)\s*</);const t=m[2].match(/text__item-title[^>]*>\s*<a[^>]*>([^<]*)</);out[m[1]]={price:p?Number(p[1].replace(/,/g,'')):null,name:t?t[1]:''};}
-          require('fs').writeFileSync('auction-blocks.txt',JSON.stringify(out));console.log(r.status,Object.keys(out).length);})()"
+          const want=['E786185212','A563240433','F616837264','C769656367','F718871605'];const out={};let sample='';
+          for(const m of html.matchAll(/<li\\b[^>]*class=\"[^\"]*box_best-item-wrap[^\"]*\"[^>]*data-id=\"([A-Za-z0-9]+)\"[^>]*>([\\s\\S]*?)<\\/li>/g)){const b=m[2];const t=b.match(/text__item-title[^>]*>\\s*<a[^>]*>([^<]*)</);const alts=[...b.matchAll(/<img\\b[^>]*alt=\"([^\"]*)\"/g)].map(x=>x[1]);out[m[1]]={title:t?t[1]:'',alts};if(!sample&&want.includes(m[1]))sample=b.slice(0,3000);}
+          require('fs').writeFileSync('auction-blocks.txt',JSON.stringify({status:r.status,want:want.map(w=>[w,out[w]]),firstTen:Object.entries(out).slice(0,10),sample},null,1));console.log(r.status,Object.keys(out).length);})()"
       - run: |
           git config user.name dbg; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p tmp-debug && mv auction-blocks.txt tmp-debug/ && git add tmp-debug && git commit -m "옥션 블록 덤프 [skip ci]" && git push origin HEAD:auction-debug
