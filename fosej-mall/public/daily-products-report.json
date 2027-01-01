@@ -1,6 +1,6 @@
 {
- "day": "2026-12-31",
- "ranAt": "2026-12-31T00:53:27.652Z",
+ "day": "2027-01-01",
+ "ranAt": "2027-01-01T01:11:52.223Z",
  "apply": true,
  "linkCheck": {
   "checked": 300,
@@ -46,16 +46,16 @@
     "count": 20
    },
    {
-    "host": "kmong.com",
-    "result": "ok",
-    "why": "",
-    "count": 15
-   },
-   {
     "host": "www.oliveyoung.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
+   },
+   {
+    "host": "kmong.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
    },
    {
     "host": "www.coupang.com",
@@ -146,11 +146,17 @@
   },
   {
    "name": "옥션",
-   "status": "unavailable",
-   "reason": "공개 목록에서 새 상품을 찾지 못함",
-   "candidates": 0,
-   "picks": [],
-   "added": 0
+   "status": "ok",
+   "reason": "",
+   "candidates": 56,
+   "picks": [
+    "월첫세일",
+    "월첫세일",
+    "월첫세일",
+    "월첫세일",
+    "월첫세일"
+   ],
+   "added": 5
   },
   {
    "name": "SSG.COM",
@@ -170,13 +176,13 @@
   },
   {
    "name": "롯데ON",
-   "status": "error",
-   "reason": "일시 오류: 연결 오류",
+   "status": "refused",
+   "reason": "접속 거부: 판매처가 접속을 거부 (HTTP 403)",
    "candidates": 0,
    "picks": [],
    "added": 0
   }
  ],
- "added": 0,
- "productCount": 300
+ "added": 5,
+ "productCount": 305
 }

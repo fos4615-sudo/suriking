@@ -3,6 +3,11 @@ begin;
 update public.products set active = false;
 alter table public.products add column if not exists price_krw integer;
 insert into public.products(id,name,url,price_krw) values
+('5481496eb038d56cd541c5e6ad1a6af2','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E786185212',9600),
+('ac0f83619cf7f98452ebb87da53a4ce9','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=A563240433',9650),
+('1496dc7d905478653866757a2bdc7397','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F616837264',26180),
+('034de034ae7ec4e5d75e31160ecfa7ae','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=C769656367',41580),
+('79942ce6b590513030879489ce302d9f','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F718871605',129000),
 ('cf60284a3e332eb3835770def81b7e7f','(전상품990원+무료배송)1+1 초강력 접착 양면 만능테이프 외 300종/ 물가안정 프로젝트 최저가 골라담기','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E771815656',990),
 ('927b7334ef6ec4d82cc339966541b9e7','춘천양념 닭갈비 600g x 4팩(총2.4kg)/ 닭다리순살/ 2개 구매시 3000원 추가할인','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=D558280599',20900),
 ('6563d2a4ae1d0fa571e846ef4d672fba','최초가69900원26FW 울모달 블렌드 시어 터틀 4종','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F690989438',49900),
