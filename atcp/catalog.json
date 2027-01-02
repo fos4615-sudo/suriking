@@ -1,7 +1,7 @@
 {
  "name": "포스이제이몰 FOSEJ Mall 상품 목록 (AI 에이전트용)",
- "generatedAt": "2027-01-01T01:13:44.605Z",
- "count": 305,
+ "generatedAt": "2027-01-02T01:06:27.152Z",
+ "count": 310,
  "notes": [
   "다른 판매처의 상품을 소개하는 목록입니다. 구매·결제·배송은 url의 원래 판매처에서 합니다.",
   "price는 priceRecordedAt 시점의 참고 가격입니다. 실제 가격·재고·배송비는 판매처에서 확인해야 합니다.",
@@ -9,6 +9,76 @@
   "ATCP 에이전트 거래는 시험 운영 중이며 실제 주문·결제를 받지 않습니다. 공개 시험 가입: https://suriking.kr/atcp/agents/"
  ],
  "items": [
+  {
+   "id": "7299b87cebec50c5c760330b9225223e",
+   "name": "월첫세일",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F300603061",
+   "image": "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02",
+   "price": 7460,
+   "currency": "KRW",
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2027-01-02",
+   "new": true
+  },
+  {
+   "id": "25b884fd717b21dd794157921cf4a1d2",
+   "name": "(CGV) 옥션 예매권 (주중/주말 2D)(금요특가_1/1)",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F755396729",
+   "image": "https://image.auction.co.kr/itemimage/5b/fd/c9/5bfdc9bfe3.jpg",
+   "price": 10300,
+   "currency": "KRW",
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2027-01-02",
+   "new": true
+  },
+  {
+   "id": "80f2dfd31851f397d5738b189ae9e036",
+   "name": "월첫세일",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F735734653",
+   "image": "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02",
+   "price": 14580,
+   "currency": "KRW",
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2027-01-02",
+   "new": true
+  },
+  {
+   "id": "89c88bf12be55f35e2e97643b0928bec",
+   "name": "월첫세일",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E770835950",
+   "image": "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02",
+   "price": 26000,
+   "currency": "KRW",
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2027-01-02",
+   "new": true
+  },
+  {
+   "id": "1a16e7aae491e255f9aab93457a5143b",
+   "name": "월첫세일",
+   "source": "옥션",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F710197586",
+   "image": "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02",
+   "price": 953520,
+   "currency": "KRW",
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "soldOut": false,
+   "linkCheck": null,
+   "addedAt": "2027-01-02",
+   "new": true
+  },
   {
    "id": "5481496eb038d56cd541c5e6ad1a6af2",
    "name": "월첫세일",
@@ -19,7 +89,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2027-01-01T01:11:52.223Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2027-01-02"
+   },
    "addedAt": "2027-01-01",
    "new": true
   },
@@ -33,7 +106,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2027-01-01T01:11:52.223Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2027-01-02"
+   },
    "addedAt": "2027-01-01",
    "new": true
   },
@@ -47,7 +123,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2027-01-01T01:11:52.223Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2027-01-02"
+   },
    "addedAt": "2027-01-01",
    "new": true
   },
@@ -61,7 +140,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2027-01-01T01:11:52.223Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2027-01-02"
+   },
    "addedAt": "2027-01-01",
    "new": true
   },
@@ -75,7 +157,10 @@
    "currency": "KRW",
    "priceRecordedAt": "2027-01-01T01:11:52.223Z",
    "soldOut": false,
-   "linkCheck": null,
+   "linkCheck": {
+    "result": "unknown",
+    "day": "2027-01-02"
+   },
    "addedAt": "2027-01-01",
    "new": true
   },
@@ -91,7 +176,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-30",
    "new": true
@@ -108,7 +193,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-30",
    "new": true
@@ -125,7 +210,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-30",
    "new": true
@@ -142,7 +227,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-30",
    "new": true
@@ -159,7 +244,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-30",
    "new": true
@@ -176,7 +261,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-29",
    "new": true
@@ -193,7 +278,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-29",
    "new": true
@@ -210,7 +295,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-28",
    "new": true
@@ -227,7 +312,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-27",
    "new": true
@@ -244,7 +329,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-27",
    "new": true
@@ -261,7 +346,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -278,7 +363,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -295,7 +380,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -312,7 +397,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -329,7 +414,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -346,7 +431,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-26",
    "new": true
@@ -363,7 +448,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -380,7 +465,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -397,7 +482,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -414,7 +499,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -431,7 +516,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -448,7 +533,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -465,7 +550,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -482,7 +567,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -499,7 +584,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -516,7 +601,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -533,7 +618,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -550,7 +635,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -567,7 +652,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -584,7 +669,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -601,7 +686,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -618,7 +703,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -635,7 +720,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -652,7 +737,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -669,7 +754,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -686,7 +771,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -703,7 +788,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -720,7 +805,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -737,7 +822,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -754,7 +839,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -771,7 +856,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -788,7 +873,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -805,7 +890,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -822,7 +907,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -839,7 +924,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -856,7 +941,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -873,7 +958,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -890,7 +975,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -907,7 +992,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -924,7 +1009,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -941,7 +1026,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -958,7 +1043,7 @@
    "soldOut": true,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -975,7 +1060,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -992,7 +1077,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1009,7 +1094,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -1026,7 +1111,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1043,7 +1128,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1060,7 +1145,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1077,7 +1162,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1094,7 +1179,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1111,7 +1196,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1128,7 +1213,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1145,7 +1230,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1162,7 +1247,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1179,7 +1264,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1196,7 +1281,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1213,7 +1298,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1230,7 +1315,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1247,7 +1332,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1264,7 +1349,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1281,7 +1366,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1298,7 +1383,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1315,7 +1400,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1332,7 +1417,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1349,7 +1434,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1366,7 +1451,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1383,7 +1468,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1400,7 +1485,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1417,7 +1502,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1434,7 +1519,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1451,7 +1536,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1468,7 +1553,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1485,7 +1570,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1502,7 +1587,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1519,7 +1604,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -1536,7 +1621,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1553,7 +1638,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1570,7 +1655,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1587,7 +1672,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1604,7 +1689,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1621,7 +1706,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1638,7 +1723,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1655,7 +1740,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1672,7 +1757,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1689,7 +1774,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1706,7 +1791,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1723,7 +1808,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1740,7 +1825,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1757,7 +1842,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1774,7 +1859,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1791,7 +1876,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1808,7 +1893,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1825,7 +1910,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1842,7 +1927,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -1859,7 +1944,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1876,7 +1961,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1893,7 +1978,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1910,7 +1995,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1927,7 +2012,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1944,7 +2029,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1961,7 +2046,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1978,7 +2063,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -1995,7 +2080,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2012,7 +2097,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2029,7 +2114,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2046,7 +2131,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2063,7 +2148,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2080,7 +2165,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2097,7 +2182,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2114,7 +2199,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2131,7 +2216,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2148,7 +2233,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2165,7 +2250,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2182,7 +2267,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2199,7 +2284,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2216,7 +2301,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2233,7 +2318,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2250,7 +2335,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2267,7 +2352,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2284,7 +2369,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2301,7 +2386,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2318,7 +2403,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2335,7 +2420,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2352,7 +2437,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2369,7 +2454,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2386,7 +2471,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2403,7 +2488,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2420,7 +2505,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2437,7 +2522,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2454,7 +2539,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2471,7 +2556,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2488,7 +2573,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2505,7 +2590,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2522,7 +2607,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2539,7 +2624,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2556,7 +2641,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2573,7 +2658,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2590,7 +2675,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2607,7 +2692,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2624,7 +2709,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2641,7 +2726,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2658,7 +2743,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2675,7 +2760,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2692,7 +2777,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2709,7 +2794,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2726,7 +2811,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2743,7 +2828,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2760,7 +2845,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2777,7 +2862,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2794,7 +2879,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2811,7 +2896,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2828,7 +2913,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2845,7 +2930,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2862,7 +2947,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2879,7 +2964,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2896,7 +2981,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2913,7 +2998,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -2930,7 +3015,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2947,7 +3032,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2964,7 +3049,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2981,7 +3066,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -2998,7 +3083,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3015,7 +3100,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3032,7 +3117,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3049,7 +3134,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3066,7 +3151,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3083,7 +3168,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3100,7 +3185,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3117,7 +3202,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3134,7 +3219,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3151,7 +3236,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3168,7 +3253,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3185,7 +3270,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3202,7 +3287,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3219,7 +3304,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3236,7 +3321,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3253,7 +3338,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3270,7 +3355,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3287,7 +3372,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3304,7 +3389,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3321,7 +3406,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3338,7 +3423,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "skipped",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3355,7 +3440,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-16",
    "new": true
@@ -3372,7 +3457,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3389,7 +3474,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3406,7 +3491,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3423,7 +3508,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3440,7 +3525,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3457,7 +3542,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3474,7 +3559,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3491,7 +3576,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3508,7 +3593,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3525,7 +3610,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3542,7 +3627,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3559,7 +3644,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3576,7 +3661,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3593,7 +3678,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3610,7 +3695,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3627,7 +3712,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3644,7 +3729,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3661,7 +3746,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3678,7 +3763,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3695,7 +3780,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3712,7 +3797,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3729,7 +3814,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3746,7 +3831,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3763,7 +3848,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3780,7 +3865,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3797,7 +3882,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3814,7 +3899,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3831,7 +3916,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3848,7 +3933,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3865,7 +3950,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3882,7 +3967,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3899,7 +3984,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3916,7 +4001,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3933,7 +4018,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3950,7 +4035,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3967,7 +4052,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -3984,7 +4069,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4001,7 +4086,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4018,7 +4103,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4035,7 +4120,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4052,7 +4137,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4069,7 +4154,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4086,7 +4171,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4103,7 +4188,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4120,7 +4205,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4137,7 +4222,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4154,7 +4239,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4171,7 +4256,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4188,7 +4273,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4205,7 +4290,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4222,7 +4307,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4239,7 +4324,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4256,7 +4341,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4273,7 +4358,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4290,7 +4375,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "ok",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4307,7 +4392,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4324,7 +4409,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4341,7 +4426,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4358,7 +4443,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4375,7 +4460,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4392,7 +4477,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4409,7 +4494,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4426,7 +4511,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4443,7 +4528,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4460,7 +4545,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4477,7 +4562,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4494,7 +4579,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4511,7 +4596,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4528,7 +4613,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4545,7 +4630,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4562,7 +4647,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4579,7 +4664,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4596,7 +4681,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4613,7 +4698,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4630,7 +4715,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4647,7 +4732,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4664,7 +4749,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4681,7 +4766,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4698,7 +4783,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4715,7 +4800,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4732,7 +4817,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4749,7 +4834,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4766,7 +4851,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4783,7 +4868,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4800,7 +4885,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4817,7 +4902,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4834,7 +4919,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4851,7 +4936,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4868,7 +4953,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4885,7 +4970,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4902,7 +4987,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4919,7 +5004,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4936,7 +5021,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4953,7 +5038,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4970,7 +5055,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -4987,7 +5072,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5004,7 +5089,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5021,7 +5106,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5038,7 +5123,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5055,7 +5140,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5072,7 +5157,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5089,7 +5174,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5106,7 +5191,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5123,7 +5208,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5140,7 +5225,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5157,7 +5242,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true
@@ -5174,7 +5259,7 @@
    "soldOut": false,
    "linkCheck": {
     "result": "unknown",
-    "day": "2027-01-01"
+    "day": "2027-01-02"
    },
    "addedAt": "2026-12-17",
    "new": true

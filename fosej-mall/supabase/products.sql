@@ -3,6 +3,11 @@ begin;
 update public.products set active = false;
 alter table public.products add column if not exists price_krw integer;
 insert into public.products(id,name,url,price_krw) values
+('7299b87cebec50c5c760330b9225223e','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F300603061',7460),
+('25b884fd717b21dd794157921cf4a1d2','(CGV) 옥션 예매권 (주중/주말 2D)(금요특가_1/1)','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F755396729',10300),
+('80f2dfd31851f397d5738b189ae9e036','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F735734653',14580),
+('89c88bf12be55f35e2e97643b0928bec','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E770835950',26000),
+('1a16e7aae491e255f9aab93457a5143b','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F710197586',953520),
 ('5481496eb038d56cd541c5e6ad1a6af2','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E786185212',9600),
 ('ac0f83619cf7f98452ebb87da53a4ce9','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=A563240433',9650),
 ('1496dc7d905478653866757a2bdc7397','월첫세일','https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F616837264',26180),

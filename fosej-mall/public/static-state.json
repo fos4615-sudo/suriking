@@ -44,7 +44,7 @@
   "reserve": 99999900000,
   "memberCoins": 100000,
   "memberCount": 1,
-  "productCount": 305
+  "productCount": 310
  },
  "transparency": {
   "totals": {
@@ -86,6 +86,146 @@
   }
  ],
  "products": [
+  {
+   "id": "7299b87cebec50c5c760330b9225223e",
+   "name": "월첫세일",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F300603061",
+   "images": [
+    "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2027-01-02T01:04:32.493Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2027-01-02",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 22,
+    "checkedAt": "2027-01-02T01:04:32.493Z"
+   },
+   "sellingPrice": 7460,
+   "priceLabel": null,
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "description": "2027-01-02 옥션 공개 베스트 목록 22번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "25b884fd717b21dd794157921cf4a1d2",
+   "name": "(CGV) 옥션 예매권 (주중/주말 2D)(금요특가_1/1)",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F755396729",
+   "images": [
+    "https://image.auction.co.kr/itemimage/5b/fd/c9/5bfdc9bfe3.jpg"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2027-01-02T01:04:32.493Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2027-01-02",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 41,
+    "checkedAt": "2027-01-02T01:04:32.493Z"
+   },
+   "sellingPrice": 10300,
+   "priceLabel": null,
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "description": "2027-01-02 옥션 공개 베스트 목록 41번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "80f2dfd31851f397d5738b189ae9e036",
+   "name": "월첫세일",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F735734653",
+   "images": [
+    "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2027-01-02T01:04:32.493Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2027-01-02",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 1,
+    "checkedAt": "2027-01-02T01:04:32.493Z"
+   },
+   "sellingPrice": 14580,
+   "priceLabel": null,
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "description": "2027-01-02 옥션 공개 베스트 목록 1번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "89c88bf12be55f35e2e97643b0928bec",
+   "name": "월첫세일",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=E770835950",
+   "images": [
+    "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2027-01-02T01:04:32.493Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2027-01-02",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 3,
+    "checkedAt": "2027-01-02T01:04:32.493Z"
+   },
+   "sellingPrice": 26000,
+   "priceLabel": null,
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "description": "2027-01-02 옥션 공개 베스트 목록 3번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
+  {
+   "id": "1a16e7aae491e255f9aab93457a5143b",
+   "name": "월첫세일",
+   "category": "옥션 · 인기 목록",
+   "hubDomain": "goods",
+   "url": "https://itempage3.auction.co.kr/detailview.aspx?ItemNo=F710197586",
+   "images": [
+    "https://sinbad-img.gmarket.com/sinbad/thumbnail/2026/12/30/2eac88b9-6f18-4bb8-9187-e8362f1355c6.png?date=2027-01-02"
+   ],
+   "status": "approved",
+   "ownerId": "d7277d08-eec3-4380-8c42-1d5ee7ed8a84",
+   "created": "2027-01-02T01:04:32.493Z",
+   "revision": 1,
+   "reviewedAt": "",
+   "reviewNote": "",
+   "apiVerification": null,
+   "autoImport": {
+    "day": "2027-01-02",
+    "source": "auction",
+    "sourceUrl": "https://corners.auction.co.kr/corner/categorybest.aspx",
+    "rank": 2,
+    "checkedAt": "2027-01-02T01:04:32.493Z"
+   },
+   "sellingPrice": 953520,
+   "priceLabel": null,
+   "priceRecordedAt": "2027-01-02T01:04:32.493Z",
+   "description": "2027-01-02 옥션 공개 베스트 목록 2번째 상품입니다. 가격·옵션·배송비·재고는 판매처에서 확인해 주세요."
+  },
   {
    "id": "5481496eb038d56cd541c5e6ad1a6af2",
    "name": "월첫세일",
@@ -8783,6 +8923,6 @@
  "preview": {
   "generatedAt": "2026-12-15T14:50:35.071Z",
   "note": "정적 미리보기 · 실제 회원·잔액·수입이 아닙니다.",
-  "productsRefreshedAt": "2027-01-01"
+  "productsRefreshedAt": "2027-01-02"
  }
 }

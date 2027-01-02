@@ -1,24 +1,18 @@
 {
- "day": "2027-01-01",
- "ranAt": "2027-01-01T01:11:52.223Z",
+ "day": "2027-01-02",
+ "ranAt": "2027-01-02T01:04:32.493Z",
  "apply": true,
  "linkCheck": {
-  "checked": 300,
+  "checked": 305,
   "ok": 54,
   "gone": 0,
-  "unknown": 206,
+  "unknown": 211,
   "skipped": 40,
   "byHost": [
    {
     "host": "www.gsshop.com",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
-    "count": 11
-   },
-   {
-    "host": "www.kurly.com",
-    "result": "ok",
-    "why": "",
     "count": 11
    },
    {
@@ -32,6 +26,12 @@
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 15
+   },
+   {
+    "host": "www.kurly.com",
+    "result": "ok",
+    "why": "",
+    "count": 11
    },
    {
     "host": "www.musinsa.com",
@@ -52,16 +52,16 @@
     "count": 20
    },
    {
-    "host": "kmong.com",
-    "result": "ok",
-    "why": "",
-    "count": 15
-   },
-   {
     "host": "www.coupang.com",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
     "count": 20
+   },
+   {
+    "host": "kmong.com",
+    "result": "ok",
+    "why": "",
+    "count": 15
    },
    {
     "host": "www.11st.co.kr",
@@ -79,7 +79,7 @@
     "host": "itempage3.auction.co.kr",
     "result": "unknown",
     "why": "HTTP 403 (접속 제한·오류)",
-    "count": 36
+    "count": 41
    },
    {
     "host": "item.gmarket.co.kr",
@@ -126,7 +126,7 @@
    },
    {
     "host": "itempage3.auction.co.kr",
-    "count": 36
+    "count": 41
    },
    {
     "host": "item.gmarket.co.kr",
@@ -154,7 +154,7 @@
     "월첫세일",
     "월첫세일",
     "월첫세일",
-    "월첫세일"
+    "(CGV) 옥션 예매권 (주중/주말 2D)(금요특가_1/1)"
    ],
    "added": 5
   },
@@ -184,5 +184,5 @@
   }
  ],
  "added": 5,
- "productCount": 305
+ "productCount": 310
 }
